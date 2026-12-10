@@ -1,0 +1,55 @@
+.st-key-m04_b_perfil_individual .st-key-m04_b_plano,
+.st-key-m04_b_perfil_individual .st-key-m04_b_indicadores { gap: .45rem; }
+
+.st-key-m04_b_indicadores { padding-top: .25rem; }
+.st-key-m04_b_perfil_individual > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] {
+    grid-template-columns: minmax(0, min(61%, 575px)) minmax(0, 1fr);
+    gap: 1.5rem;
+}
+.st-key-m04_b_plano { container: m04-plano / inline-size; }
+.st-key-m04_b_plano > [class*="st-key-m04_b_grafico_plano_"] {
+    height: min(615px, max(435px, 59svh), calc(100cqw + 86px));
+}
+.m04-b-resultados { margin-block: .25rem .5rem; }
+.m04-b-resultados dd { overflow-wrap: anywhere; }
+.m04-b-resultados > div:nth-child(3) dd { color: var(--m04-ativo); }
+.m04-b-resultados > div:nth-child(4) dd { color: #b77b4e; }
+html[data-m04-tema="escuro"] .m04-b-resultados > div:nth-child(4) dd { color: #d9a477; }
+
+.m04-b-consulta {
+    color: var(--m04-secundario);
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+}
+.m04-b-consulta summary { cursor: pointer; width: fit-content; }
+.m04-b-consulta ul { padding-inline-start: 1.25rem; }
+.m04-b-tabela { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.m04-b-tabela :is(th, td) {
+    border-bottom: 1px solid var(--m04-divisoria);
+    padding: .55rem .5rem;
+    vertical-align: top;
+    text-align: start;
+    overflow-wrap: anywhere;
+    color: var(--m04-texto);
+}
+.m04-b-tabela td { font-variant-numeric: tabular-nums; }
+.m04-b-tabela thead th { font-weight: 600; color: var(--m04-secundario); }
+.m04-b-tabela[aria-label="Melhores respostas condicionais"] th:first-child { width: 16%; }
+.m04-b-tabela[aria-label="Comparação com o equilíbrio"] th:first-child { width: 30%; }
+
+.st-key-m04_b_raiz .js-plotly-plot .legendtext { pointer-events: none; }
+.st-key-m04_b_raiz .stPlotlyChart { min-width: 0; }
+.st-key-m04_b_raiz .stAlert { overflow-wrap: anywhere; }
+html[data-m04-selecao] .st-key-m04_b_plano .js-plotly-plot :is(.plot, .nsewdrag) { cursor: crosshair; }
+
+@container m04-investigacao (max-width: 740px) {
+    .st-key-m04_b_perfil_individual > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+    .st-key-m04_b_indicadores { border-top: 1px solid var(--m04-divisoria); }
+}
+@container m04-investigacao (max-width: 500px) {
+    .m04-b-tabela { font-size: .8125rem; }
+    .m04-b-tabela :is(th, td) { padding: .4rem .25rem; }
+}

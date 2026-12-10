@@ -1,0 +1,28 @@
+<style>
+    .m04-mover-visualizacao {
+        border: 1px solid var(--m04-controle);
+        border-radius: .375rem;
+        padding: .375rem .625rem;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+    }
+    .m04-mover-visualizacao:active { cursor: grabbing; }
+    .m04-mover-visualizacao:focus-visible {
+        outline: 2px solid var(--m04-ativo);
+        outline-offset: 2px;
+    }
+    [data-testid="stPopoverBody"][data-m04-reposicionado] {
+        left: var(--m04-visualizacao-x) !important;
+        top: var(--m04-visualizacao-y) !important;
+        transform: none !important;
+        max-width: min(44rem, var(--m04-visualizacao-largura)) !important;
+        max-height: var(--m04-visualizacao-altura) !important;
+        overflow: auto;
+    }
+</style>
+<div class="m04-mover-visualizacao" tabindex="0" role="group" aria-label="Mover painel"
+     aria-describedby="m04-mover-visualizacao-ajuda" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight">
+    <strong>Mover painel</strong>
+    <span id="m04-mover-visualizacao-ajuda">Arraste ou use as setas.</span>
+</div>

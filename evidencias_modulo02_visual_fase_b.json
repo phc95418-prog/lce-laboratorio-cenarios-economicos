@@ -83,14 +83,14 @@
     "ignorados": 0
   },
   "capturas": [
-    "C:/Users/Jorge/.codex/visualizations/2026/10/13/01a1373f-58fc-76a0-8b55-7344f8b2d7e4/lce-fase-b-desktop-final.png",
-    "C:/Users/Jorge/.codex/visualizations/2026/10/13/01a1373f-58fc-76a0-8b55-7344f8b2d7e4/lce-fase-b-escuro.png",
-    "C:/Users/Jorge/.codex/visualizations/2026/10/13/01a1373f-58fc-76a0-8b55-7344f8b2d7e4/lce-fase-b-zoom-pan.png",
-    "C:/Users/Jorge/.codex/visualizations/2026/10/13/01a1373f-58fc-76a0-8b55-7344f8b2d7e4/lce-fase-b-confirmacao.png",
-    "C:/Users/Jorge/.codex/visualizations/2026/10/13/01a1373f-58fc-76a0-8b55-7344f8b2d7e4/lce-fase-b-tablet.png",
-    "C:/Users/Jorge/.codex/visualizations/2026/10/13/01a1373f-58fc-76a0-8b55-7344f8b2d7e4/lce-fase-b-painel-tablet.png",
-    "C:/Users/Jorge/.codex/visualizations/2026/10/13/01a1373f-58fc-76a0-8b55-7344f8b2d7e4/lce-fase-b-acoes-tablet.png",
-    "C:/Users/Jorge/.codex/visualizations/2026/10/13/01a1373f-58fc-76a0-8b55-7344f8b2d7e4/lce-fase-b-individual-tablet.png"
+    "Artefato externo: lce-fase-b-desktop-final.png",
+    "Artefato externo: lce-fase-b-escuro.png",
+    "Artefato externo: lce-fase-b-zoom-pan.png",
+    "Artefato externo: lce-fase-b-confirmacao.png",
+    "Artefato externo: lce-fase-b-tablet.png",
+    "Artefato externo: lce-fase-b-painel-tablet.png",
+    "Artefato externo: lce-fase-b-acoes-tablet.png",
+    "Artefato externo: lce-fase-b-individual-tablet.png"
   ],
   "limites": [
     "Toque real e zoom real do navegador a 200% continuam bloqueados pelas limitações já documentadas das ferramentas; não investigados novamente.",
