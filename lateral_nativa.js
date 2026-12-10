@@ -7,6 +7,15 @@ function observarLateralNativa(parentElement, aoLerEstado, aoDesmontar) {
     const fechar = '[data-testid="stSidebarCollapseButton"] button';
     const aberta = painel => painel?.dataset.collapsed === "false";
 
+    // O acionador de fechar fica oculto sem hover em desktop no Streamlit.
+    const estilo = document.createElement("style");
+    estilo.textContent = `@media screen {
+        [data-testid="stSidebar"][data-collapsed="false"] [data-testid="stSidebarCollapseButton"] {
+            visibility: visible;
+        }
+    }`;
+    document.head.append(estilo);
+
     let observado, inertAnterior, transferirFoco, comandoEnviado, estadoPendente;
     let focoNaLateral = lateral()?.contains(document.activeElement);
 
@@ -106,6 +115,7 @@ function observarLateralNativa(parentElement, aoLerEstado, aoDesmontar) {
         atributos.disconnect();
         elementos.disconnect();
         liberarPainel();
+        estilo.remove();
         document.removeEventListener("click", registrarComando, true);
         document.removeEventListener("keydown", teclado);
         document.removeEventListener("focusin", aoFocar);
