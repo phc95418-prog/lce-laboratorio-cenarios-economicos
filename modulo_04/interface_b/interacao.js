@@ -40,10 +40,8 @@ function ajustarRotulo(grafico) {
 
 // A projeção do ponteiro produz índices da malha. O servidor reconstrói e valida as quantidades.
 export default function(componente) {
-    const desmontarEditorial = editorial(componente);
     const {data, setTriggerValue} = componente;
     const passo = Number(data.passo);
-    document.documentElement.toggleAttribute("data-m04-selecao", data.selecao);
     let inicio;
 
     function selecionavel(grafico) {
@@ -83,14 +81,19 @@ export default function(componente) {
         inicio = null;
     }
 
-    document.addEventListener("pointerdown", pressionar, true);
-    document.addEventListener("pointerup", soltar, true);
-    document.addEventListener("pointercancel", cancelar, true);
-    return () => {
+    function desmontarPlano() {
+        cancelar();
         document.removeEventListener("pointerdown", pressionar, true);
         document.removeEventListener("pointerup", soltar, true);
         document.removeEventListener("pointercancel", cancelar, true);
         document.documentElement.removeAttribute("data-m04-selecao");
-        desmontarEditorial();
-    };
+    }
+
+    const desmontarEditorial = editorial(componente, desmontarPlano);
+    if (!componente.parentElement.isConnected) return desmontarEditorial;
+    document.documentElement.toggleAttribute("data-m04-selecao", data.selecao);
+    document.addEventListener("pointerdown", pressionar, true);
+    document.addEventListener("pointerup", soltar, true);
+    document.addEventListener("pointercancel", cancelar, true);
+    return desmontarEditorial;
 }

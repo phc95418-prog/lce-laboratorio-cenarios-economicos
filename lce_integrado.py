@@ -10,14 +10,15 @@ st.session_state["_lce_integrado"] = True
 modulo01 = st.Page("app.py", title="Módulo 01 — Incidência Tributária, Elasticidades e Bem-Estar", default=True)
 modulo02 = st.Page("lce_modulo02.py", title="Módulo 02 — Decisões da Firma e Estruturas de Mercado")
 modulo03 = st.Page("lce_modulo03.py", title="Módulo 03 — Decisões do Consumidor")
-pagina = st.navigation([modulo01, modulo02, modulo03], position="hidden")
+modulo04 = st.Page("lce_modulo04.py", title="Módulo 04 — Interação estratégica")
+modulos = (modulo01, modulo02, modulo03, modulo04)
+pagina = st.navigation(modulos, position="hidden")
 with st.container(gap="small", key="lce_navegacao_modulos"):
-    ativo = ("Módulo 01" if pagina.url_path == modulo01.url_path else
-             "Módulo 02" if pagina.url_path == modulo02.url_path else "Módulo 03")
-    st.caption("MÓDULOS DO LCE · Em uso: " + ativo)
-    st.page_link(modulo01, label=modulo01.title, width="stretch")
-    st.page_link(modulo02, label=modulo02.title, width="stretch")
-    st.page_link(modulo03, label=modulo03.title, width="stretch")
+    ativo = next(indice for indice, modulo in enumerate(modulos, 1)
+                 if pagina.url_path == modulo.url_path)
+    st.caption(f"MÓDULOS DO LCE · Em uso: Módulo {ativo:02}")
+    for modulo in modulos:
+        st.page_link(modulo, label=modulo.title, width="stretch")
 
 # Escopo exclusivo do integrador. Os módulos independentes não recebem estilos
 # nem navegação adicionais. O seletor acompanha o fluxo natural da página.
@@ -45,6 +46,14 @@ if modulo03_ativo:
     for chave, valor in st.session_state.get("_lce_paineis_modulo03", {}).items():
         if chave not in st.session_state:
             st.session_state[chave] = valor
+modulo04_ativo = pagina.url_path == modulo04.url_path
+modulo04_estava_ativo = st.session_state.get("_lce_modulo04_ativo", False)
+if not modulo04_ativo and modulo04_estava_ativo:
+    # Invalidar antes de o Streamlit voltar a receber eventos do plano.
+    if st.session_state.get("m04_ambiente_anterior") == "B":
+        st.session_state["m04_b_revisao"] += 1
+st.session_state["_lce_modulo04_ativo"] = modulo04_ativo
+st.session_state["_lce_modulo04_retorno"] = modulo04_ativo and not modulo04_estava_ativo
 pagina.run()
 if modulo01_ativo:
     st.session_state["_lce_paineis_modulo01"] = {

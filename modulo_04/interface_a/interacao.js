@@ -65,17 +65,17 @@ function botoesDePerfil() {
     }
 }
 
-function identificarLateral() {
+function identificarLateral(atribuir) {
     const lateral = query('[data-testid="stSidebar"]');
     if (!lateral) return;
-    lateral.id ||= "m04-acoes-investigacao";
+    if (!lateral.id) atribuir(lateral, "id", "m04-acoes-investigacao");
     const abrir = query(abrirLateral);
     const fechar = query(fecharLateral);
     if (abrir) {
-        abrir.setAttribute("aria-label", "Abrir ações da investigação");
-        abrir.setAttribute("aria-controls", lateral.id);
-        abrir.setAttribute("aria-expanded", "false");
-        abrir.title = "Abrir ações da investigação";
+        atribuir(abrir, "aria-label", "Abrir ações da investigação");
+        atribuir(abrir, "aria-controls", lateral.id);
+        atribuir(abrir, "aria-expanded", "false");
+        atribuir(abrir, "title", "Abrir ações da investigação");
         if (!abrir.querySelector(".m04-acoes-rotulo")) {
             const legenda = document.createElement("span");
             legenda.className = "m04-acoes-rotulo";
@@ -84,10 +84,10 @@ function identificarLateral() {
         }
     }
     if (fechar) {
-        fechar.setAttribute("aria-label", "Fechar ações da investigação");
-        fechar.setAttribute("aria-controls", lateral.id);
-        fechar.setAttribute("aria-expanded", "true");
-        fechar.title = "Fechar ações da investigação";
+        atribuir(fechar, "aria-label", "Fechar ações da investigação");
+        atribuir(fechar, "aria-controls", lateral.id);
+        atribuir(fechar, "aria-expanded", "true");
+        atribuir(fechar, "title", "Fechar ações da investigação");
     }
 }
 
@@ -275,7 +275,7 @@ function atualizarGrafico(grafico, modo, estado, avisar) {
     });
 }
 
-export default function({data}) {
+export default function({data, parentElement}, aoDesmontar) {
     const html = document.documentElement;
     const sistema = matchMedia("(prefers-color-scheme: dark)");
     const estreito = matchMedia("(max-width: 760px)");
@@ -290,7 +290,20 @@ export default function({data}) {
         editorial.locais.set(RAIZ, estado);
     }
     let voltou = editorial.ativo !== estado;
+    editorial.desmontar?.();
+    const montagem = {};
     editorial.ativo = estado;
+    editorial.montagem = montagem;
+    const atributos = new Map();
+    function atribuir(no, nome, valor) {
+        if (!atributos.has(no)) atributos.set(no, new Map());
+        const locais = atributos.get(no);
+        const anterior = no.getAttribute(nome);
+        const salvo = locais.get(nome);
+        if (!salvo || anterior !== salvo.valor) locais.set(nome, {anterior, valor});
+        else salvo.valor = valor;
+        if (anterior !== valor) no.setAttribute(nome, valor);
+    }
     if (estado.vista !== data.vista) {
         estado.vistas.clear();
         estado.avisos.clear();
@@ -464,10 +477,10 @@ export default function({data}) {
     }
 
     function atualizar() {
-        if (!query(RAIZ) || editorial.ativo !== estado) return;
-        html.lang = "pt-BR";
-        html.dataset.m04Tema = tema();
-        identificarLateral();
+        if (!query(RAIZ) || editorial.montagem !== montagem) return;
+        atribuir(html, "lang", "pt-BR");
+        atribuir(html, "data-m04-tema", tema());
+        identificarLateral(atribuir);
         vincularEditor();
         rolagemDaFormula();
         for (const campo of document.querySelectorAll(`${RAIZ} [data-testid="stSlider"] input[type="range"]`)) {
@@ -489,6 +502,10 @@ export default function({data}) {
 
     let quadro;
     const agendar = () => {
+        if (!parentElement.isConnected) {
+            desmontar();
+            return;
+        }
         cancelAnimationFrame(quadro);
         quadro = requestAnimationFrame(atualizar);
     };
@@ -518,9 +535,25 @@ export default function({data}) {
     window.addEventListener("m04-plotly", agendar);
     sistema.addEventListener("change", agendar);
     estreito.addEventListener("change", agendar);
-    agendar();
-    return () => {
+    let desmontado = false;
+    function desmontar() {
+        if (desmontado) return;
+        desmontado = true;
         observador.disconnect();
+        aoDesmontar?.();
+        if (editorial.montagem === montagem) {
+            editorial.ativo = undefined;
+            editorial.montagem = undefined;
+            editorial.desmontar = undefined;
+            for (const [no, locais] of atributos) {
+                for (const [nome, {anterior, valor}] of locais) {
+                    if (no.getAttribute(nome) !== valor) continue;
+                    if (anterior === null) no.removeAttribute(nome);
+                    else no.setAttribute(nome, anterior);
+                }
+                no.querySelector(":scope > .m04-acoes-rotulo")?.remove();
+            }
+        }
         nomesSliders.disconnect();
         tamanho.disconnect();
         soltar();
@@ -535,5 +568,8 @@ export default function({data}) {
         window.removeEventListener("m04-plotly", agendar);
         sistema.removeEventListener("change", agendar);
         estreito.removeEventListener("change", agendar);
-    };
+    }
+    editorial.desmontar = desmontar;
+    agendar();
+    return desmontar;
 }

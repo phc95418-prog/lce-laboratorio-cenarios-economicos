@@ -63,7 +63,7 @@ class Navegacao(unittest.TestCase):
         for arquivo,ativo in (("app.py","Módulo 01"),("lce_modulo02.py","Módulo 02")):
             at.switch_page(arquivo).run()
             self.assertFalse(at.exception)
-            self.assertEqual(len(at.get("page_link")),3)
+            self.assertEqual(len(at.get("page_link")),4)
             self.assertTrue(any("Em uso: "+ativo in c.value for c in at.caption))
 
     def test_analises_e_exportacoes_modernas_apos_retorno(self):

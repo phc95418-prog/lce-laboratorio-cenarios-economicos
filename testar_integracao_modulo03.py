@@ -30,7 +30,7 @@ class PreIntegracao(unittest.TestCase):
     def test_somente_modulo_ativo_renderizado(self):
         at = iniciar()
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.get("page_link")), 3)
+        self.assertEqual(len(at.get("page_link")), 4)
         self.assertNotIn("m03_livre_value_R", at.session_state)
         self.assertNotIn("m02_a_individual", at.session_state)
         at.switch_page(M03).run()

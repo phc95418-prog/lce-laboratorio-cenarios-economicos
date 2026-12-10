@@ -47,26 +47,39 @@ def navegar():
         )
 
 
+def escolhas_do_nucleo(ambiente):
+    interface = interface_a if ambiente == "A" else interface_b
+    prefixo = interface.PREFIXO
+    epoca = sessao.get(prefixo + "epoca", 0)
+    campos = (controle.chave for controle in interface_a.CONTROLES) if ambiente == "A" else interface_b.ROTULOS
+    chaves = [f"{prefixo}{campo}_texto" for campo in campos]
+    chaves.extend(interface_a.chave_opcao(prefixo, opcao) for opcao in interface.OPCOES)
+    chaves.extend(f"{prefixo}{painel}_{epoca}" for painel in interface.PAINEIS)
+    return {chave: sessao[chave] for chave in chaves if chave in sessao}
+
+
 sessao = st.session_state
+integrado = sessao.get("_lce_modulo04_ativo", False)
+if sessao.get("_lce_modulo04_retorno"):
+    for chave, valor in sessao.get("_lce_escolhas_modulo04", {}).items():
+        sessao.setdefault(chave, valor)
 if "m04_sessao_visual" not in sessao:
     sessao["m04_sessao_visual"] = uuid4().hex
 ambiente = sessao.get("m04_ambiente", "A")
 anterior = sessao.get("m04_ambiente_anterior", ambiente)
 if anterior != ambiente:
     # Preserva somente entradas, opções e expansores locais desmontados.
-    prefixo = f"m04_{anterior.lower()}_"
     guardados = sessao.setdefault("m04_widgets_por_nucleo", {})
-    epoca = sessao.get(prefixo + "epoca", 0)
-    interface_anterior = interface_a if anterior == "A" else interface_b
-    locais = {interface_a.chave_opcao(prefixo, opcao) for opcao in interface_anterior.OPCOES}
-    locais.update(f"{prefixo}{painel}_{epoca}" for painel in interface_anterior.PAINEIS)
-    guardados[anterior] = {
-        chave: valor for chave, valor in sessao.items()
-        if chave.startswith(prefixo) and (chave.endswith("_texto") or chave in locais)
-    }
+    guardados[anterior] = escolhas_do_nucleo(anterior)
     sessao.update(guardados.pop(ambiente, {}))
     if ambiente == "B":
         # Um gesto de uma montagem anterior do plano não pode editar a atual.
         sessao["m04_b_revisao"] = sessao.get("m04_b_revisao", 0) + 1
 sessao["m04_ambiente_anterior"] = ambiente
 (interface_a if ambiente == "A" else interface_b).renderizar(navegar)
+if integrado:
+    escolhas = escolhas_do_nucleo(ambiente)
+    for chave in ("m04_ambiente", "m04_a_tema"):
+        if chave in sessao:
+            escolhas[chave] = sessao[chave]
+    sessao["_lce_escolhas_modulo04"] = escolhas
