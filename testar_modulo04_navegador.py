@@ -243,7 +243,7 @@ def validar(navegador, url, saida):
     rolar_topo = "document.querySelector('[data-testid=stMain]').scrollTop=0"
     selecionado = lambda c, p: f"{matriz(c, p)}?.getAttribute('aria-pressed') === 'true'"
     n.aguardar(f"{abre_lateral}?.innerText.includes('Ações')")
-    n.aguardar(f"{lateral}.getAttribute('aria-expanded') === 'false'")
+    n.aguardar(f"{lateral}.getAttribute('data-collapsed') === 'true'")
     n.aguardar(selecionado("atual", "IN"))
     verificar_composicao(n, lado_a_lado=True)
     n.aguardar("document.querySelectorAll('details[open]').length === 0")
@@ -251,7 +251,7 @@ def validar(navegador, url, saida):
     medir_contraste(n)
 
     n.clicar(abre_lateral)
-    n.aguardar(f"{lateral}.getAttribute('aria-expanded') === 'true' && "
+    n.aguardar(f"{lateral}.getAttribute('data-collapsed') === 'false' && "
                f"{lateral}.getBoundingClientRect().left === 0")
     verificar_composicao(n, lado_a_lado=True)
     n.tamanho(1000, 1060)
@@ -262,7 +262,7 @@ def validar(navegador, url, saida):
     n.captura(saida / "02-lateral.png")
     n.clicar(rotulo("Hipóteses e limites do modelo", "summary"))
     n.clicar(fecha_lateral)
-    n.aguardar(f"{lateral}.getAttribute('aria-expanded') === 'false'")
+    n.aguardar(f"{lateral}.getAttribute('data-collapsed') === 'true'")
     n.clicar(seletor(".st-key-m04_a_ajuda button"))
     n.texto("Confirme o campo com Enter")
     n.tecla("Escape", 27)
@@ -492,7 +492,7 @@ def validar(navegador, url, saida):
     n.js("document.querySelector('.st-key-m04_a_perfil_individual').scrollIntoView({block:'center'})")
     n.captura(saida / "10-individual-tela-estreita.png")
     n.clicar(abre_lateral, toque=True)
-    n.aguardar(f"{lateral}.getAttribute('aria-expanded') === 'true' && "
+    n.aguardar(f"{lateral}.getAttribute('data-collapsed') === 'false' && "
                f"{lateral}.getBoundingClientRect().left === 0")
     n.clicar(rotulo("Fixar referência"), toque=True)
     n.texto("Comparação ativa")

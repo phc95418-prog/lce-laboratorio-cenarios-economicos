@@ -66,15 +66,10 @@ function botoesDePerfil() {
 }
 
 function identificarLateral(atribuir) {
-    const lateral = query('[data-testid="stSidebar"]');
-    if (!lateral) return;
-    if (!lateral.id) atribuir(lateral, "id", "m04-acoes-investigacao");
     const abrir = query(abrirLateral);
     const fechar = query(fecharLateral);
     if (abrir) {
         atribuir(abrir, "aria-label", "Abrir ações da investigação");
-        atribuir(abrir, "aria-controls", lateral.id);
-        atribuir(abrir, "aria-expanded", "false");
         atribuir(abrir, "title", "Abrir ações da investigação");
         if (!abrir.querySelector(".m04-acoes-rotulo")) {
             const legenda = document.createElement("span");
@@ -85,8 +80,6 @@ function identificarLateral(atribuir) {
     }
     if (fechar) {
         atribuir(fechar, "aria-label", "Fechar ações da investigação");
-        atribuir(fechar, "aria-controls", lateral.id);
-        atribuir(fechar, "aria-expanded", "true");
         atribuir(fechar, "title", "Fechar ações da investigação");
     }
 }

@@ -1,4 +1,4 @@
-// Adaptador isolado para os dois controles nativos do Streamlit 1.65.
+// Adaptador isolado para os dois controles nativos do Streamlit.
 // Preserva os handlers e a navegação por teclado do framework, sem estado React.
 export default function() {
   const alterados = new Map();

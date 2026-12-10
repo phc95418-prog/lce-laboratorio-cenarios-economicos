@@ -37,8 +37,10 @@ def navegar():
                              format_func={"A": "Coordenação Estratégica", "B": "Duopólio de Cournot"}.get,
                              key="m04_ambiente")
         navegacao_js = "\n".join(
-            (PASTA_MODULO / arquivo).read_text(encoding="utf-8")
-            for arquivo in ("visualizacao.js", "navegacao_local.js")
+            arquivo.read_text(encoding="utf-8")
+            for arquivo in (PASTA_MODULO.parent / "lateral_nativa.js",
+                            PASTA_MODULO / "visualizacao.js",
+                            PASTA_MODULO / "navegacao_local.js")
         )
         st.components.v2.component("lce_m04_lateral_local", js=navegacao_js)(
             key="m04_navegacao_lateral",

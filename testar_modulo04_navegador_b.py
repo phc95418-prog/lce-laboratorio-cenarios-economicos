@@ -85,7 +85,7 @@ def painel(n, titulo):
 def acao_lateral(n, titulo, concluir):
     caixa = seletor('[class*="st-key-m04_b_confirmar_"]')
     acao = rotulo(titulo)
-    n.aguardar(f"!{caixa} && {LATERAL}?.getAttribute('aria-expanded') === 'true' && "
+    n.aguardar(f"!{caixa} && {LATERAL}?.getAttribute('data-collapsed') === 'false' && "
                f"{acao}?.getClientRects().length")
     n.js(f"{acao}.click()")
     n.aguardar(f"!!{caixa} && document.activeElement?.textContent === 'Cancelar'")
@@ -209,7 +209,7 @@ def validar(n, url, saida):
     n.chamar("Page.navigate", url=url)
     n.texto("Coordenação estratégica")
     n.clicar(seletor('button[aria-label="Abrir ações da investigação"]'))
-    n.aguardar(f"{LATERAL}?.getAttribute('aria-expanded') === 'true'")
+    n.aguardar(f"{LATERAL}?.getAttribute('data-collapsed') === 'false'")
     inicio = monotonic()
     abrir_nucleo(n, "B")
     resultados(n, ["50", "50", "900", "600"])
@@ -218,7 +218,7 @@ def validar(n, url, saida):
     print(f"Entrada B a partir de A até indicadores e plano: {1000*(monotonic()-inicio):.0f} ms.", flush=True)
     assert quantidades(n) == ["30", "20"]
     assert tracos(n) == ["Função de reação de A", "Função de reação de B", "Escolha manual"]
-    assert n.js(f"{LATERAL}.getAttribute('aria-expanded') === 'false' && !document.querySelector('.st-key-m04_b_raiz details[open]')")
+    assert n.js(f"{LATERAL}.getAttribute('data-collapsed') === 'true' && !document.querySelector('.st-key-m04_b_raiz details[open]')")
     verificar_layout(n, True)
     verificar_graficos(n, 1)
     arvore = n.chamar("Accessibility.getFullAXTree")["nodes"]
@@ -384,7 +384,7 @@ def validar(n, url, saida):
     n.captura(saida / "09-escuro-e-equilibrio-na-origem.png")
 
     abrir_nucleo(n, "A")
-    n.aguardar(f"{LATERAL}?.getAttribute('aria-expanded') === 'true'")
+    n.aguardar(f"{LATERAL}?.getAttribute('data-collapsed') === 'false'")
     n.clicar(matriz("atual", "II"))
     n.clicar(seletor(".st-key-m04_a_nash label"))
     n.aguardar(f"{matriz('atual','II')}?.innerText.includes('Nash')")
@@ -412,7 +412,7 @@ def validar(n, url, saida):
     resultados(n, ["0", "100", "0", "0"])
     assert "Equilíbrio de Nash" in tracos(n)
     acao_lateral(n, "Reiniciar investigação", True)
-    n.aguardar(f"{LATERAL}?.getAttribute('aria-expanded') === 'false' && {PLANO}?.data?.some(t=>t.name==='Equilíbrio de Nash') === false")
+    n.aguardar(f"{LATERAL}?.getAttribute('data-collapsed') === 'true' && {PLANO}?.data?.some(t=>t.name==='Equilíbrio de Nash') === false")
     assert quantidades(n) == ["30", "20"]
     assert n.js("document.documentElement.dataset.m04Tema === 'escuro'")
     abrir_nucleo(n, "A")
