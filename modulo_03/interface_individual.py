@@ -10,7 +10,7 @@ from .individual import (INITIAL, MODELS, automatic_view, calculate, diagnosis,
                          explanation, hint, plot_data)
 from .livre import focus_view, objects_outside, slider_spec
 from .nucleo import DomainError, make_basket, make_budget, make_cobb_case
-from .interface_livre import _component, _number
+from .interface_livre import _component, _number, _registrar_vista
 
 
 PREFIX = "m03_ai_"
@@ -286,10 +286,7 @@ def render(navegar=None) -> None:
                   "legend": {"orientation": "h", "y": -0.13, "yanchor": "top", "maxheight": 70}}
         graph = _component()(key=_key("graph"), data={"traces": traces, "layout": layout,
                              "view": st.session_state[_key("view")]}, height=595,
-                             on_clicked_change=lambda: None, on_view_event_change=lambda: None)
-        if graph.view_event and graph.view_event.get("id") != st.session_state.get(_key("last_view_id")):
-            st.session_state[_key("last_view_id")] = graph.view_event["id"]
-            st.session_state[_key("view")] = graph.view_event["view"]
+                             on_clicked_change=lambda: None, on_view_event_change=lambda: _registrar_vista(_key))
         if graph.clicked and graph.clicked.get("id") != st.session_state.get(_key("last_click_id")):
             st.session_state[_key("pending_click")] = graph.clicked
             st.rerun()

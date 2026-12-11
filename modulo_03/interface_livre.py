@@ -136,6 +136,14 @@ def _set_basket_from_click(payload: dict) -> None:
     st.session_state[_key("notice")] = None
 
 
+def _registrar_vista(chave):
+    # O callback executa antes de remontar o gráfico com os dados do rerun.
+    evento = (st.session_state.get(chave("graph")) or {}).get("view_event")
+    if evento and evento.get("id") != st.session_state.get(chave("last_view_id")):
+        st.session_state[chave("last_view_id")] = evento["id"]
+        st.session_state[chave("view")] = evento["view"]
+
+
 @st.cache_resource
 def _component():
     js = Path(__file__).with_name("grafico_livre.js").read_text(encoding="utf-8")
@@ -277,10 +285,7 @@ def render(navegar=None) -> None:
                   "legend": {"orientation": "h", "y": -0.13, "yanchor": "top", "maxheight": 70}}
         graph = _component()(key=_key("graph"), data={"traces": traces, "layout": layout,
                              "view": st.session_state[_key("view")]}, height=595,
-                             on_clicked_change=lambda: None, on_view_event_change=lambda: None)
-        if graph.view_event and graph.view_event.get("id") != st.session_state.get(_key("last_view_id")):
-            st.session_state[_key("last_view_id")] = graph.view_event["id"]
-            st.session_state[_key("view")] = graph.view_event["view"]
+                             on_clicked_change=lambda: None, on_view_event_change=lambda: _registrar_vista(_key))
         if graph.clicked and graph.clicked.get("id") != st.session_state.get(_key("last_click_id")):
             st.session_state[_key("pending_click")] = graph.clicked
             st.rerun()

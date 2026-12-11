@@ -9,7 +9,7 @@ import streamlit as st
 from .experimento_b import (INITIAL, automatic_view, case_from, compare,
                            effect_annotation, fix_reference, hicks, interpretation,
                            plot_data, reference_values)
-from .interface_livre import _component, _number
+from .interface_livre import _component, _number, _registrar_vista
 from .livre import focus_view, objects_outside, slider_spec
 from .nucleo import (DomainError, HicksResult, NumericalLimit, Reference,
                      ScenarioComparison)
@@ -370,10 +370,7 @@ def render(navegar=None) -> None:
                                    "view": st.session_state[_key("view")],
                                    "clickTargets": targets},
                              height=595, on_clicked_change=lambda: None,
-                             on_view_event_change=lambda: None)
-        if graph.view_event and graph.view_event.get("id") != st.session_state.get(_key("last_view_id")):
-            st.session_state[_key("last_view_id")] = graph.view_event["id"]
-            st.session_state[_key("view")] = graph.view_event["view"]
+                             on_view_event_change=lambda: _registrar_vista(_key))
         if graph.clicked and graph.clicked.get("id") != st.session_state.get(_key("last_click_id")):
             st.session_state[_key("last_click_id")] = graph.clicked["id"]
             st.session_state[_key("query")] = graph.clicked["target"]
