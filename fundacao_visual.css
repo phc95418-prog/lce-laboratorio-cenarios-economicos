@@ -177,3 +177,5 @@
 .stApp .st-key-m03_page [data-testid="stRadioOption"][data-selected] > div > div:first-child > div {
   background-color: var(--lce-superficie);
 }
+
+.st-key-lce_tema_graficos_nativos { display: none; }

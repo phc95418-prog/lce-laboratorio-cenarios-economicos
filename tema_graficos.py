@@ -24,4 +24,4 @@ def _componente_tema():
 
 
 def aplicar_tema_graficos_nativos():
-    _componente_tema()(key="lce_tema_graficos_nativos", width=0, height=0)
+    _componente_tema()(key="lce_tema_graficos_nativos", width="content", height="content")
