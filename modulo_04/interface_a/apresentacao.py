@@ -161,13 +161,13 @@ def _layout(figura, titulo, eixo_y):
     figura.update_layout(
         template="none", height=430, margin=dict(l=24, r=20, t=58, b=72),
         title=dict(text=titulo, x=.03, xanchor="left", font=dict(size=15)),
-        font=dict(family="'Source Sans 3', 'Source Sans Pro', Arial, sans-serif", size=13, color=GRAFITE),
+        font=dict(family='"Source Sans", system-ui, sans-serif', size=13, color=GRAFITE),
         legend=dict(orientation="h", x=0, y=.025, yref="container", yanchor="bottom",
                     font=dict(size=13), itemclick=False, itemdoubleclick=False),
         paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF", separators=",.",
     )
-    figura.update_xaxes(automargin=True, showgrid=True, gridcolor="#DFE3E6", tickcolor="#687783",
+    figura.update_xaxes(automargin=True, showgrid=True, gridcolor="#DFE3E6", tickcolor="#778697",
                         title_standoff=10)
     figura.update_yaxes(title=dict(text=eixo_y, standoff=10, font=dict(size=12)),
                         rangemode="tozero", exponentformat="e", automargin=True,
-                        showgrid=True, gridcolor="#DFE3E6", tickcolor="#687783", zerolinecolor="#687783")
+                        showgrid=True, gridcolor="#DFE3E6", tickcolor="#778697", zerolinecolor="#778697")

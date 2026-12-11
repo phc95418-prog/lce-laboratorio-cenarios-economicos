@@ -8,12 +8,12 @@ const fecharLateral = '[data-testid="stSidebarCollapseButton"] button';
 const query = seletor => document.querySelector(seletor);
 
 const paletas = {
-    claro: ["#355D80", "#B77B4E", "#79658C", "#273746", "#FFFFFF", "#DFE3E6", "#5D6C78"],
-    escuro: ["#91B8D7", "#D9A477", "#B9A3D2", "#E2E8F0", "#222A35", "#424D5A", "#A6B2BF"],
+    claro: ["#355D80", "#B77B4E", "#79658C", "#273746", "#FFFFFF", "#DFE3E6", "#5B6A77", "#778697"],
+    escuro: ["#91B8D7", "#D9A477", "#B9A3D2", "#E2E8F0", "#222A35", "#364353", "#A6B2BF", "#7D8EA2"],
 };
 
 function coresFigura(plot, modo) {
-    const [azul, cobre, violeta, texto, fundo, grade, secundario] = paletas[modo];
+    const [azul, cobre, violeta, texto, fundo, grade, secundario, contorno] = paletas[modo];
     function cor(valor) {
         if (Array.isArray(valor)) return valor.map(cor);
         const indice = paletas.claro.slice(0, 4).indexOf(valor?.toUpperCase());
@@ -34,12 +34,19 @@ function coresFigura(plot, modo) {
         return nova;
     });
     const original = plot.layout;
-    const eixo = item => ({...item, gridcolor: grade, tickcolor: secundario, zerolinecolor: secundario});
+    const eixo = item => ({...item, gridcolor: grade, tickcolor: contorno,
+        zerolinecolor: contorno, tickfont: {...item.tickfont, color: secundario}});
     const layout = {
         ...original, paper_bgcolor: fundo, plot_bgcolor: fundo,
         font: {...original.font, color: texto},
         xaxis: eixo(original.xaxis), yaxis: eixo(original.yaxis),
+        legend: {...original.legend, bgcolor: fundo, font: {...original.legend?.font, color: texto}},
+        modebar: {...original.modebar, bgcolor: fundo, color: secundario, activecolor: azul},
         shapes: original.shapes?.map(s => ({...s, line: {...s.line, color: cor(s.line.color)}})),
+        annotations: original.annotations?.map(a => ({
+            ...a, ...(a.bgcolor ? {bgcolor: fundo} : {}),
+            font: {...a.font, color: cor(a.font?.color) || texto},
+        })),
     };
     return {dados, layout};
 }
@@ -224,7 +231,8 @@ function atualizarGrafico(grafico, modo, estado, avisar) {
     local.vista = estado.vista;
     local.dominio = assinatura;
     local.layout = grafico.layout;
-    const recolorir = grafico.layout.paper_bgcolor !== paletas[modo][4];
+    const recolorir = grafico.layout.paper_bgcolor !== paletas[modo][4] ||
+        grafico.layout.legend?.bgcolor !== paletas[modo][4];
     let faixas = novo || recolorir ? estado.vistas.get(chave)?.faixas : null;
     if (faixas) {
         const mudou = estado.vistas.get(chave).dominio !== assinatura;
