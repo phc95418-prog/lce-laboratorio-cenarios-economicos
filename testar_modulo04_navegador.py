@@ -120,16 +120,23 @@ def arrastar(n, x, y, dx, dy):
 
 def medir_contraste(n):
     pares = n.js("""(() => {
-        const s=getComputedStyle(document.documentElement);
-        const cor = nome => s.getPropertyValue('--m04-' + nome).trim();
-        return Object.fromEntries([['texto','fundo'],['texto','superficie'],
+        const amostra = document.createElement('span');
+        amostra.hidden = true;
+        document.querySelector('.stApp').append(amostra);
+        const cor = nome => {
+            amostra.style.color = 'var(--m04-' + nome + ')';
+            return getComputedStyle(amostra).color;
+        };
+        const medidas = Object.fromEntries([['texto','fundo'],['texto','superficie'],
             ['texto','selecao'],['secundario','fundo'],['secundario','superficie'],
             ['controle','superficie'],['ativo','fundo'],['violeta','selecao'],
             ['alerta-texto','alerta-fundo'],['em-ativo','ativo']]
             .map(([a,b]) => [a+'/'+b, [cor(a),cor(b)]]));
+        amostra.remove();
+        return medidas;
     })()""")
-    def luminancia(hexadecimal):
-        canais = [int(hexadecimal[i:i+2], 16)/255 for i in (1, 3, 5)]
+    def luminancia(rgb):
+        canais = [float(canal) / 255 for canal in rgb.removeprefix('rgb(').removesuffix(')').split(',')]
         linear = [v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4 for v in canais]
         return sum(a*b for a, b in zip(linear, (.2126, .7152, .0722)))
 

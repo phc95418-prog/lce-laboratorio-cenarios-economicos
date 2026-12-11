@@ -4,6 +4,8 @@ Experimentos A e B. Navegação local sem modificar app.py ou o Módulo 01.
 """
 
 import streamlit as st
+
+from fundacao_visual import aplicar_fundacao_visual
 from modulo_02.interface_individual import renderizar_individual
 from modulo_02.estrutura_visual import topo, estilo_local
 
@@ -13,6 +15,9 @@ st.set_page_config(page_title="LCE | Módulo 02", page_icon="📈",
 # os temas nativos usados pela engrenagem; não se modifica config.toml.
 if not st.session_state.get("_lce_integrado", False):
     st.set_option("client.toolbarMode", "viewer")
+if not st.session_state.get("_lce_integrado", False):
+    aplicar_fundacao_visual()
+
 with st.container(key="m02_a_root"):
     estilo_local()
     acoes=topo()

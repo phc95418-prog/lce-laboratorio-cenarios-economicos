@@ -5,6 +5,8 @@ from uuid import uuid4
 
 import streamlit as st
 
+from fundacao_visual import aplicar_fundacao_visual
+
 from modulo_04 import interface_a, interface_b
 
 
@@ -16,20 +18,11 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed",
 )
-st.html('''
-    <style>
-        .st-key-m04_navegacao { max-width: 1160px; margin-inline: auto; }
-        .st-key-m04_navegacao_lateral { display: none; }
-        html .st-key-m04_navegacao button {
-            border-color: var(--m04-controle); background: var(--m04-superficie); color: var(--m04-texto);
-        }
-        html .st-key-m04_navegacao button[data-selected="true"] {
-            border-color: var(--m04-ativo) !important;
-            background: var(--m04-selecao) !important;
-        }
-    </style>
-''')
+st.html("""<style>.st-key-m04_navegacao_lateral { display: none; }</style>""")
 
+
+if not st.session_state.get("_lce_integrado", False):
+    aplicar_fundacao_visual()
 
 def navegar():
     with st.container(key="m04_navegacao"):

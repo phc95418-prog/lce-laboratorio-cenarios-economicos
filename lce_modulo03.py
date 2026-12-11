@@ -2,6 +2,8 @@
 
 import streamlit as st
 
+from fundacao_visual import aplicar_fundacao_visual
+
 from modulo_03.interface_livre import render as render_livre
 from modulo_03.interface_individual import render as render_individual
 from modulo_03.interface_comparacao_consumidores import render as render_comparacao
@@ -30,8 +32,15 @@ def _switch_page() -> None:
 
 
 st.set_page_config(page_title="LCE · Módulo 03 — Decisões do Consumidor", layout="wide")
+if not st.session_state.get("_lce_integrado", False):
+    aplicar_fundacao_visual()
+
 st.session_state.setdefault("m03_active_page", PAGES[0])
 st.session_state.setdefault("m03_page", st.session_state["m03_active_page"])
-st.radio("Ambiente do Módulo 03", PAGES, horizontal=True, key="m03_page",
-         on_change=_switch_page)
-RENDERERS[PAGES.index(st.session_state["m03_page"])]()
+
+def navegar():
+    st.radio("Ambiente do Módulo 03", PAGES, horizontal=True, key="m03_page",
+             on_change=_switch_page)
+
+
+RENDERERS[PAGES.index(st.session_state["m03_page"])](navegar)

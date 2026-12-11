@@ -158,7 +158,7 @@ class TestesInvestigacaoA(unittest.TestCase):
     def test_legenda_regimes_tem_posicao_estavel_antes_do_grafico(self):
         from pathlib import Path
         codigo = Path(__file__).with_name("app.py").read_text(encoding="utf-8")
-        trecho = codigo.split('st.subheader("Experimento A · Quem suporta o imposto?")', 1)[1]
+        trecho = codigo.split('st.header("Experimento A · Quem suporta o imposto?")', 1)[1]
         trecho = trecho.split('with st.container(key="lce_m01_export_e3")', 1)[0]
         self.assertEqual(trecho.count('st.caption('), 1)
         self.assertIn('st.caption(aviso_tributo)', trecho)

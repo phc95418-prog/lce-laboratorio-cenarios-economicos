@@ -230,7 +230,7 @@ def _respostas(acoes):
 
 def _matriz(identificador, titulo, parametros, analise, selecao, respostas, nash):
     with st.container(key=PREFIXO + "matriz_" + identificador):
-        st.markdown(f"#### {titulo}")
+        st.subheader(titulo, anchor=False)
         st.caption(_parametros(parametros), unsafe_allow_html=True)
         equil = {eq.perfil: eq.tipo for eq in analise.equilibrios} if nash else {}
         st.caption("Colunas · Empresa B")
@@ -343,7 +343,7 @@ def _mostrar_expectativas(cenarios, p):
             with coluna:
                 exp = analise.expectativa
                 limiar = motor.limiar_crenca(parametros).exato
-                st.markdown(f"#### {titulo}")
+                st.subheader(titulo, anchor=False)
                 st.write(f"Investir · **{numero(exp.investir.exato)}**  \n"
                          f"Não investir · **{numero(exp.nao_investir.exato)}**  \n"
                          f"Melhor resposta à crença · **{_respostas(exp.melhores_respostas)}**")
@@ -388,7 +388,7 @@ def _eficiencia(cenarios, p):
     with st.container(key=PREFIXO + "paineis_eficiencia"):
         for coluna, (titulo, parametros, analise) in zip(_colunas(len(cenarios)), cenarios):
             with coluna:
-                st.markdown(f"#### {titulo}")
+                st.subheader(titulo, anchor=False)
                 st.write(PARETO[analise.pareto])
                 pagamentos = []
                 perdas = []
@@ -615,7 +615,7 @@ def renderizar(navegar=None):
         })
         _instrumentos(referencia is not None)
         st.html('<p class="m04-aviso-vista" role="status"></p>')
-        st.subheader("Matriz de pagamentos", anchor=False)
+        st.header("Matriz de pagamentos", anchor=False)
         if referencia is not None:
             st.markdown("**◌ Comparação ativa** · $G$ e $c_A$ fixados na referência. Estratégias e crença p compartilhadas.")
         st.caption("Pagamentos (A ; B) em unidades do modelo · primeiro A, depois B.")

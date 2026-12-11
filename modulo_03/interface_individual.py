@@ -150,7 +150,7 @@ def _change_model() -> None:
 
 
 def _controls() -> None:
-    st.subheader("Condições econômicas")
+    st.header("Condições econômicas")
     st.selectbox("Modelo de preferências", tuple(MODELS), key=_key("model"),
                  on_change=_change_model)
     names = ("R", "PX", "PY", "A") if MODELS[st.session_state[_key("model")]] == "cobb_douglas" else ("R", "PX", "PY")
@@ -167,7 +167,7 @@ def _controls() -> None:
                   key=slider_key, on_change=_commit_slider, args=(name, slider_key))
         if spec.expanded or spec.approximate:
             st.caption(f"Valor econômico confirmado: {exact}. O slider é uma aproximação visual.")
-    st.subheader("Minha cesta")
+    st.header("Minha cesta")
     st.caption("Informe X e Y ou clique no gráfico; cestas fora do orçamento são mantidas.")
     col_x, col_y = st.columns(2)
     with col_x:
@@ -188,7 +188,7 @@ def _controls() -> None:
 
 def _analysis(result, manual, evaluate: bool) -> None:
     solution, assessment = result.solution, result.assessment
-    st.subheader("Síntese econômica")
+    st.header("Síntese econômica")
     if manual is None:
         st.write("Construa uma cesta para observar custo e utilidade. Avaliação e ótimo permanecem ocultos até sua escolha.")
     elif not evaluate:
@@ -236,7 +236,7 @@ def _analysis(result, manual, evaluate: bool) -> None:
         st.write("Modelos teóricos de dois bens divisíveis, com renda e preços positivos. Cobb–Douglas exige 0 < α < 1; substitutos e complementares têm cantos ou quinas que não seguem a condição interior de tangência.")
 
 
-def render() -> None:
+def render(navegar=None) -> None:
     _initial_state()
     if st.session_state.pop(_key("reset_pending"), False):
         _reset()
@@ -247,6 +247,8 @@ def render() -> None:
     st.title("Módulo 03 · Decisões do Consumidor")
     st.caption("Experimento A · Escolha individual · Módulo 03 — Decisões do Consumidor")
     st.write("Como a cesta escolhida se relaciona com o orçamento e as preferências?")
+    if navegar is not None:
+        navegar()
     left, right = st.columns([1, 2.1], gap="large")
     with left:
         _controls()
@@ -309,7 +311,7 @@ def render() -> None:
         for warning in warnings:
             st.warning(warning)
         if assessment:
-            st.subheader("Cesta selecionada")
+            st.header("Cesta selecionada")
             top = st.columns(2)
             top[0].metric("Custo (R$)", _number(assessment.cost))
             top[1].metric("Saldo (R$)", _number(assessment.balance))

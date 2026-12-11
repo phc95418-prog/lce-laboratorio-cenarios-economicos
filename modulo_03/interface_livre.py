@@ -151,7 +151,7 @@ def _number(value: Decimal | None, *, exact: bool = False) -> str:
 
 
 def _controls() -> None:
-    st.subheader("Condições econômicas")
+    st.header("Condições econômicas")
     for name in CORE_KEYS:
         st.text_input(LABELS[name], key=_key("field_" + name),
                       on_change=_commit_field, args=(name,))
@@ -165,7 +165,7 @@ def _controls() -> None:
                   key=slider_key, on_change=_commit_slider, args=(name, slider_key))
         if spec.expanded or spec.approximate:
             st.caption(f"Valor econômico confirmado: {exact}. O slider é uma aproximação visual.")
-    st.subheader("Cesta manual")
+    st.header("Cesta manual")
     st.caption("Informe X e Y ou clique no gráfico. A cesta pode ficar fora do orçamento.")
     col_x, col_y = st.columns(2)
     with col_x:
@@ -188,7 +188,7 @@ def _controls() -> None:
 
 def _analysis(case, solution, manual, assessment) -> None:
     b = case.budget
-    st.subheader("Síntese econômica")
+    st.header("Síntese econômica")
     if manual is None:
         st.write("A restrição orçamentária mostra as combinações possíveis. Selecione uma cesta para observar seu custo e sua utilidade.")
     elif assessment.budget_status == "inconclusivo":
@@ -229,7 +229,7 @@ def _analysis(case, solution, manual, assessment) -> None:
         st.write("Cobb–Douglas representa preferências teóricas entre dois bens não negativos, com renda e preços dados. O laboratório não é uma previsão empírica do comportamento de consumidores.")
 
 
-def render() -> None:
+def render(navegar=None) -> None:
     _initial_state()
     if st.session_state.pop(_key("reset_pending"), False):
         _reset()
@@ -240,6 +240,8 @@ def render() -> None:
     st.title("Módulo 03 · Decisões do Consumidor")
     st.caption("Exploração livre · Módulo 03 — Decisões do Consumidor")
     st.write("Como renda, preços e preferências delimitam as cestas possíveis?")
+    if navegar is not None:
+        navegar()
     left, right = st.columns([1, 2.1], gap="large")
     with left:
         _controls()
@@ -300,7 +302,7 @@ def render() -> None:
         for warning in warnings:
             st.warning(warning)
         if assessment:
-            st.subheader("Cesta selecionada")
+            st.header("Cesta selecionada")
             top = st.columns(2)
             top[0].metric("Custo (R$)", _number(assessment.cost))
             top[1].metric("Saldo (R$)", _number(assessment.balance))

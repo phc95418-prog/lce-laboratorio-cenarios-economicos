@@ -32,7 +32,7 @@ def _consulta(rotulos, linhas):
 
 
 def indicadores(resultado, parametros):
-    st.subheader("Resultados da escolha", anchor=False)
+    st.header("Resultados da escolha", anchor=False)
     st.caption("Grandezas em unidades do modelo.")
     linhas = list(zip(RESULTADOS[2:6], valores(resultado)[2:6]))
     if resultado.sem_producao:
@@ -123,13 +123,13 @@ def formacao(parametros, manual, equilibrio, desenhar):
 
 
 def analise():
-    st.markdown("#### Interpretação econômica")
+    st.markdown("## Interpretação econômica")
     st.write("A produção de cada empresa altera o total do mercado e o preço que incide sobre as duas. "
              "Uma melhor resposta maximiza o lucro individual com a quantidade da concorrente fixa. "
              "No equilíbrio de Nash, as duas escolhas satisfazem simultaneamente essa condição. "
              "Maximizar o lucro conjunto usaria a soma dos lucros como objetivo e levaria em conta "
              "o efeito da produção de uma empresa sobre o lucro da outra.")
-    st.markdown("#### Fundamentação matemática")
+    st.markdown("## Fundamentação matemática")
     st.latex(r"Q=q_A+q_B,\qquad P(Q)=\max(0,a-bQ),\qquad \pi_i=(P(Q)-c_B)q_i.")
     st.write("No trecho de preço positivo, a condição interior de primeira ordem é "
              "$a-c_B-bq_j-2bq_i=0$. A segunda derivada é $-2b$. "
@@ -140,7 +140,7 @@ def analise():
              "o custo marginal, a solução é simétrica e interior. Quando o intercepto "
              "é menor ou igual ao custo, as duas reações são nulas.")
     st.latex(r"q_A^*=q_B^*=\max\{0,(a-c_B)/(3b)\}.")
-    st.markdown("#### Propriedades e limites do modelo")
+    st.markdown("## Propriedades e limites do modelo")
     st.write(HIPOTESES + " Os pontos condicionais comparam alternativas mantendo a escolha da concorrente fixa. "
              "A comparação é estática. Onde a demanda está truncada, o modelo calcula o resultado "
              "da produção hipotética com receita nula. Em produção nula, o intercepto é um parâmetro da demanda.")

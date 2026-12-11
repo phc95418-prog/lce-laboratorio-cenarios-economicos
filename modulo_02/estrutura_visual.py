@@ -85,7 +85,7 @@ def cabecalho(modo, *, experimento="A", acoes=None):
 def lateral(estado, acoes, *, complemento=None, resumo=None, experimento="A"):
     """Ações recebidas da interface; pronta para receber as da comparação."""
     with st.sidebar:
-        st.subheader("Ações do experimento", anchor=False)
+        st.header("Ações do experimento", anchor=False)
         st.caption("Feche pela seta no topo para liberar a área do gráfico.")
         for rotulo, funcao, ajuda in acoes:
             st.button(rotulo, on_click=funcao, help=ajuda, width="stretch")
@@ -136,14 +136,14 @@ def estilo_local():
     body:has(.st-key-m02_a_root) [data-testid="stExpandSidebarButton"] {
       position:fixed;left:0;top:10px;width:auto;padding:0.4rem 0.6rem;
       border:1px solid currentColor;border-radius:0 8px 8px 0;gap:0.25rem;
-      background:var(--background-color);font-size:0.875rem;}
+      background:var(--lce-superficie);font-size:0.875rem;}
     body:has(.st-key-m02_a_root) [data-testid="stSidebarCollapseButton"] {visibility:visible;}
     body:has(.st-key-m02_a_root) [data-testid="stExpandSidebarButton"]:focus-visible {
-      outline:3px solid #3578c8;outline-offset:2px;}
+      outline:2px solid var(--lce-ativo);outline-offset:2px;}
     .st-key-m02_a_root [data-testid="stCaptionContainer"] {opacity:1;}
     :is(.st-key-m02_a_indicadores,.st-key-m02_b_indicadores) [data-testid="stMetric"] {
-      max-width:100%;border:1px solid #8290a0;
-      border-radius:10px;padding:0.75rem;}
+      max-width:100%;border:1px solid var(--lce-divisoria);
+      background:var(--lce-superficie);border-radius:var(--lce-raio-superficie);padding:var(--lce-espaco-3);}
     :is(.st-key-m02_a_indicadores,.st-key-m02_b_indicadores) [data-testid="stMetricLabel"] p {white-space:normal;}
     :is(.st-key-m02_a_indicadores,.st-key-m02_b_indicadores) [data-testid="stMetricLabel"] {min-height:2.8rem;}
     :is(.st-key-m02_a_indicadores,.st-key-m02_b_indicadores) [data-testid="stMetricValue"] {font-size:1.5rem;white-space:normal;}

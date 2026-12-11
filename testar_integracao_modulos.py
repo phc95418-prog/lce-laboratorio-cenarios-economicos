@@ -76,7 +76,7 @@ class Navegacao(unittest.TestCase):
         self.assertFalse(at.exception)
         self.assertEqual([m.value for m in at.metric],antes)
         self.assertEqual(at.metric[3].value,"—")
-        self.assertTrue(any(s.value=="Síntese econômica" for s in at.subheader))
+        self.assertTrue(any(s.value=="Síntese econômica" for s in at.header))
         self.assertTrue(any(e.label=="Sobre o modelo" for e in at.expander))
         exportacao=next(json.loads(x.proto.json) for x in at.get("bidi_component") if x.proto.json and '"alvos"' in x.proto.json)
         self.assertEqual([a["id"] for a in exportacao["alvos"]],["E1","E2","E4"])

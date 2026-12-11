@@ -6,6 +6,8 @@ from pathlib import Path
 
 import streamlit as st
 
+from fundacao_visual import aplicar_fundacao_visual
+
 st.set_page_config(page_title="LCE", page_icon="📈", layout="wide")
 st.session_state["_lce_integrado"] = True
 
@@ -15,23 +17,24 @@ modulo03 = st.Page("lce_modulo03.py", title="Módulo 03 — Decisões do Consumi
 modulo04 = st.Page("lce_modulo04.py", title="Módulo 04 — Interação estratégica")
 modulos = (modulo01, modulo02, modulo03, modulo04)
 pagina = st.navigation(modulos, position="hidden")
+rotulos = (
+    "01 · Incidência tributária",
+    "02 · Decisões da firma",
+    "03 · Decisões do consumidor",
+    "04 · Interação estratégica",
+)
+ativo = next(indice for indice, modulo in enumerate(modulos, 1)
+             if pagina.url_path == modulo.url_path)
+aplicar_fundacao_visual()
 with st.container(gap="small", key="lce_navegacao_modulos"):
-    ativo = next(indice for indice, modulo in enumerate(modulos, 1)
-                 if pagina.url_path == modulo.url_path)
     st.caption(f"MÓDULOS DO LCE · Em uso: Módulo {ativo:02}")
-    for modulo in modulos:
-        st.page_link(modulo, label=modulo.title, width="stretch")
-
-# Escopo exclusivo do integrador. Os módulos independentes não recebem estilos
-# nem navegação adicionais. O seletor acompanha o fluxo natural da página.
-st.html("""<style>
-.st-key-lce_navegacao_modulos {
-  background:var(--background-color);border:1px solid #8290a0;
-  border-radius:10px;padding:.5rem .75rem;
-}
-.st-key-lce_navegacao_modulos a {white-space:normal;}
-.st-key-lce_lateral_nativa {display:none;}
-</style>""")
+    with st.container(horizontal=True, gap="small", key="lce_destinos_modulos"):
+        for indice, (modulo, rotulo) in enumerate(zip(modulos, rotulos), 1):
+            atual = indice == ativo
+            chave = "lce_modulo_atual" if atual else f"lce_destino_{indice}"
+            with st.container(key=chave):
+                st.page_link(modulo, label=f"{rotulo} · Atual" if atual else rotulo,
+                             width="stretch")
 
 # Escolhas usam persist_state; objetos econômicos já vivem na Session State.
 # Não copiar resultados de componentes V2: são buffers de eventos, não escolhas.

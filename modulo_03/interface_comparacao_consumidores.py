@@ -104,10 +104,10 @@ def _control(name: str) -> None:
 
 
 def _controls() -> None:
-    st.subheader("Condições econômicas comuns")
+    st.header("Condições econômicas comuns")
     for name in ("R", "PX", "PY"):
         _control(name)
-    st.subheader("Preferências individuais")
+    st.header("Preferências individuais")
     _control("AA")
     _control("AB")
     with st.popover("Restaurar comparação"):
@@ -152,7 +152,7 @@ def _query(comparison, target: str | None) -> None:
 
 
 def _analysis(comparison) -> None:
-    st.subheader("Síntese econômica")
+    st.header("Síntese econômica")
     st.write(interpretation(comparison))
     with st.expander("Análise econômica e matemática", expanded=False):
         tabs = st.tabs(("Leitura econômica", "Estrutura matemática",
@@ -176,13 +176,15 @@ def _analysis(comparison) -> None:
         st.write("Comparação teórica entre dois perfis Cobb–Douglas sob renda e preços idênticos. Ela não mede diferenças interpessoais de bem-estar nem prevê escolhas empíricas.")
 
 
-def render() -> None:
+def render(navegar=None) -> None:
     _initial_state()
     if st.session_state.pop(_key("reset_pending"), False):
         _reset()
     st.title("Módulo 03 · Decisões do Consumidor")
     st.caption("Experimento A · Comparação entre consumidores · Módulo 03 — Decisões do Consumidor")
     st.write("Como preferências diferentes afetam as escolhas sob o mesmo orçamento?")
+    if navegar is not None:
+        navegar()
     left, right = st.columns([1, 2.1], gap="large")
     with left:
         _controls()
@@ -241,6 +243,6 @@ def render() -> None:
         for warning in warnings:
             st.warning(warning)
         _query(comparison, st.session_state[_key("query")])
-        st.subheader("Indicadores comparativos")
+        st.header("Indicadores comparativos")
         _table(comparison)
         _analysis(comparison)

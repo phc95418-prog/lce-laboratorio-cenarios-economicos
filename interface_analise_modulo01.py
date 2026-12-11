@@ -79,7 +79,7 @@ def renderizar_analise(analise: Analise, *, chave: str):
     Chaves separam análise individual e comparações A/B. O único estado
     escrito pelos controles é visual (abertura e dimensão selecionada).
     """
-    st.subheader("Síntese econômica", anchor=False)
+    st.header("Síntese econômica", anchor=False)
     st.markdown(_texto(analise.sintese))
     with st.expander("Análise econômica e matemática", expanded=False,
                      key=chave, on_change="rerun"):

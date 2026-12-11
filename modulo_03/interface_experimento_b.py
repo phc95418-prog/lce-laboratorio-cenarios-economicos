@@ -150,7 +150,7 @@ def _control(name: str, *, disabled: bool = False) -> None:
 
 
 def _controls(reference: Reference | None) -> None:
-    st.subheader("Condições do cenário atual")
+    st.header("Condições do cenário atual")
     for name in ("R", "PX", "PY"):
         _control(name)
     _control("A", disabled=reference is not None)
@@ -221,7 +221,7 @@ def _query(comparison: ScenarioComparison, target: str | None,
 def _analysis(comparison: ScenarioComparison) -> None:
     old, new = comparison.reference.case.budget, comparison.current.budget
     a = comparison.reference.case.alpha
-    st.subheader("Síntese econômica")
+    st.header("Síntese econômica")
     st.write(interpretation(comparison))
     with st.expander("Análise econômica e matemática", expanded=False):
         tabs = st.tabs(("Leitura econômica", "Estrutura matemática",
@@ -258,7 +258,7 @@ def _hicks_candidate(reference: Reference | None, current) -> tuple[HicksResult 
 
 def _hicks_indicators(result: HicksResult) -> None:
     h = result.compensated
-    st.subheader("Decomposição finita de Hicks")
+    st.header("Decomposição finita de Hicks")
     st.write("H é a cesta compensada contrafactual aos preços atuais para conservar U₀; "
              "não representa uma transferência monetária efetivamente recebida.")
     st.write(f"H ≈ ({_number(h.x)}; {_number(h.y)}) · despesa mínima compensada "
@@ -295,13 +295,15 @@ def _zero_total_y_explanation(result: HicksResult) -> str | None:
             "Isso não significa ausência de mecanismos.")
 
 
-def render() -> None:
+def render(navegar=None) -> None:
     _initial_state()
     _apply_pending()
     reference = st.session_state[_key("reference")]
     st.title("Módulo 03 · Decisões do Consumidor")
     st.caption("Experimento B · Mudanças na escolha ótima · Módulo 03 — Decisões do Consumidor")
     st.write("Como renda e preços modificam uma escolha sob preferências constantes?")
+    if navegar is not None:
+        navegar()
     left, right = st.columns([1, 2.1], gap="large")
     with left:
         _controls(reference)
@@ -409,7 +411,7 @@ def render() -> None:
             st.warning(warning)
         if comparison is not None:
             _query(comparison, st.session_state[_key("query")], hicks_result)
-            st.subheader("Indicadores comparativos")
+            st.header("Indicadores comparativos")
             _table(comparison)
             status = {"sobra": "acessível, com sobra", "fronteira": "acessível, na fronteira",
                       "inacessivel": "inacessível"}[comparison.reference_affordability]

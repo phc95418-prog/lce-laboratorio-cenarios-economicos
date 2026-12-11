@@ -1,0 +1,177 @@
+/* A paleta segue o color-scheme nativo do Streamlit. O M04 conserva seu tema local. */
+:root {
+  --lce-fundo: light-dark(#fafaf8, #191e26);
+  --lce-superficie: light-dark(#fff, #222a35);
+  --lce-texto: light-dark(#273746, #e2e8f0);
+  --lce-secundario: light-dark(#5b6a77, #a6b2bf);
+  --lce-ativo: light-dark(#355d80, #91b8d7);
+  --lce-selecao: light-dark(#e8eff5, #2c3d4f);
+  --lce-divisoria: light-dark(#dfe3e6, #364353);
+  --lce-contorno: light-dark(#778697, #7d8ea2);
+  --lce-erro: light-dark(#a3382f, #ffb4ab);
+  --lce-erro-fundo: light-dark(#fff2ef, #3a2525);
+  --lce-fonte: "Source Sans", system-ui, sans-serif;
+  --lce-margem: clamp(1rem, 3.15vw, 3rem);
+  --lce-espaco-2: .5rem;
+  --lce-espaco-3: .75rem;
+  --lce-espaco-4: 1rem;
+  --lce-raio-controle: .375rem;
+  --lce-raio-superficie: .5rem;
+  --lce-largura: 75rem;
+}
+
+.stApp, [data-testid="stHeader"] {
+  background-color: var(--lce-fundo);
+  color: var(--lce-texto);
+}
+.stApp { font-family: var(--lce-fonte); }
+.stApp [data-testid="stMainBlockContainer"] {
+  width: 100%;
+  max-width: var(--lce-largura);
+  padding: 3.5rem var(--lce-margem) 3rem;
+}
+.stApp:has(.st-key-m02_a_root) [data-testid="stMainBlockContainer"] {
+  max-width: 87rem;
+}
+.stApp :is([data-testid="stSidebar"], [data-testid="stPopoverBody"]) {
+  background-color: var(--lce-superficie);
+  color: var(--lce-texto);
+}
+
+.stApp :is(h1, h2, h3) {
+  font-family: var(--lce-fonte);
+  font-weight: 600;
+  letter-spacing: normal;
+  color: var(--lce-texto);
+  overflow-wrap: anywhere;
+}
+/* O Streamlit compensa o espaçamento nativo com uma margem inferior negativa. */
+.stApp [data-testid="stMarkdownContainer"]:has(> [data-testid="stHeadingWithActionElements"] :is(h1, h2, h3)) {
+  margin-block-end: 0;
+}
+.stApp h1 { font-size: 2rem; line-height: 1.1875; padding-block: .25rem; }
+.stApp h2 { font-size: 1.375rem; line-height: 1.2728; padding-block: .25rem; }
+.stApp h3 { font-size: 1.0625rem; line-height: 1.3529; padding-block: .125rem; }
+@media (max-width: 600px) {
+  .stApp h1 { font-size: 1.75rem; line-height: 1.2143; }
+}
+.stApp :is([data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"]) p {
+  line-height: 1.5;
+}
+.stApp :is([data-testid="stCaptionContainer"], [data-testid="stSliderTickBar"],
+           [data-testid="stSliderThumbValue"]) {
+  color: var(--lce-secundario);
+  opacity: 1;
+}
+.stApp :is([data-testid="stCaptionContainer"], [data-testid="stSliderTickBar"],
+           [data-testid="stSliderThumbValue"]) :is(p, strong) { color: inherit; }
+.stApp [data-testid="stCaptionContainer"] p { font-size: .8125rem; }
+
+.stApp :is(a, button, input, select, textarea, summary, [role="slider"], [role="tab"]):focus-visible,
+.stApp :is([data-testid="stRadioOption"], label:has(input[type="checkbox"])):has(input:focus-visible) {
+  outline: 2px solid var(--lce-ativo);
+  outline-offset: 2px;
+}
+.stApp [role="tab"][aria-selected="true"] {
+  color: var(--lce-ativo);
+  font-weight: 600;
+}
+.stApp :is([data-testid="stTabHighlight"], [data-baseweb="tab-highlight"]) { background-color: var(--lce-ativo); }
+.stApp [role="tab"]:focus-visible { outline-offset: -2px; }
+
+.st-key-lce_navegacao_modulos {
+  background: var(--lce-superficie);
+  border: 1px solid var(--lce-divisoria);
+  border-radius: var(--lce-raio-superficie);
+  padding: var(--lce-espaco-2) var(--lce-espaco-3) var(--lce-espaco-3);
+  margin-block-end: var(--lce-espaco-2);
+}
+.st-key-lce_destinos_modulos > [data-testid="stHorizontalBlock"],
+.st-key-lce_destinos_modulos:is([data-testid="stHorizontalBlock"]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--lce-espaco-2);
+  align-items: stretch;
+}
+@media (max-width: 860px) {
+  .st-key-lce_destinos_modulos > [data-testid="stHorizontalBlock"],
+  .st-key-lce_destinos_modulos:is([data-testid="stHorizontalBlock"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.st-key-lce_destinos_modulos :is([data-testid="stLayoutWrapper"], [data-testid="stVerticalBlock"],
+                                [data-testid="stElementContainer"], [data-testid="stPageLink"]) {
+  min-width: 0;
+}
+.st-key-lce_navegacao_modulos a[data-testid="stPageLink-NavLink"] {
+  min-height: 2.75rem;
+  padding: .375rem .5rem;
+  border: 1px solid var(--lce-contorno);
+  border-radius: var(--lce-raio-controle);
+  background: var(--lce-superficie);
+  color: var(--lce-texto);
+}
+.st-key-lce_navegacao_modulos a :is(span, [data-testid="stMarkdownContainer"], p) {
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: inherit;
+  font-size: .875rem;
+  line-height: 1.25;
+}
+.st-key-lce_navegacao_modulos a[data-testid="stPageLink-NavLink"]:hover {
+  background: var(--lce-selecao);
+  border-color: var(--lce-ativo);
+}
+.st-key-lce_navegacao_modulos .st-key-lce_modulo_atual a {
+  background: var(--lce-selecao);
+  color: var(--lce-ativo);
+  font-weight: 600;
+}
+.st-key-lce_lateral_nativa { display: none; }
+
+.stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao) button,
+.stApp .st-key-m03_page [data-testid="stRadioOption"] {
+  min-height: 2.5rem;
+  min-width: 0;
+  padding: .375rem .625rem;
+  border: 1px solid var(--lce-contorno);
+  border-radius: var(--lce-raio-controle);
+  background-color: var(--lce-superficie);
+  color: var(--lce-texto);
+}
+.stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao, .st-key-m03_page)
+  :is(button, [data-testid="stRadioOption"]) p {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: inherit;
+  font-size: .875rem;
+  line-height: 1.25;
+}
+.stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao, .st-key-m03_page)
+  :is(button, [data-testid="stRadioOption"]):hover {
+  border-color: var(--lce-ativo);
+}
+.stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao, .st-key-m03_page)
+  :is(button, [data-testid="stRadioOption"])[data-selected="true"] {
+  background-color: var(--lce-selecao);
+  color: var(--lce-ativo);
+  font-weight: 600;
+}
+.stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao) button {
+  border-color: var(--lce-contorno) !important;
+}
+.stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao) button:hover {
+  border-color: var(--lce-ativo) !important;
+}
+.stApp .st-key-m03_page [role="radiogroup"] { gap: var(--lce-espaco-2); flex-wrap: wrap; }
+.stApp .st-key-m03_page [data-testid="stRadioOption"] { margin: 0; }
+.stApp .st-key-m03_page [data-testid="stRadioOption"][data-selected] > div > div:first-child {
+  background-color: var(--lce-ativo);
+  border-color: var(--lce-ativo);
+}
+.stApp .st-key-m03_page [data-testid="stRadioOption"][data-selected] > div > div:first-child > div {
+  background-color: var(--lce-superficie);
+}

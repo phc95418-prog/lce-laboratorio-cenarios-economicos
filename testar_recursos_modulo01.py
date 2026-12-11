@@ -94,7 +94,8 @@ class Recursos(unittest.TestCase):
         codigo=Path(__file__).with_name("app.py").read_text(encoding="utf-8")
         css=codigo.split("<style>",1)[1].split("</style>",1)[0]
         self.assertNotIn('\n      div[data-testid=',css)
-        self.assertIn('body:has(.st-key-lce_m01_root)',css)
+        self.assertIn('.st-key-lce_m01_root .lce-subtitle',css)
+        self.assertIn('var(--lce-superficie)',css)
         self.assertIn('var(--text-color)',css)
         self.assertNotIn('st.set_option(',codigo)
 

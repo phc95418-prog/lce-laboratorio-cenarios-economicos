@@ -6,6 +6,8 @@ Todos os resultados economicos sao calculados por modelo_mercado.py.
 
 import streamlit as st
 
+from fundacao_visual import aplicar_fundacao_visual
+
 # A execução individual mantém a política original de descarte dos widgets.
 _PERSISTENCIA_MODULOS = "session" if st.session_state.get("_lce_integrado", False) else None
 
@@ -32,17 +34,20 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+if not st.session_state.get("_lce_integrado", False):
+    aplicar_fundacao_visual()
+
 with st.container(key="lce_m01_root"):
     st.markdown("""
     <style>
-      body:has(.st-key-lce_m01_root) .block-container {padding-top: 3.5rem; padding-bottom: 3rem; max-width: 1380px;}
-      .st-key-lce_m01_root .lce-eyebrow {font-size:0.80rem;font-weight:700;letter-spacing:0.12em;color:var(--text-color);}
-      .st-key-lce_m01_root .lce-subtitle {max-width:960px; color:var(--text-color); font-size:1.02rem; line-height:1.55;}
-      .st-key-lce_m01_root .lce-note {background:rgba(100,116,139,0.065);padding:1rem 1.15rem;
-         border-left:3px solid #7692B7;border-radius:0.4rem;line-height:1.55;}
-      .st-key-lce_m01_root .lce-caption {font-size:0.88rem;color:var(--text-color);}
-      .st-key-lce_m01_root div[data-testid="stMetric"] {border:1px solid rgba(128,145,167,0.22);
-         border-radius:12px; padding:0.8rem 0.85rem; background:rgba(140,156,177,0.035);}
+      .st-key-lce_m01_root .lce-eyebrow {font-size:0.80rem;font-weight:700;letter-spacing:0.12em;color:var(--lce-texto);}
+      .st-key-lce_m01_root .lce-subtitle {max-width:72ch; color:var(--lce-texto); font-size:1rem; line-height:1.5;}
+      .st-key-lce_m01_root .lce-note {background:var(--lce-superficie);padding:var(--lce-espaco-4);
+         border-left:3px solid var(--lce-ativo);border-radius:var(--lce-raio-superficie);line-height:1.5;}
+      .st-key-lce_m01_root .lce-caption {font-size:0.88rem;color:var(--lce-texto);}
+      .st-key-lce_m01_root div[data-testid="stMetric"] {border:1px solid var(--lce-divisoria);
+         border-radius:var(--lce-raio-superficie); padding:var(--lce-espaco-3);
+         background:var(--lce-superficie);}
       .st-key-lce_m01_root div[data-testid="stMetricValue"] {font-size:1.55rem;}
       /* Rótulos dos pontos seguem o tema, sem alterar dados ou geometria. */
       .st-key-lce_m01_root .textpoint text {fill:var(--text-color);}
@@ -193,7 +198,7 @@ with st.container(key="lce_m01_root"):
     with aba_simulacao:
         coluna_grafico, coluna_indicadores = st.columns([1.65, 1], gap="large")
         with coluna_grafico:
-            st.subheader("Equilíbrio de mercado")
+            st.header("Equilíbrio de mercado")
             with st.container(key="lce_m01_export_e1"):
                 st.plotly_chart(figuras["E1"], use_container_width=True,
                                 config={"displaylogo": False, "responsive": True})
@@ -204,7 +209,7 @@ with st.container(key="lce_m01_root"):
             else:
                 st.caption("Sem transações: não há arrecadação nem preços efetivamente negociados. A área laranja representa toda a perda de excedente.")
         with coluna_indicadores:
-            st.subheader("Indicadores")
+            st.header("Indicadores")
             with st.container(key="lce_indicadores"):
                 c1, c2 = st.columns(2)
                 c1.metric("Quantidade antes", numero(resultado["q0"]))
@@ -227,7 +232,7 @@ with st.container(key="lce_m01_root"):
                     f"**{percentual(resultado['fracao_produtor_efetiva'])}**."
                 )
 
-        st.markdown("### Arrecadação e bem-estar")
+        st.header("Arrecadação e bem-estar")
         with st.container(key="lce_bem_estar"):
             m1, m2, m3, m4 = st.columns(4)
             m1.metric("Arrecadação", moeda(resultado["arrecadacao"]))
@@ -252,7 +257,7 @@ with st.container(key="lce_m01_root"):
             )
         else:
             if experiencia == "Experimento A":
-                st.subheader("Experimento A · Quem suporta o imposto?")
+                st.header("Experimento A · Quem suporta o imposto?")
                 st.markdown(
                     "Três mercados partem do **mesmo equilíbrio inicial** e recebem "
                     "o **mesmo imposto**. A comparação mantém a soma das inclinações "
@@ -279,7 +284,7 @@ with st.container(key="lce_m01_root"):
                     st.plotly_chart(figuras["E3"], use_container_width=True,
                                     config={"displaylogo": False})
             else:
-                st.subheader("Experimento B · Quanto o imposto distorce o mercado?")
+                st.header("Experimento B · Quanto o imposto distorce o mercado?")
                 st.markdown(
                     "Três mercados partem do **mesmo equilíbrio inicial** e recebem "
                     "o **mesmo imposto**. As inclinações são iguais entre oferta e demanda "
