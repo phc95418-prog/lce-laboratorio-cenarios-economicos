@@ -10,20 +10,20 @@ nao para recalcular o equilibrio nem os indicadores economicos.
 import pandas as pd  # dependencia ja instalada pelo Streamlit
 import plotly.graph_objects as go
 
-COR_DEMANDA = "#3268BB"
-COR_OFERTA = "#10977D"
-COR_CONSUMIDOR = "#4774CC"
-COR_PRODUTOR = "#19A48B"
-COR_RECEITA = "#7C72D8"
-COR_PESO_MORTO = "#E7A33B"
-COR_INICIAL = "#434D60"
-COR_TEXTO = "#344054"
+COR_DEMANDA = "#355D80"
+COR_OFERTA = "#B77B4E"
+COR_CONSUMIDOR = "#355D80"
+COR_PRODUTOR = "#B77B4E"
+COR_RECEITA = "#79658C"
+COR_PESO_MORTO = "#273746"
+COR_INICIAL = "#273746"
+COR_TEXTO = "#273746"
 
 
 def _base(fig, altura=435):
     fig.update_layout(
         template="plotly_white",
-        font=dict(family="Arial, sans-serif", color=COR_TEXTO, size=12),
+        font=dict(family='"Source Sans", system-ui, sans-serif', color=COR_TEXTO, size=12),
         margin=dict(l=24, r=18, t=22, b=46),
         height=altura,
         paper_bgcolor="rgba(0,0,0,0)",
@@ -64,21 +64,23 @@ def grafico_mercado(resultado, cenarios=None):
     if t > 0 and resultado["ha_transacoes"]:
         fig.add_trace(go.Scatter(
             x=[0, qt, qt, 0, 0], y=[pp, pp, pc, pc, pp],
-            fill="toself", fillcolor="rgba(124,114,216,0.17)",
-            line=dict(color="rgba(124,114,216,0)", width=0),
+            fill="toself", fillcolor="rgba(121,101,140,0.17)",
+            line=dict(color="rgba(121,101,140,0)", width=0),
             name="Arrecadação", hoverinfo="skip",
         ))
         fig.add_trace(go.Scatter(
             x=[qt, qt, q0, qt], y=[pp, pc, p0, pp],
-            fill="toself", fillcolor="rgba(231,163,59,0.28)",
-            line=dict(color="rgba(231,163,59,0.6)", width=1),
+            fill="toself", fillcolor="rgba(39,55,70,0.15)",
+            fillpattern=dict(shape="/", fgcolor=COR_PESO_MORTO, solidity=0.16),
+            line=dict(color="rgba(39,55,70,0.6)", width=1),
             name="Peso morto", hoverinfo="skip",
         ))
     elif t > 0 and not resultado["ha_transacoes"]:
         fig.add_trace(go.Scatter(
             x=[0, 0, q0, 0], y=[c, a, p0, c],
-            fill="toself", fillcolor="rgba(231,163,59,0.27)",
-            line=dict(color="rgba(231,163,59,0.7)", width=1),
+            fill="toself", fillcolor="rgba(39,55,70,0.15)",
+            fillpattern=dict(shape="/", fgcolor=COR_PESO_MORTO, solidity=0.16),
+            line=dict(color="rgba(39,55,70,0.7)", width=1),
             name="Peso morto", hoverinfo="skip",
         ))
 
@@ -104,17 +106,17 @@ def grafico_mercado(resultado, cenarios=None):
     fig.add_trace(go.Scatter(
         x=[q0], y=[p0], mode="markers+text", name="Equilíbrio inicial",
         text=["E₀"], textposition="top right",
-        marker=dict(size=11, color=COR_INICIAL, line=dict(color="white", width=2)),
+        marker=dict(size=11, color=COR_INICIAL, symbol="circle-open" if t > 0 else "circle-open-dot"),
         hovertemplate="Equilíbrio inicial<br>Q₀ = %{x:.2f}<br>P₀ = %{y:.2f}<extra></extra>",
     ))
     if resultado["ha_transacoes"] and t > 0:
         fig.add_trace(go.Scatter(
             x=[qt, qt], y=[pp, pc], mode="lines+markers", name="Cunha tributária",
-            line=dict(color="#805DAD", width=3.5),
+            line=dict(color=COR_RECEITA, width=3.5),
             marker=dict(size=10, color=[COR_PRODUTOR, COR_CONSUMIDOR]),
             hovertemplate="Q = %{x:.2f}<br>Preço = %{y:.2f}<extra></extra>",
         ))
-        fig.add_vline(x=qt, line=dict(color="#AAB2BC", dash="dot", width=1))
+        fig.add_vline(x=qt, line=dict(color="#778697", dash="dot", width=1))
     elif not resultado["ha_transacoes"]:
         fig.add_annotation(
             x=q0 * 0.28, y=p0, text="Sem transações",
@@ -127,7 +129,7 @@ def grafico_mercado(resultado, cenarios=None):
     max_q = max(limite[0] for limite in limites)
     max_p = max(limite[1] for limite in limites)
     # Guias pontilhadas ajudam a localizar as quantidades de equilibrio.
-    fig.add_vline(x=q0, line=dict(color="#B8C0CD", dash="dot", width=1))
+    fig.add_vline(x=q0, line=dict(color="#778697", dash="dot", width=1))
     _base(fig, 440)
     fig.update_xaxes(title="Quantidade (unidades por período)", range=[0, max_q])
     fig.update_yaxes(title="Preço por unidade (R$/un.)", range=[0, max_p])
@@ -161,9 +163,9 @@ def grafico_reparticao(resultados):
     produtores = [100 * r["fracao_produtor_potencial"] for _, r in resultados]
     fig = go.Figure()
     fig.add_bar(x=nomes, y=consumidores, name="Consumidor", marker_color=COR_CONSUMIDOR,
-                text=[f"{v:.0f}%" for v in consumidores], textposition="inside")
+                text=[f"{v:.0f}%" for v in consumidores], textposition="inside", textfont=dict(color="#FFFFFF"))
     fig.add_bar(x=nomes, y=produtores, name="Produtor", marker_color=COR_PRODUTOR,
-                text=[f"{v:.0f}%" for v in produtores], textposition="inside")
+                text=[f"{v:.0f}%" for v in produtores], textposition="inside", textfont=dict(color="#191E26"))
     _base(fig, 350)
     fig.update_layout(barmode="stack", margin=dict(l=18, r=12, t=10, b=64))
     fig.update_yaxes(title="Parcela da cunha (%)", range=[0, 100])
@@ -194,6 +196,6 @@ def grafico_distorcao(resultados):
         fig.add_annotation(
             x=0.5, y=0.5, xref="paper", yref="paper",
             text="Sem arrecadação nem peso morto",
-            showarrow=False, font=dict(color="#8997AC", size=14),
+            showarrow=False, font=dict(color="#5B6A77", size=14),
         )
     return fig

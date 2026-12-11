@@ -7,6 +7,7 @@ Todos os resultados economicos sao calculados por modelo_mercado.py.
 import streamlit as st
 
 from fundacao_visual import aplicar_fundacao_visual
+from tema_graficos import aplicar_tema_graficos_nativos
 
 # A execução individual mantém a política original de descarte dos widgets.
 _PERSISTENCIA_MODULOS = "session" if st.session_state.get("_lce_integrado", False) else None
@@ -37,6 +38,8 @@ st.set_page_config(
 if not st.session_state.get("_lce_integrado", False):
     aplicar_fundacao_visual()
 
+aplicar_tema_graficos_nativos()
+
 with st.container(key="lce_m01_root"):
     st.markdown("""
     <style>
@@ -50,7 +53,6 @@ with st.container(key="lce_m01_root"):
          background:var(--lce-superficie);}
       .st-key-lce_m01_root div[data-testid="stMetricValue"] {font-size:1.55rem;}
       /* Rótulos dos pontos seguem o tema, sem alterar dados ou geometria. */
-      .st-key-lce_m01_root .textpoint text {fill:var(--text-color);}
       /* Os cartões devem caber na área disponível, inclusive com a lateral aberta. */
       .st-key-lce_indicadores [data-testid="stColumn"] {
          min-width:min(100%, 9.5rem);}
@@ -205,9 +207,9 @@ with st.container(key="lce_m01_root"):
             if resultado["t"] == 0:
                 st.caption("Sem imposto: o gráfico mostra somente o equilíbrio inicial, sem áreas tributárias.")
             elif resultado["ha_transacoes"]:
-                st.caption("A área lilás representa a arrecadação; a área laranja, o peso morto. Q₀ e Qₜ indicam as quantidades antes e depois do imposto.")
+                st.caption("A área violeta representa a arrecadação; a área hachurada, o peso morto. Q₀ e Qₜ indicam as quantidades antes e depois do imposto.")
             else:
-                st.caption("Sem transações: não há arrecadação nem preços efetivamente negociados. A área laranja representa toda a perda de excedente.")
+                st.caption("Sem transações: não há arrecadação nem preços efetivamente negociados. A área hachurada representa toda a perda de excedente.")
         with coluna_indicadores:
             st.header("Indicadores")
             with st.container(key="lce_indicadores"):

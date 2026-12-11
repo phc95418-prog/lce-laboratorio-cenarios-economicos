@@ -47,22 +47,19 @@ export default function({parentElement,data,setStateValue}){
           figura.layout[eixo]={...figura.layout[eixo],range:[...vivo.layout[eixo].range],autorange:false};
         }
       }
-      const fundo=getComputedStyle(document.querySelector('.stApp')).backgroundColor;
-      const cor=getComputedStyle(document.querySelector('.st-key-lce_m01_root')).color;
+      const tema = temaGraficoLCE(document.querySelector('.stApp'));
+      const cor = tema.texto;
       const cabecalho=[item.titulo,...linhas(item.contexto),...linhas(item.nota)];
       const extra=24*cabecalho.length+24;
-      const layout={...figura.layout,
+      const layout={...layoutGraficoLCE(figura.layout, tema),
         width:1100,height:(figura.layout.height||440)+extra,
-        paper_bgcolor:fundo,plot_bgcolor:fundo,
-        font:{...figura.layout.font,color:cor},
         margin:{...figura.layout.margin,t:(figura.layout.margin?.t||22)+extra},
         title:{text:cabecalho.map(escapar).join('<br>'),x:.02,xanchor:'left',y:1,yanchor:'top',pad:{t:24},font:{size:14,color:cor}},
       };
-      for(const traco of figura.data)if(traco.mode?.includes('text'))traco.textfont={...traco.textfont,color:cor};
       copia=document.createElement('div');
       copia.style.cssText='position:fixed;left:-100000px;top:0;width:1100px;pointer-events:none';
       document.body.appendChild(copia);
-      await window.Plotly.newPlot(copia,figura.data,layout,{staticPlot:true,displayModeBar:false});
+      await window.Plotly.newPlot(copia,seriesGraficoLCE(figura.data, tema),layout,{staticPlot:true,displayModeBar:false});
       const uri=await window.Plotly.toImage(copia,{format:tipo==='PDF'?'svg':tipo.toLowerCase(),width:layout.width,height:layout.height,scale:tipo==='PNG'?2:1});
       if(!root.isConnected||root.contexto!==contexto)throw Error('O cenário mudou. Solicite a exportação novamente.');
       if(tipo==='PDF'){

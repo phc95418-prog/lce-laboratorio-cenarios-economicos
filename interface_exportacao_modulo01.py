@@ -3,6 +3,7 @@ from pathlib import Path
 from plotly.offline import get_plotlyjs
 import streamlit as st
 from modulo_02.exportacao_pdf import gerar_pdf, navegador_pdf
+from tema_graficos import javascript_tema_graficos
 
 
 def preparar_pdf(pedido, catalogo):
@@ -19,7 +20,7 @@ def preparar_pdf(pedido, catalogo):
 def renderizar_exportacao(catalogo):
     st.subheader("Exportar gráfico", anchor=False)
     componente=st.components.v2.component("lce_m01_exportacao",
-        js=get_plotlyjs()+"\n"+Path(__file__).with_name("exportacao_modulo01.js").read_text(encoding="utf-8"),
+        js=get_plotlyjs()+"\n"+javascript_tema_graficos()+"\n"+Path(__file__).with_name("exportacao_modulo01.js").read_text(encoding="utf-8"),
         css=""".lce-m01-exportacao{font:inherit;color:var(--st-text-color)}
         .lce-m01-exportacao label{display:block;margin:.5rem 0}
         .lce-m01-exportacao select{display:block;width:100%;font:inherit;color:inherit;
