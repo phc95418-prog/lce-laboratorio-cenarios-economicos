@@ -122,6 +122,10 @@ export default function(component) {
     const view = data.view || {x: layout.xaxis.range.slice(), y: layout.yaxis.range.slice()};
     layout.xaxis.range = view.x.slice();
     layout.yaxis.range = view.y.slice();
+    // A API JS do Plotly recebe títulos em objetos, inclusive neste adaptador direto.
+    for (const eixo of ['xaxis', 'yaxis']) {
+      layout[eixo].title = {text: layout[eixo].title, standoff: 8};
+    }
     const app = root.closest('.stApp') || document.body;
     const traces = structuredClone(data.traces);
     let tema = lerTemaGrafico(app);
