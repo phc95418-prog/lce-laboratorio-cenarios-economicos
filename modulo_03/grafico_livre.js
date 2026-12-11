@@ -141,7 +141,12 @@ export default function(component) {
       if (disposed || novo.fundo === tema.fundo) return;
       tema = novo;
       trabalho = trabalho.then(() => {
-        if (!disposed) return Plotly.update(root, estilo.tracos(novo), estilo.layout(novo));
+        if (disposed) return;
+        const attrs = estilo.layout(novo);
+        for (const eixo of ['xaxis', 'yaxis']) {
+          attrs[eixo + '.range'] = [...root._fullLayout[eixo].range];
+        }
+        return Plotly.update(root, estilo.tracos(novo), attrs);
       }).catch(console.error);
     };
     observer = new MutationObserver(atualizarTema);
