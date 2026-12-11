@@ -231,8 +231,7 @@ function atualizarGrafico(grafico, modo, estado, avisar) {
     local.vista = estado.vista;
     local.dominio = assinatura;
     local.layout = grafico.layout;
-    const recolorir = grafico.layout.paper_bgcolor !== paletas[modo][4] ||
-        grafico.layout.legend?.bgcolor !== paletas[modo][4];
+    const recolorir = grafico.layout.paper_bgcolor !== paletas[modo][4];
     let faixas = novo || recolorir ? estado.vistas.get(chave)?.faixas : null;
     if (faixas) {
         const mudou = estado.vistas.get(chave).dominio !== assinatura;
