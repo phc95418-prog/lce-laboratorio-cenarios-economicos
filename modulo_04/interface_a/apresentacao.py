@@ -161,7 +161,7 @@ def _layout(figura, titulo, eixo_y):
     figura.update_layout(
         template="none", height=430, margin=dict(l=24, r=20, t=58, b=72),
         title=dict(text=titulo, x=.03, xanchor="left", font=dict(size=15)),
-        font=dict(family='"Source Sans", system-ui, sans-serif', size=13, color=GRAFITE),
+        font=dict(family='"Source Sans", system-ui, Arial, sans-serif', size=13, color=GRAFITE),
         legend=dict(orientation="h", x=0, y=.025, yref="container", yanchor="bottom",
                     font=dict(size=13), itemclick=False, itemdoubleclick=False),
         paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF", separators=",.",

@@ -52,7 +52,7 @@ with st.container(key="lce_m01_root"):
          border-radius:var(--lce-raio-superficie); padding:var(--lce-espaco-3);
          background:var(--lce-superficie);}
       .st-key-lce_m01_root div[data-testid="stMetricValue"] {font-size:1.55rem;}
-      /* Rótulos dos pontos seguem o tema, sem alterar dados ou geometria. */
+      .st-key-lce_m01_root .textpoint text {fill:var(--lce-texto,var(--text-color));}
       /* Os cartões devem caber na área disponível, inclusive com a lateral aberta. */
       .st-key-lce_indicadores [data-testid="stColumn"] {
          min-width:min(100%, 9.5rem);}

@@ -112,7 +112,7 @@ def renderizar_individual(*, acoes_cabecalho=None):
                     "responsive":True,"locale":"pt-BR","scrollZoom":st.session_state.get(chave("roda"),False),
                     "toImageButtonOptions":{"filename":"lce-experimento-a-individual"},
                     "modeBarButtonsToRemove":["select2d","lasso2d","autoScale2d","zoomIn2d","zoomOut2d"]})
-    st.caption("Arraste para ampliar; Pan desloca. Escala e roda em Visualização. Linhas por nomes e estilos; círculos indicam Q. Alterar a simulação ou a vista reinicia o enquadramento.")
+    st.caption("Arraste para ampliar; Pan desloca. Escala e roda em Visualização. Linhas por nomes e estilos; círculos preenchidos indicam Q escolhido. Alterar a simulação ou a vista reinicia o enquadramento.")
     with st.container(horizontal=True):
         def mudar_otimos():
             if geracao == st.session_state.get("m02_a_geracao", 0):

@@ -142,16 +142,15 @@ class Marcadores(unittest.TestCase):
         antes=deepcopy(e)
         fig=grafico_individual(e)
         pontos=[t for t in fig.data if t.meta and t.meta.get("papel")=="otimo"]
-        self.assertEqual([t.marker.symbol for t in pontos],["diamond","x"])
+        self.assertEqual([t.marker.symbol for t in pontos],["diamond-open-dot","circle-open-dot"])
         self.assertEqual([t.x[0] for t in pontos],[50,80/3])
         self.assertEqual([t.y[0] for t in pontos],[2500,3200/3])
         for t in pontos:
-            self.assertEqual(t.marker.color,"#ffffff")
-            self.assertEqual(t.marker.line.color,"#0f172a")
+            self.assertEqual(t.marker.color,"#273746")
             self.assertGreaterEqual(t.marker.line.width,2)
         self.assertEqual(e,antes)
 
-    def test_contraste_nao_textual_duplo_nos_fundos_nativos(self):
+    def test_contraste_nao_textual_dos_marcadores_nas_superficies(self):
         def luminancia(hexadecimal):
             valores=[int(hexadecimal[i:i+2],16)/255 for i in (1,3,5)]
             linear=[c/12.92 if c<=0.04045 else ((c+0.055)/1.055)**2.4 for c in valores]
@@ -159,16 +158,18 @@ class Marcadores(unittest.TestCase):
         def contraste(a,b):
             l=sorted((luminancia(a),luminancia(b)))
             return (l[1]+0.05)/(l[0]+0.05)
-        self.assertGreater(contraste("#0f172a","#ffffff"),3)
-        self.assertGreater(contraste("#ffffff","#0e1117"),3)
+        for cor, fundo in (("#273746","#ffffff"),("#e2e8f0","#222a35"),
+                           ("#79658c","#ffffff"),("#b9a3d2","#222a35")):
+            self.assertGreater(contraste(cor,fundo),3)
 
     def test_guias_em_custo_e_fronteira_marginal_tem_contorno_duplo(self):
         for e in (EstadoIndividual(foco="Custo total",mostrar_otimos=True),
                   EstadoIndividual(escolha=Escolha(ParametrosFirma(c=120),25),
                                    perspectiva="Análise Marginal",mostrar_otimos=True)):
             fig=grafico_individual(e)
-            guias=[s for s in fig.layout.shapes if s.line.color in ("#ffffff","#0f172a")]
+            guias=[s for s in fig.layout.shapes if s.line.color in ("#ffffff","#273746")]
             self.assertTrue(guias)
+            self.assertEqual(len(guias) % 2,0)
             for fundo,frente in zip(guias[::2],guias[1::2]):
                 self.assertEqual((fundo.x0,fundo.x1),(frente.x0,frente.x1))
                 self.assertGreater(fundo.line.width,frente.line.width)
