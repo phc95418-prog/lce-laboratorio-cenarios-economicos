@@ -10,6 +10,8 @@
   --lce-contorno: light-dark(#778697, #7d8ea2);
   --lce-erro: light-dark(#a3382f, #ffb4ab);
   --lce-erro-fundo: light-dark(#fff2ef, #3a2525);
+  --lce-grafico-cobre: light-dark(#b77b4e, #d9a477);
+  --lce-grafico-violeta: light-dark(#79658c, #b9a3d2);
   --lce-fonte: "Source Sans", system-ui, sans-serif;
   --lce-margem: clamp(1rem, 3.15vw, 3rem);
   --lce-espaco-2: .5rem;

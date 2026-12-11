@@ -278,14 +278,14 @@ def render(navegar=None) -> None:
                                      manual_curve=st.session_state[_key("manual_curve")],
                                      optimum=st.session_state[_key("optimum")],
                                      optimum_curve=st.session_state[_key("optimum_curve")], view=view)
-        layout = {"height": 500, "margin": {"l": 65, "r": 25, "t": 25, "b": 55, "autoexpand": False},
+        layout = {"height": 575, "margin": {"l": 65, "r": 25, "t": 25, "b": 130, "autoexpand": False},
                   "dragmode": "pan" if st.session_state[_key("drag")] == "Mover (Pan)" else "zoom",
                   "clickmode": "event", "clickanywhere": True, "hovermode": "closest",
                   "xaxis": {"title": "Quantidade de X", "range": auto["x"]},
                   "yaxis": {"title": "Quantidade de Y", "range": auto["y"]},
-                  "legend": {"orientation": "h", "y": -0.23}}
+                  "legend": {"orientation": "h", "y": -0.13, "yanchor": "top", "maxheight": 70}}
         graph = _component()(key=_key("graph"), data={"traces": traces, "layout": layout,
-                             "view": st.session_state[_key("view")]}, height=530,
+                             "view": st.session_state[_key("view")]}, height=595,
                              on_clicked_change=lambda: None, on_view_event_change=lambda: None)
         if graph.view_event and graph.view_event.get("id") != st.session_state.get(_key("last_view_id")):
             st.session_state[_key("last_view_id")] = graph.view_event["id"]
