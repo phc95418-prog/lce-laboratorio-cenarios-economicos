@@ -6,13 +6,13 @@ from .estado_individual import EstadoIndividual, chave_visualizacao
 from .modelo_firma import avaliar_firma
 
 TOTAIS = {
-    "Receita total": ("receita_total", "#145da0", "solid"),
-    "Custo total": ("custo_total", "#a84b0a", "dash"),
-    "Lucro": ("lucro", "#087858", "dot"),
+    "Receita total": ("receita_total", "#355D80", "solid"),
+    "Custo total": ("custo_total", "#B77B4E", "dash"),
+    "Lucro": ("lucro", "#79658C", "dot"),
 }
 MARGINAIS = {
-    "Receita marginal": ("receita_marginal", "#145da0", "solid"),
-    "Custo marginal": ("custo_marginal", "#a84b0a", "dash"),
+    "Receita marginal": ("receita_marginal", "#355D80", "solid"),
+    "Custo marginal": ("custo_marginal", "#B77B4E", "dash"),
 }
 
 
@@ -24,7 +24,7 @@ def _guia_otimo(fig, x, texto):
     # Contorno duplo legível em fundo claro ou escuro, sem depender de detectar
     # o tema Python durante a mudança de tema nativa do Streamlit.
     fig.add_vline(x=x, line_width=4, line_color="#ffffff")
-    fig.add_vline(x=x, line_width=2, line_dash="dot", line_color="#0f172a",
+    fig.add_vline(x=x, line_width=2, line_dash="dot", line_color="#273746",
                   annotation_text=texto, annotation_position="top right")
 
 
@@ -47,14 +47,14 @@ def grafico_individual(estado: EstadoIndividual) -> go.Figure:
                                  hovertemplate="Q=%{x:.4f}<br>%{y:.4f}<extra>%{fullData.name}</extra>"))
         fig.add_trace(go.Scatter(x=[q], y=[_valor(escolhido, atributo)], mode="markers",
                                  name=f"Q escolhido · {nome}", showlegend=False,
-                                 marker={"color":cor,"size":9,"symbol":"circle"},
+                                 marker={"color":"#79658C","size":9,"symbol":"circle"},
                                  meta={"papel":"escolha", "funcao":atributo}))
-    fig.add_vline(x=q, line_width=1, line_dash="dash", line_color="#64748b")
-    fig.add_hline(y=0, line_width=1, line_color="#64748b")
+    fig.add_vline(x=q, line_width=1, line_dash="dash", line_color="#778697")
+    fig.add_hline(y=0, line_width=1, line_color="#778697")
     if estado.mostrar_otimos:
         # Na vista de CT, guias de quantidade evitam atribuir um ótimo de outra função.
-        pontos = [("Q_R · receita máxima", escolhido.otimos.q_receita, "receita_total", "diamond")]
-        pontos.append(("Q_M · lucro máximo", escolhido.otimos.q_lucro, "lucro", "x"))
+        pontos = [("Q_R · receita máxima", escolhido.otimos.q_receita, "receita_total", "diamond-open-dot")]
+        pontos.append(("Q_M · lucro máximo", escolhido.otimos.q_lucro, "lucro", "circle-open-dot"))
         for nome, x, atributo, simbolo in pontos:
             if marginal and atributo == "receita_total":
                 continue
@@ -70,8 +70,7 @@ def grafico_individual(estado: EstadoIndividual) -> go.Figure:
             r = avaliar_firma(x, p)
             fig.add_trace(go.Scatter(x=[x], y=[_valor(r, atributo)], mode="markers",
                                      name=nome + (" · fronteira" if x == 0 else ""),
-                                     marker={"color":"#ffffff", "symbol":simbolo,"size":15,
-                                             "line":{"color":"#0f172a","width":2}},
+                                     marker={"color":"#273746", "symbol":simbolo,"size":15,"line":{"width":2}},
                                      meta={"papel":"otimo", "funcao":atributo}))
     minimo, maximo = min(valores), max(valores)
     folga = max(1.0, (maximo-minimo)*0.08)
@@ -82,7 +81,7 @@ def grafico_individual(estado: EstadoIndividual) -> go.Figure:
         yaxis={"title":"u.m./unidade" if marginal else "u.m.",
                "range":[minimo-folga,maximo+folga], "fixedrange":False},
         legend={"orientation":"h","y":1.02,"yanchor":"bottom","x":0},
-        font={"size":14}, template="plotly_white", separators=",.",
+        font={"size":13}, template="plotly_white", separators=",.",
         dragmode="zoom", transition={"duration":0},
         uirevision=f"{chave_visualizacao(estado)}:{p}:{estado.zoom.get(chave_visualizacao(estado),0)}",
     )

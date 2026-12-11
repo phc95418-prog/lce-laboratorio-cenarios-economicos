@@ -3,6 +3,7 @@
 from pathlib import Path
 import streamlit as st
 from plotly.offline import get_plotlyjs
+from tema_graficos import javascript_tema_graficos
 
 from .estado_comparacao import (
     PERSPECTIVAS, encerrar_comparacao,
@@ -19,7 +20,7 @@ PASTA = Path(__file__).parent
 # adicional. Registrado uma vez; apenas dados das figuras mudam a cada rerun.
 GRAFICOS = st.components.v2.component(
     "lce_m02_par_comparativo", isolate_styles=False,
-    js=get_plotlyjs()+"\n"+PASTA.joinpath("graficos_comparacao.js").read_text(encoding="utf-8"),
+    js=get_plotlyjs()+"\n"+javascript_tema_graficos()+"\n"+PASTA.joinpath("graficos_comparacao.js").read_text(encoding="utf-8"),
     css=PASTA.joinpath("graficos_comparacao.css").read_text(encoding="utf-8"),
 )
 

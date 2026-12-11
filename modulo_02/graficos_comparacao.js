@@ -14,12 +14,10 @@ export function aparenciaTema(fundo, texto) {
   const escuro = rgb.length === 3 && rgb.reduce((a,b)=>a+b,0)/3 < 128;
   return {paper_bgcolor:fundo,plot_bgcolor:fundo,'font.color':texto,
     'xaxis.color':texto,'yaxis.color':texto,
-    'xaxis.gridcolor':escuro?'#475569':'#dce2eb',
-    'yaxis.gridcolor':escuro?'#475569':'#dce2eb',
+    'xaxis.gridcolor':escuro?'#364353':'#dfe3e6',
+    'yaxis.gridcolor':escuro?'#364353':'#dfe3e6',
     'legend.bgcolor':fundo,escuro};
 }
-
-const CORES_ESCURAS = {'#145da0':'#70b7ff','#a84b0a':'#ffba75','#087858':'#65d9af'};
 
 export function vistasPreservadas(contextoAntes, contextoAgora, antesSincrono, agoraSincrono, comum, individuais) {
   // Retornar a Sincronizado ou restaurar/foco/parâmetros recupera a base comum.
@@ -65,27 +63,27 @@ export default function({parentElement, data}) {
   const figures = data.figuras.map(f => JSON.parse(f));
   let observer;
   let temaObserver;
+  const sistema = window.matchMedia('(prefers-color-scheme: dark)');
+  let atualizarTema;
   const handlers = [];
   const Plotly = window.Plotly;
   const app = parentElement.closest('[data-testid="stApp"]') || document.body;
   function temaAtual() {
-    const estilo = getComputedStyle(app);
-    return aparenciaTema(estilo.backgroundColor,estilo.color);
+    return temaGraficoLCE(app);
   }
   let tema = temaAtual();
-  function cores(t) {
-    return figures.map(f=>f.data.map(traco=>{
-      const cor = traco.line?.color || traco.marker?.color;
-      return t.escuro ? (CORES_ESCURAS[cor] || cor) : cor;
-    }));
-  }
   const colorir = async t => {
-    const paletas = cores(t);
-    await Promise.all(plots.map(async (plot,i)=>{
-      const {escuro,...layout} = t;
-      await Plotly.relayout(plot,layout);
-      await Plotly.restyle(plot,{'line.color':paletas[i],'marker.color':paletas[i],
-        'marker.line.color':t['font.color'],'marker.line.width':1.5});
+    const {escuro, ...layout} = aparenciaTema(t.fundo, t.texto);
+    await Promise.all(plots.map(async (plot, i) => {
+      await Plotly.relayout(plot, {...layout, 'font.family': t.fonte,
+        'xaxis.tickfont.color': t.neutro, 'yaxis.tickfont.color': t.neutro,
+        'modebar.color': t.neutro, 'modebar.activecolor': t.azul, 'modebar.bgcolor': t.fundo});
+      const series = seriesGraficoLCE(figures[i].data, t);
+      await Plotly.restyle(plot, {
+        'line.color': series.map(s => s.line?.color ?? null),
+        'marker.color': series.map(s => s.marker?.color ?? null),
+        'marker.line.color': t.texto, 'marker.line.width': 1.5,
+      });
     }));
   };
   root.work = (root.work || Promise.resolve()).then(async () => {
@@ -146,13 +144,15 @@ export default function({parentElement, data}) {
     observer.observe(root);
     // O tema nativo muda sem rerun Python. Ler apenas cores calculadas do DOM;
     // nenhum limite de eixo ou estado econômico é escrito nesta atualização.
-    temaObserver = new MutationObserver(() => {
+    atualizarTema = () => {
       const novo = temaAtual();
       if (root.token !== token || JSON.stringify(novo) === JSON.stringify(tema)) return;
       tema = novo;
       root.work = root.work.then(()=>root.token===token ? colorir(novo) : undefined);
-    });
+    };
+    temaObserver = new MutationObserver(atualizarTema);
     temaObserver.observe(app,{attributes:true,attributeFilter:['class','style']});
+    sistema.addEventListener('change',atualizarTema);
     status.textContent = sincronizado ? 'Mesmas escalas; zoom e deslocamento sincronizados. As curvas respeitam seus domínios próprios.' :
       'Zoom independente: enquadramentos podem diferir. As escalas visuais não são diretamente comparáveis.';
   }).catch(() => {
@@ -162,6 +162,7 @@ export default function({parentElement, data}) {
   return () => {
     observer?.disconnect();
     temaObserver?.disconnect();
+    if (atualizarTema) sistema.removeEventListener('change',atualizarTema);
     handlers.forEach(([plot,handler]) => plot.removeListener('plotly_relayout',handler));
     if (root.token === token) root.token = null;
     // Rerenders reutilizam o DOM; no encerramento, liberar também os listeners

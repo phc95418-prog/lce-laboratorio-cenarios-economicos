@@ -1,4 +1,4 @@
-const seletores = '.st-key-lce_m01_root [data-testid="stPlotlyChart"] .js-plotly-plot';
+const seletores = ':is(.st-key-lce_m01_root, .st-key-m02_a_root) [data-testid="stPlotlyChart"] .js-plotly-plot';
 
 function plotlyLocal() {
   if (window.Plotly?.version === '3.7.0') return Promise.resolve(window.Plotly);
