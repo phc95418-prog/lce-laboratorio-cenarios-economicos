@@ -1,5 +1,17 @@
 /* Escopo do Módulo 02. Não oculta menus ou controles nativos. */
 .st-key-m02_a_root {max-width:1320px;margin-inline:auto;gap:var(--lce-espaco-3);}
+
+/* Nos gráficos nativos, reserve uma faixa para a barra acima da legenda. */
+@media (max-width: 600px) {
+  .st-key-m02_a_root [data-testid="stPlotlyChart"] {padding-block-start: 2rem;}
+  .st-key-m02_a_root [data-testid="stElementContainer"]:has([data-testid="stPlotlyChart"]),
+  .st-key-m02_a_root [data-testid="stPlotlyChart"] .js-plotly-plot {
+    overflow: visible !important;
+  }
+  .st-key-m02_a_root [data-testid="stPlotlyChart"] .modebar-container {
+    top: -2rem !important;
+  }
+}
 .st-key-m02_cabecalho {gap:var(--lce-espaco-3);}
 .st-key-m02_titulo {gap:.15rem;min-width:min(100%,320px);}
 .st-key-m02_titulo [data-testid="stCaptionContainer"] p {

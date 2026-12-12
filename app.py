@@ -114,7 +114,8 @@ with st.container(key="lce_m01_root"):
                 unsafe_allow_html=True)
     st.title("Quem realmente paga um imposto?")
     st.markdown(
-        '<div class="lce-subtitle">Incidência de um imposto por unidade em um modelo teórico de mercado competitivo.</div>',
+        '<div class="lce-subtitle">Incidência de um imposto por unidade em um modelo teórico de mercado competitivo. '
+        '<strong>A simulação não constitui uma previsão econômica.</strong></div>',
         unsafe_allow_html=True,
     )
 

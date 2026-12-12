@@ -23,7 +23,7 @@ export default function({parentElement,data,setStateValue}){
   const formatoAnterior=root.querySelector('select[data-campo=formato]')?.value;
   root.contexto=data.contexto;
   root.innerHTML='<label>Gráfico a exportar<select data-campo="alvo" aria-label="Gráfico a exportar"></select></label>'+
-    '<label>Formato<select data-campo="formato" aria-label="Formato de exportação"></select></label>'+
+    '<p class="figura-selecionada"></p><label>Formato<select data-campo="formato" aria-label="Formato de exportação"></select></label>'+
     '<button type="button">Exportar gráfico</button><p role="status" aria-live="polite"></p>';
   const alvo=root.querySelector('[data-campo=alvo]'),formato=root.querySelector('[data-campo=formato]');
   const status=root.querySelector('[role=status]'),botao=root.querySelector('button');
@@ -31,6 +31,12 @@ export default function({parentElement,data,setStateValue}){
   for(const nome of data.formatos){const opt=document.createElement('option');opt.value=nome;opt.textContent=nome;formato.appendChild(opt);}
   if(data.alvos.some(a=>a.id===anterior))alvo.value=anterior;
   if(data.formatos.includes(formatoAnterior))formato.value=formatoAnterior;
+  const figuraSelecionada = root.querySelector('.figura-selecionada');
+  const atualizarNome = () => {
+    figuraSelecionada.textContent = alvo.selectedOptions[0]?.textContent ?? '';
+  };
+  alvo.addEventListener('change', atualizarNome);
+  atualizarNome();
   botao.onclick=async()=>{
     const item=data.alvos.find(a=>a.id===alvo.value),tipo=formato.value,contexto=data.contexto;
     if(!item||!data.formatos.includes(tipo)){status.textContent='Seleção de exportação inválida.';return;}

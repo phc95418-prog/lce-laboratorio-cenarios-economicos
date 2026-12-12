@@ -21,7 +21,13 @@ def renderizar_exportacao(catalogo):
     st.subheader("Exportar gráfico", anchor=False)
     componente=st.components.v2.component("lce_m01_exportacao",
         js=get_plotlyjs()+"\n"+javascript_tema_graficos()+"\n"+Path(__file__).with_name("exportacao_modulo01.js").read_text(encoding="utf-8"),
-        css=""".lce-m01-exportacao{font:inherit;color:var(--st-text-color)}
+        css=""".lce-m01-exportacao{font:inherit;color:var(--st-text-color);container-type:inline-size}
+        .lce-m01-exportacao .figura-selecionada{display:none}
+        @container (max-width: 24rem){
+          .lce-m01-exportacao .figura-selecionada:not(:empty){
+            display:block;margin:.25rem 0 .5rem;font-size:.875rem;overflow-wrap:anywhere
+          }
+        }
         .lce-m01-exportacao label{display:block;margin:.5rem 0}
         .lce-m01-exportacao select{display:block;width:100%;font:inherit;color:inherit;
         background:var(--st-background-color);padding:.5rem;border:1px solid currentColor;border-radius:6px}

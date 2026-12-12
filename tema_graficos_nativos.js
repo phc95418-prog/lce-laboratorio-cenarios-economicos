@@ -1,20 +1,13 @@
 const seletores = ':is(.st-key-lce_m01_root, .st-key-m02_a_root) [data-testid="stPlotlyChart"] .js-plotly-plot';
 
-function plotlyLocal() {
-  if (window.Plotly?.version === '3.7.0') return Promise.resolve(window.Plotly);
-  if (!window.__m03_plotly_load) {
-    window.__m03_plotly_load = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'app/static/m03_plotly_3_7_0.min.js';
-      script.onload = () => resolve(window.Plotly);
-      script.onerror = () => {
-        delete window.__m03_plotly_load;
-        reject(new Error('Plotly.js local indisponível'));
-      };
-      document.head.appendChild(script);
-    });
+// O Streamlit 1.66 usa Plotly.js 4 no componente nativo.
+// A cópia 3.7 usada para exportação e gráficos próprios pode substituir
+// window.Plotly durante a navegação. Conserve a instância que montou o gráfico.
+function plotlyNativo() {
+  if (window.Plotly?.version?.startsWith('4.')) {
+    window.__lcePlotlyNativo = window.Plotly;
   }
-  return window.__m03_plotly_load;
+  return window.__lcePlotlyNativo;
 }
 
 export default function({parentElement}) {
@@ -23,31 +16,28 @@ export default function({parentElement}) {
   if (!conteudo) return;
   const sistema = window.matchMedia('(prefers-color-scheme: dark)');
   const vistas = new WeakMap();
+  const observados = new Set();
   let frame;
   let ativa = true;
-  const preparar = async () => {
-    // A cópia local precisa inicializar os medidores de texto antes de
-    // receber um gráfico criado pelo Plotly interno do Streamlit.
-    const plotly = await plotlyLocal();
-    const teste = document.createElement('div');
-    teste.hidden = true;
-    app.append(teste);
-    try {
-      await plotly.newPlot(teste, [], {width: 160, height: 160}, {staticPlot: true});
-      return plotly;
-    } finally {
-      plotly.purge(teste);
-      teste.remove();
-    }
-  };
-  let plotlyPronto;
   async function aplicar() {
+    const Plotly = plotlyNativo();
     const plots = [...conteudo.querySelectorAll(seletores)].filter(g => g._fullLayout && g.clientWidth);
-    if (!plots.length) return;
+    for (const plot of observados) {
+      if (plot.isConnected) continue;
+      tamanho.unobserve(plot);
+      observados.delete(plot);
+    }
+    if (!Plotly || !plots.length) return;
     const tema = temaGraficoLCE(app);
     for (const plot of plots) {
+      if (!observados.has(plot)) {
+        tamanho.observe(plot);
+        observados.add(plot);
+      }
+      const largura = plot.clientWidth;
+      const ajustado = Math.abs(plot._fullLayout.width - largura) < 1;
       const salvo = vistas.get(plot);
-      if (salvo?.atualizando || (salvo?.dados === plot.data && salvo.fundo === tema.fundo &&
+      if (salvo?.atualizando || (ajustado && salvo?.dados === plot.data && salvo.fundo === tema.fundo &&
           plot.layout.paper_bgcolor === tema.fundo)) continue;
       const propria = salvo?.dados === plot.data;
       const dados = propria
@@ -56,10 +46,10 @@ export default function({parentElement}) {
       const estado = {atualizando: true};
       vistas.set(plot, estado);
       try {
-        plotlyPronto ||= preparar();
-        const Plotly = await plotlyPronto;
         if (!ativa || !plot.isConnected) continue;
         const layout = layoutGraficoLCE(plot.layout, tema);
+        // Depois de um relayout nativo, a largura gravada pode anteceder o reflow.
+        if (!ajustado) layout.width = largura;
         // Ler o layout vigente antes do react mantém vista, arraste e zoom.
         await Plotly.react(plot, seriesGraficoLCE(dados, tema), layout, plot._context);
         Object.assign(estado, {dados: plot.data, origem: dados, fundo: tema.fundo});
@@ -71,11 +61,13 @@ export default function({parentElement}) {
     }
   }
   const agendar = () => {
+    plotlyNativo();
     if (!frame) frame = requestAnimationFrame(() => {
       frame = null;
       if (ativa) aplicar();
     });
   };
+  const tamanho = new ResizeObserver(agendar);
   const montar = new MutationObserver(agendar);
   montar.observe(conteudo, {childList: true, subtree: true});
   const aparencia = new MutationObserver(agendar);
@@ -87,6 +79,8 @@ export default function({parentElement}) {
   return () => {
     ativa = false;
     montar.disconnect();
+    tamanho.disconnect();
+    observados.clear();
     aparencia.disconnect();
     sistema.removeEventListener('change', agendar);
     if (frame) cancelAnimationFrame(frame);

@@ -4,7 +4,6 @@ from contextlib import contextmanager
 from pathlib import Path
 from hashlib import sha256
 import streamlit as st
-from plotly.offline import get_plotlyjs
 from .exportacao_pdf import navegador_pdf, gerar_pdf
 from .textos_interface import EXPERIMENTOS, perguntas_frequentes
 from .formatacao_matematica import texto_matematico
@@ -15,7 +14,7 @@ ACIONADOR = st.components.v2.component(
 )
 CONFIGURACOES = st.components.v2.component(
     "lce_m02_configuracoes",
-    js=get_plotlyjs()+"\n"+Path(__file__).with_name("configuracoes.js").read_text(encoding="utf-8"),
+    js=Path(__file__).with_name("configuracoes.js").read_text(encoding="utf-8"),
     css=Path(__file__).with_name("configuracoes.css").read_text(encoding="utf-8"),
 )
 

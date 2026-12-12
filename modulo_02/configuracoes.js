@@ -66,7 +66,9 @@ export default function({parentElement,data,setStateValue}) {
           const container=document.querySelector(seletor);
           const plot=container?.matches('.js-plotly-plot')?container:container?.querySelector('.js-plotly-plot');
           if(!plot) throw new Error('Aguarde o gráfico terminar de renderizar.');
-          const svg=svgDoDataURL(await window.Plotly.toImage(plot,{format:'svg'}));
+          // Use o Plotly do gráfico escolhido. A comparação carrega seu próprio bundle.
+          const Plotly = data.comparacao ? window.Plotly : (window.__lcePlotlyNativo ?? window.Plotly);
+          const svg=svgDoDataURL(await Plotly.toImage(plot,{format:'svg'}));
           if(formato==='SVG') {
             const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
             const link=document.createElement('a');link.href=url;link.download=arquivo+'.svg';link.click();
