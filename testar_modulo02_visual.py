@@ -43,7 +43,8 @@ class IntegracaoVisual(unittest.TestCase):
     def test_inicial_quatro_paineis_e_janela_e_acoes_exclusivas_na_lateral(self):
         at=interface()
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.get("popover")),4)
+        self.assertEqual([bloco.proto.popover.label for bloco in at.get("popover")],
+                         ["Configurações", "Ajuda", "Exportar", "Perspectivas", "Visualização"])
         self.assertEqual([b.label for b in at.sidebar.button],
                          ["Restaurar experimento","Fixar cenário de referência"])
         self.assertEqual(len([b for b in at.button if b.label=="Fixar cenário de referência"]),1)
@@ -90,7 +91,8 @@ class IntegracaoVisual(unittest.TestCase):
         por_rotulo(at.radio,"Perspectiva comparativa").set_value("Decisões ótimas").run()
         self.assertEqual(at.session_state["m02_a_individual"].escolha,escolha)
         por_rotulo(at.button,"Encerrar comparação").click().run()
-        self.assertEqual(len(at.get("popover")),4)
+        self.assertEqual([bloco.proto.popover.label for bloco in at.get("popover")],
+                         ["Configurações", "Ajuda", "Exportar", "Perspectivas", "Visualização"])
         self.assertEqual(por_rotulo(at.radio,"Perspectiva").value,"Análise Marginal")
         self.assertTrue(por_rotulo(at.checkbox,"Mostrar pontos ótimos").value)
 
@@ -102,7 +104,8 @@ class IntegracaoVisual(unittest.TestCase):
         e.escolha=Escolha(ParametrosFirma(cf=100),25)
         antes=deepcopy(e)
         at.run()
-        self.assertEqual(len(at.get("popover")),4)
+        self.assertEqual([bloco.proto.popover.label for bloco in at.get("popover")],
+                         ["Configurações", "Ajuda", "Exportar", "Perspectivas", "Visualização"])
         self.assertEqual([b.label for b in at.sidebar.button],
                          ["Substituir referência","Restaurar parâmetros do Atual","Encerrar comparação"])
         por_rotulo(at.radio,"Foco dos dois gráficos").set_value("Lucro").run()

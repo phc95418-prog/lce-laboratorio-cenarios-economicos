@@ -24,7 +24,6 @@ class IntegracaoModulo04(TestCase):
         app.button(key="m04_a_fixar").click().run()
         app.text_input(key="m04_a_p_texto").set_value("0,38765432109876543219").run()
         app.toggle(key="m04_a_respostas").set_value(True).run()
-        app.radio(key="m04_a_tema").set_value("Escuro").run()
         a = app.session_state["m04_a_cenario"]
         self.assertEqual(a.referencia.G, Decimal("12"))
         self.assertEqual(a.p, Decimal("0.38765432109876543219"))
@@ -61,7 +60,6 @@ class IntegracaoModulo04(TestCase):
         self.assertFalse(app.exception)
         self.assertEqual(app.session_state["m04_a_cenario"], a)
         self.assertTrue(app.toggle(key="m04_a_respostas").value)
-        self.assertEqual(app.radio(key="m04_a_tema").value, "Escuro")
 
         nova = iniciar().switch_page(M04).run()
         self.assertFalse(nova.exception)

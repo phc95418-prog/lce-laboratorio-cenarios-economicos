@@ -13,8 +13,7 @@
 .m04-b-resultados { margin-block: .25rem .5rem; }
 .m04-b-resultados dd { overflow-wrap: anywhere; }
 .m04-b-resultados > div:nth-child(3) dd { color: var(--m04-ativo); }
-.m04-b-resultados > div:nth-child(4) dd { color: #b77b4e; }
-html[data-m04-tema="escuro"] .m04-b-resultados > div:nth-child(4) dd { color: #d9a477; }
+.m04-b-resultados > div:nth-child(4) dd { color: var(--lce-grafico-cobre); }
 
 .m04-b-consulta {
     color: var(--m04-secundario);

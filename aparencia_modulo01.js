@@ -1,6 +1,5 @@
-// Adaptador visual do M01 para as opções NATIVAS do Streamlit 1.65.
-// Não lê/grava estado econômico, armazenamento, React nem configurações globais.
-// O menu original permanece disponível. Falhas são anunciadas, nunca simuladas.
+// Os quatro módulos usam a preferência de aparência nativa do Streamlit.
+// O acionador delega a escolha ao menu existente, que persiste a preferência.
 export function opcaoAparencia(elementos, modo) {
   const nomes={sistema:['System','Sistema'],claro:['Light','Claro'],escuro:['Dark','Escuro']};
   return [...elementos].find(el=>nomes[modo]?.some(n=>el.textContent.trim().endsWith(n)));

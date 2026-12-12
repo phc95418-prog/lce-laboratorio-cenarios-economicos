@@ -7,6 +7,8 @@ from pathlib import Path
 
 import streamlit as st
 
+from instrumentos_lce import acoes_laterais
+
 from .livre import (INITIAL, automatic_view, focus_view, objects_outside,
                     plot_data, slider_spec)
 from .nucleo import DomainError, assess_basket, make_basket, make_cobb_case, solve_cobb
@@ -188,13 +190,16 @@ def _controls() -> None:
         st.caption(f"Coordenadas confirmadas · X = {_number(manual.x, exact=True)} · Y = {_number(manual.y, exact=True)}.")
     st.button("Limpar cesta manual", on_click=_clear_basket,
               disabled=st.session_state[_key("manual")] is None)
-    st.subheader("Ações da investigação", anchor=False)
-    with st.popover("Restaurar exploração"):
-        st.write("Restaurar os valores, a cesta e a visualização iniciais?")
-        st.caption("Pressione Esc para cancelar.")
-        if st.button("Confirmar restauração", type="primary"):
-            st.session_state[_key("reset_pending")] = True
-            st.rerun()
+
+
+def _acoes() -> None:
+    with acoes_laterais(_key("lateral")):
+        with st.popover("Restaurar exploração"):
+            st.write("Restaurar os valores, a cesta e a visualização iniciais?")
+            st.caption("Pressione Esc para cancelar.")
+            if st.button("Confirmar restauração", type="primary"):
+                st.session_state[_key("reset_pending")] = True
+                st.rerun()
 
 
 def _analysis(case, solution, manual, assessment) -> None:
@@ -256,6 +261,7 @@ def render(navegar=None) -> None:
     left, right = st.columns([1, 2.1], gap="large")
     with left:
         _controls()
+    _acoes()
     case = _case()
     solution = solve_cobb(case)
     manual = st.session_state[_key("manual")]
@@ -267,7 +273,6 @@ def render(navegar=None) -> None:
         b = case.budget
         st.caption(rf"Orçamento: R\$ {_number(b.income, exact=True)} · X a R\$ {_number(b.price_x, exact=True)} · Y a R\$ {_number(b.price_y, exact=True)}")
         with st.popover("Visualização", key=_key("ferramenta_visualizacao")):
-            st.caption("Para exportar em PNG, use o ícone de câmera na barra do gráfico.")
             st.selectbox("Gestos no gráfico", ("Mover (Pan)", "Ampliar região"), key=_key("drag"),
                          format_func={"Mover (Pan)": "Deslocar", "Ampliar região": "Zoom por região"}.get)
             st.checkbox("Curva da cesta manual", key=_key("manual_curve"))

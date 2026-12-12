@@ -41,7 +41,7 @@ FAQ = (
     ("Como interpretar indicadores e encontrar mais detalhes?",
      "Valores monetários são hipotéticos, em u.m. Os indicadores são resumidos; os cálculos usam precisão interna. Diferenças mostram a base de comparação, sem julgamento de ganho ou perda. Análise econômica e matemática detalha o cenário em três dimensões opcionais. Sem comércio, preços transacionados não se aplicam."),
     ("Como mudar a aparência ou exportar uma imagem?",
-     "Abra Configurações para Sistema, Claro ou Escuro e para exportar PNG. Na comparação de A, escolha Referência ou Atual. A imagem é salva nos downloads do navegador. Aparência, Ajuda e exportação não alteram resultados ou referência."),
+     "Abra Configurações para a aparência. Use Exportar para baixar PNG. Na comparação de A, escolha Referência ou Atual. A imagem é salva nos downloads do navegador. Aparência, Ajuda e exportação não alteram resultados ou referência."),
 )
 
 
@@ -49,7 +49,7 @@ def perguntas_frequentes(experimento):
     """Nove dúvidas de funcionamento, com conteúdo próprio do experimento ativo."""
     graficos=FAQ[4]
     indicadores=FAQ[7]
-    exportacao=(FAQ[8][0],"Abra Configurações para Sistema, Claro ou Escuro e para exportar PNG, SVG ou preparar PDF quando disponível. Na comparação de A, escolha Referência ou Atual. PDF é baixado após sua preparação; a imagem corresponde à vista capturada no pedido. Sobre o modelo está em Ações. Essas operações não alteram a investigação.")
+    exportacao=(FAQ[8][0],"Abra Configurações para a aparência. Use Exportar para baixar PNG, SVG ou preparar PDF quando disponível. Na comparação de A, escolha Referência ou Atual. PDF é baixado após sua preparação; a imagem corresponde à vista capturada no pedido. Sobre o modelo está em Ações. Essas operações não alteram a investigação.")
     controles=(FAQ[2][0],"Abra Alterar variáveis: a janela pode ser movida pela barra de título ou pelas setas com a barra em foco, sem fechar para acompanhar o gráfico. O campo confirma por Enter ou perda de foco; valores entre passos são aceitos e inválidos preservam o último válido. "+("A controla Q e cinco parâmetros; a comparação edita só o Atual." if experimento=="A" else "B ajusta a, b, c e s nos dois regimes; importar de A exclui CF e não cria sincronização."))
     if experimento=="A":
         especificas=(

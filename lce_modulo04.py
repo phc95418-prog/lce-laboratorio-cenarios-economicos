@@ -74,7 +74,6 @@ sessao["m04_ambiente_anterior"] = ambiente
 (interface_a if ambiente == "A" else interface_b).renderizar(navegar)
 if integrado:
     escolhas = escolhas_do_nucleo(ambiente)
-    for chave in ("m04_ambiente", "m04_a_tema"):
-        if chave in sessao:
-            escolhas[chave] = sessao[chave]
+    if "m04_ambiente" in sessao:
+        escolhas["m04_ambiente"] = sessao["m04_ambiente"]
     sessao["_lce_escolhas_modulo04"] = escolhas

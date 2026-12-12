@@ -14,14 +14,7 @@ html:has(.st-key-m04_a_raiz) {
     --m04-alerta-texto: var(--lce-erro);
 }
 
-html:has(.st-key-m04_a_raiz):not([data-m04-tema="escuro"]),
-html:has(.st-key-m04_a_raiz):not([data-m04-tema="escuro"]) .stApp { color-scheme: light; }
-html[data-m04-tema="escuro"]:has(.st-key-m04_a_raiz),
-html[data-m04-tema="escuro"]:has(.st-key-m04_a_raiz) .stApp { color-scheme: dark; }
-
-html:has(.st-key-m04_a_raiz) :is([data-testid="stAppDeployButton"], [data-testid="stMainMenu"]) {
-    display: none;
-}
+html:has(.st-key-m04_a_raiz) [data-testid="stAppDeployButton"] { display: none; }
 
 .st-key-m04_a_raiz {
     max-width: 1160px;
@@ -31,10 +24,6 @@ html:has(.st-key-m04_a_raiz) :is([data-testid="stAppDeployButton"], [data-testid
 }
 
 .st-key-m04_a_cabecalho { gap: .35rem; border-bottom: 1px solid var(--m04-divisoria); padding-bottom: var(--lce-espaco-4); }
-@container m04-investigacao (min-width: 720px) {
-    .st-key-m04_a_cabecalho { position: relative; }
-    .st-key-m04_a_servicos { position: absolute; top: 0; right: 0; width: max-content; }
-}
 .st-key-m04_a_raiz p { overflow-wrap: anywhere; }
 .m04-aviso-vista { color: var(--m04-secundario); font-size: .875rem; }
 [data-testid="stElementContainer"]:has(.m04-aviso-vista:empty) { display: none; }
@@ -71,10 +60,6 @@ html:has(.st-key-m04_a_raiz) :is(
 
 html:has(.st-key-m04_a_raiz) [data-testid="stCaptionContainer"] p { font-size: .8125rem; }
 html:has(.st-key-m04_a_raiz) [data-testid="stCaptionContainer"] { opacity: 1; }
-
-html[data-m04-tema="escuro"]:has(.st-key-m04_a_raiz) [data-testid="stTooltipIcon"] svg.icon {
-    stroke: var(--m04-secundario);
-}
 
 html:has(.st-key-m04_a_raiz) :is(button, select):not([role="radio"]) {
     color: var(--m04-texto);
@@ -187,11 +172,6 @@ html:has(.st-key-m04_a_raiz) [data-rac]:has(> div > input[type="range"]) {
     border: 2px solid var(--m04-superficie);
 }
 
-.m04-acoes-rotulo { font-size: .875rem; margin-inline-start: .4rem; }
-html:has(.st-key-m04_a_raiz) :is([data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"]) {
-    width: auto;
-    min-width: max-content;
-}
 .st-key-m04_a_acoes { gap: .6rem; }
 .st-key-m04_a_acoes hr { border-color: var(--m04-divisoria); margin-block: .25rem; }
 

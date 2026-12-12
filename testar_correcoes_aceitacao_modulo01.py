@@ -94,7 +94,7 @@ class CorrecoesAceitacao(unittest.TestCase):
     def test_ajuda_exportacao_tem_local_alvo_formatos_e_contexto(self):
         for ambiente in ("Exploração livre","Experimento A","Experimento B"):
             resposta=dict(perguntas_frequentes(ambiente))["Como exportar um gráfico?"]
-            for termo in ("engrenagem","selecione o gráfico","PNG","SVG","PDF","cenário vigente","Baixar PDF preparado"):
+            for termo in ("Em Exportar","selecione o gráfico","PNG","SVG","PDF","cenário vigente","Baixar PDF preparado"):
                 self.assertIn(termo,resposta)
 
 

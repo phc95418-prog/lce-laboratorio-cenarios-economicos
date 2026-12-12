@@ -23,7 +23,7 @@ def perguntas_frequentes(ambiente):
         ("Qual a diferença entre Simulação e Comparar cenários?", "Simulação interpreta apenas o mercado selecionado, comparando sem/com imposto nas mesmas curvas. Comparar cenários interpreta conjuntamente os três mercados de A ou B; mudar o destaque não reduz essa comparação."),
         ("Como acessar a análise econômica e matemática?", "A síntese fica visível abaixo dos resultados. A seção Análise econômica e matemática oferece Leitura econômica, Estrutura matemática e Propriedades e limites, acessíveis diretamente. Abrir as dimensões não altera o mercado."),
         ("Onde estão as hipóteses e a documentação?", "Em Configurações (engrenagem) → Sobre o modelo: descrição, equações gerais, domínios, parâmetros, unidades, limitações e referências. A análise contextual contém as substituições numéricas do mercado vigente."),
-        ("Como exportar um gráfico?", "Em Configurações (engrenagem) → Exportar gráfico, selecione o gráfico disponível e escolha PNG, SVG ou PDF. Acione Exportar gráfico; no PDF, aguarde e use Baixar PDF preparado. O arquivo corresponde ao cenário vigente no momento da solicitação."),
+        ("Como exportar um gráfico?", "Em Exportar, selecione o gráfico disponível e escolha PNG, SVG ou PDF. Acione Exportar gráfico; no PDF, aguarde e use Baixar PDF preparado. O arquivo corresponde ao cenário vigente no momento da solicitação."),
     )
 
 

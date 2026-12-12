@@ -6,6 +6,8 @@ Todos os resultados economicos sao calculados por modelo_mercado.py.
 
 import streamlit as st
 
+from instrumentos_lce import acoes_laterais, observar_lateral
+
 from fundacao_visual import aplicar_fundacao_visual
 from tema_graficos import aplicar_tema_graficos_nativos
 
@@ -39,6 +41,7 @@ if not st.session_state.get("_lce_integrado", False):
     aplicar_fundacao_visual()
 
 aplicar_tema_graficos_nativos()
+observar_lateral()
 
 with st.container(key="lce_m01_root"):
     st.markdown("""
@@ -82,6 +85,26 @@ with st.container(key="lce_m01_root"):
         return "—" if fracao is None else f"{numero(100 * fracao, 1)}%"
 
 
+    padroes_elasticidades = {
+        "lce_preco_inicial": 60.0, "lce_quantidade_inicial": 40.0,
+        "lce_elasticidade_demanda": 1.5, "lce_elasticidade_oferta": 1.5,
+    }
+    padroes_equacoes = {
+        "lce_demanda_a": 100.0, "lce_demanda_b": 1.0,
+        "lce_oferta_c": 20.0, "lce_oferta_d": 1.0,
+    }
+    imposto_inicial = 20.0
+
+
+    def restaurar_parametros(chaves):
+        for chave, valor in chaves.items():
+            st.session_state[chave] = valor
+
+
+    def fixar_referencia(parametros):
+        st.session_state["lce_m01_referencia"] = parametros.copy()
+
+
     def entradas_livres():
         modo = st.radio(
             "Forma de entrada",
@@ -91,21 +114,21 @@ with st.container(key="lce_m01_root"):
         )
         if modo.startswith("Exploratório"):
             st.caption("Elasticidades avaliadas no equilíbrio inicial.")
-            p0 = st.number_input("Preço inicial (R$/un.)", min_value=0.01, value=60.0, step=5.0, key="lce_preco_inicial", persist_state=_PERSISTENCIA_MODULOS)
-            q0 = st.number_input("Quantidade inicial (un./período)", min_value=0.01, value=40.0, step=5.0, key="lce_quantidade_inicial", persist_state=_PERSISTENCIA_MODULOS)
+            p0 = st.number_input("Preço inicial (R$/un.)", min_value=0.01, value=padroes_elasticidades["lce_preco_inicial"], step=5.0, key="lce_preco_inicial", persist_state=_PERSISTENCIA_MODULOS)
+            q0 = st.number_input("Quantidade inicial (un./período)", min_value=0.01, value=padroes_elasticidades["lce_quantidade_inicial"], step=5.0, key="lce_quantidade_inicial", persist_state=_PERSISTENCIA_MODULOS)
             ed = st.number_input("Elasticidade da demanda · módulo", min_value=0.01,
-                                 value=1.5, step=0.1, format="%.2f", key="lce_elasticidade_demanda", persist_state=_PERSISTENCIA_MODULOS)
+                                 value=padroes_elasticidades["lce_elasticidade_demanda"], step=0.1, format="%.2f", key="lce_elasticidade_demanda", persist_state=_PERSISTENCIA_MODULOS)
             es = st.number_input("Elasticidade da oferta", min_value=1.0,
-                                 value=1.5, step=0.1, format="%.2f", key="lce_elasticidade_oferta", persist_state=_PERSISTENCIA_MODULOS)
-            t = st.number_input("Imposto (R$/un.)", min_value=0.0, value=20.0, step=1.0, key="lce_imposto_livre", persist_state=_PERSISTENCIA_MODULOS)
+                                 value=padroes_elasticidades["lce_elasticidade_oferta"], step=0.1, format="%.2f", key="lce_elasticidade_oferta", persist_state=_PERSISTENCIA_MODULOS)
+            t = st.number_input("Imposto (R$/un.)", min_value=0.0, value=imposto_inicial, step=1.0, key="lce_imposto_livre", persist_state=_PERSISTENCIA_MODULOS)
             parametros = parametros_por_elasticidades(p0, q0, ed, es, t)
         else:
             st.caption("Curvas inversas: Pᴰ=a−bQ e Pˢ=c+dQ.")
-            a = st.number_input("a · intercepto da demanda", min_value=0.0, value=100.0, step=5.0, key="lce_demanda_a", persist_state=_PERSISTENCIA_MODULOS)
-            b = st.number_input("b · inclinação da demanda", min_value=0.01, value=1.0, step=0.1, key="lce_demanda_b", persist_state=_PERSISTENCIA_MODULOS)
-            c = st.number_input("c · intercepto da oferta", min_value=0.0, value=20.0, step=5.0, key="lce_oferta_c", persist_state=_PERSISTENCIA_MODULOS)
-            d = st.number_input("d · inclinação da oferta", min_value=0.01, value=1.0, step=0.1, key="lce_oferta_d", persist_state=_PERSISTENCIA_MODULOS)
-            t = st.number_input("Imposto (R$/un.)", min_value=0.0, value=20.0, step=1.0, key="lce_imposto_livre", persist_state=_PERSISTENCIA_MODULOS)
+            a = st.number_input("a · intercepto da demanda", min_value=0.0, value=padroes_equacoes["lce_demanda_a"], step=5.0, key="lce_demanda_a", persist_state=_PERSISTENCIA_MODULOS)
+            b = st.number_input("b · inclinação da demanda", min_value=0.01, value=padroes_equacoes["lce_demanda_b"], step=0.1, key="lce_demanda_b", persist_state=_PERSISTENCIA_MODULOS)
+            c = st.number_input("c · intercepto da oferta", min_value=0.0, value=padroes_equacoes["lce_oferta_c"], step=5.0, key="lce_oferta_c", persist_state=_PERSISTENCIA_MODULOS)
+            d = st.number_input("d · inclinação da oferta", min_value=0.01, value=padroes_equacoes["lce_oferta_d"], step=0.1, key="lce_oferta_d", persist_state=_PERSISTENCIA_MODULOS)
+            t = st.number_input("Imposto (R$/un.)", min_value=0.0, value=imposto_inicial, step=1.0, key="lce_imposto_livre", persist_state=_PERSISTENCIA_MODULOS)
             parametros = dict(a=a, b=b, c=c, d=d, t=t)
         return parametros
 
@@ -138,6 +161,29 @@ with st.container(key="lce_m01_root"):
         "Experimento B": "Como a sensibilidade ao preço afeta a perda de eficiência causada pelo imposto?",
     }[experiencia])
 
+    if experiencia == "Exploração livre":
+        modo_avancado = st.session_state.get("lce_forma_entrada", "").startswith("Avançado")
+        padroes = dict(padroes_equacoes if modo_avancado else padroes_elasticidades,
+                       lce_imposto_livre=imposto_inicial)
+    else:
+        padroes = {"lce_imposto_comum_a" if experiencia == "Experimento A"
+                   else "lce_imposto_comum_b": imposto_inicial}
+
+    with acoes_laterais("lce_m01_lateral"):
+        st.button("Restaurar parâmetros econômicos", key="lce_m01_restaurar",
+                  on_click=restaurar_parametros, args=(padroes,), width="stretch")
+        st.caption("Recupera os valores iniciais das variáveis em uso neste ambiente.")
+        referencia_livre = st.session_state.get("lce_m01_referencia")
+        if experiencia == "Exploração livre":
+            if referencia_livre is None:
+                fixar = st.empty()
+                st.caption("Guarda o mercado e o imposto atuais para consulta durante a exploração.")
+            else:
+                st.markdown("**Referência fixada**")
+                st.caption(" · ".join(f"{k} = {numero(v)}" for k, v in referencia_livre.items()))
+                st.button("Remover referência", key="lce_m01_remover_referencia", width="stretch",
+                          on_click=st.session_state.pop, args=("lce_m01_referencia",))
+
     try:
         with st.container(horizontal=True, gap="small", key="lce_m01_ferramentas"):
             with st.popover("Alterar variáveis", key="lce_m01_variaveis"):
@@ -163,7 +209,7 @@ with st.container(key="lce_m01_root"):
                         imposto = st.slider(
                             "Imposto comum a todos os cenários (R$/un.)",
                             min_value=0.0, max_value=limite_imposto,
-                            value=20.0, step=1.0,
+                            value=imposto_inicial, step=1.0,
                             help="O mesmo imposto é aplicado a todos, para permitir comparação.",
                             key="lce_imposto_comum_a" if experiencia == "Experimento A" else "lce_imposto_comum_b",
                             persist_state=_PERSISTENCIA_MODULOS,
@@ -183,6 +229,10 @@ with st.container(key="lce_m01_root"):
     except (ValueError, OverflowError, ZeroDivisionError) as erro:
         st.error(f"Não foi possível calcular essa configuração: {erro}")
         st.stop()
+
+    if experiencia == "Exploração livre" and referencia_livre is None:
+        fixar.button("Fixar cenário de referência", key="lce_m01_fixar", width="stretch",
+                     on_click=fixar_referencia, args=(parametros,))
 
     # Uma construção por figura: tela e exportação recebem os mesmos dados.
     figuras = {"E1":grafico_mercado(resultado, cenarios),
@@ -256,7 +306,20 @@ with st.container(key="lce_m01_root"):
         )
 
     with aba_comparacao:
-        if cenarios is None:
+        if cenarios is None and referencia_livre is not None:
+            referencia = simular_mercado(**referencia_livre)
+            st.header("Cenário atual e referência fixada")
+            st.table([
+                {"Indicador": rotulo, "Atual": formato(resultado[chave]),
+                 "Referência": formato(referencia[chave])}
+                for rotulo, chave, formato in (
+                    ("Imposto por unidade", "t", moeda),
+                    ("Quantidade após imposto", "qt", numero),
+                    ("Arrecadação", "arrecadacao", moeda),
+                    ("Peso morto", "peso_morto", moeda),
+                )
+            ])
+        elif cenarios is None:
             st.info(
                 "Selecione **Experimento A** ou **Experimento B** em Ambiente de investigação para "
                 "comparar cenários mantendo hipóteses de controle explícitas."

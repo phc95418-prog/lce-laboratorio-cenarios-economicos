@@ -4,16 +4,14 @@ from contextlib import contextmanager
 from pathlib import Path
 from hashlib import sha256
 import streamlit as st
+
+from instrumentos_lce import acoes_laterais, aparencia, comando, comandos_auxiliares, observar_lateral
 from .exportacao_pdf import navegador_pdf, gerar_pdf
 from .textos_interface import EXPERIMENTOS, perguntas_frequentes
 from .formatacao_matematica import texto_matematico
 
-ACIONADOR = st.components.v2.component(
-    "lce_m02_acoes", isolate_styles=False,
-    js=Path(__file__).with_name("acionador_lateral.js").read_text(encoding="utf-8"),
-)
-CONFIGURACOES = st.components.v2.component(
-    "lce_m02_configuracoes",
+EXPORTACAO = st.components.v2.component(
+    "lce_m02_exportacao",
     js=Path(__file__).with_name("configuracoes.js").read_text(encoding="utf-8"),
     css=Path(__file__).with_name("configuracoes.css").read_text(encoding="utf-8"),
 )
@@ -31,11 +29,8 @@ def contexto_exportacao(experimento):
 
 def topo():
     """Reserva ações antes do seletor, sem consultar ou regravar a economia."""
-    with st.container(horizontal=True, vertical_alignment="center", gap="small", key="m02_cabecalho"):
-        with st.container(key="m02_titulo"):
-            st.title("Módulo 02 · Decisões da Firma", anchor=False)
-        acoes = st.container(horizontal=True, width="content", gap="small", key="m02_acoes_cabecalho")
-    return acoes
+    st.title("Módulo 02 · Decisões da Firma", anchor=False)
+    return comandos_auxiliares("m02")
 
 
 def cabecalho(modo, *, experimento="A", acoes=None):
@@ -62,12 +57,24 @@ def cabecalho(modo, *, experimento="A", acoes=None):
             st.write("Como receitas, custos e lucros variam entre o cenário atual e a referência?")
         else:
             st.write("Como a quantidade produzida afeta receitas, custos e lucro da firma monopolista?")
-    with acoes if acoes is not None else st.container(horizontal=True):
-        with st.popover("Configurações", icon=":material/settings:", key="m02_configuracoes"):
+    with acoes if acoes is not None else comandos_auxiliares("m02"):
+        with comando("Configurações", "m02_configuracoes"):
+            st.subheader("Aparência", anchor=False)
+            aparencia("m02_aparencia")
+            st.caption("Consulte as hipóteses em Ações → Sobre o modelo.")
+        with comando("Ajuda", "m02_ajuda"):
+            with st.container(width=440, height=460, border=False, key="m02_ajuda_corpo"):
+                st.subheader("Ajuda · Experimento "+experimento, anchor=False)
+                st.caption("Em Exportar, consulte os formatos de exportação da investigação atual.")
+                for pergunta, resposta in perguntas_frequentes(experimento):
+                    with st.expander(pergunta):
+                        st.markdown(texto_matematico(resposta))
+
+        with comando("Exportar", "m02_exportar"):
             with st.container(width=380,height=420,border=False):
                 pronto=st.session_state.get("m02_pdf_preparado")
                 arquivo_pronto=pronto["arquivo"] if pronto and pronto["contexto"]==contexto else ""
-                CONFIGURACOES(key="m02_configuracoes_reais",on_exportacao_change=preparar_pdf,
+                EXPORTACAO(key="m02_configuracoes_reais",on_exportacao_change=preparar_pdf,
                     data={"comparacao":modo=="Comparação controlada","experimento":experimento,
                           "pdf_disponivel":bool(navegador_pdf()),"pdf_pronto":arquivo_pronto,
                           "contexto":contexto,"interacao":interacao})
@@ -76,21 +83,11 @@ def cabecalho(modo, *, experimento="A", acoes=None):
                         file_name=pronto["arquivo"]+".pdf",mime="application/pdf",on_click="ignore")
                     st.caption("Imagem capturada ao preparar. Para outra vista ou tema, prepare novamente.")
                 if st.session_state.get("m02_pdf_erro"): st.warning(st.session_state.m02_pdf_erro)
-                st.caption("Consulte as hipóteses em Ações → Sobre o modelo.")
-        with st.popover("Ajuda", icon=":material/help_outline:", key="m02_ajuda"):
-            with st.container(width=440, height=460, border=False, key="m02_ajuda_corpo"):
-                st.subheader("Ajuda · Experimento "+experimento, anchor=False)
-                st.caption("Em Configurações, consulte os formatos de exportação da investigação atual.")
-                for pergunta, resposta in perguntas_frequentes(experimento):
-                    with st.expander(pergunta):
-                        st.markdown(texto_matematico(resposta))
 
 
 def lateral(estado, acoes, *, complemento=None, resumo=None, experimento="A"):
     """Ações recebidas da interface; pronta para receber as da comparação."""
-    with st.sidebar:
-        st.header("Ações da investigação" if experimento == "A" else "Ações do experimento", anchor=False)
-        st.caption("Feche pela seta no topo para liberar a área do gráfico.")
+    with acoes_laterais("m02_lateral"):
         for rotulo, funcao, ajuda in acoes:
             st.button(rotulo, on_click=funcao, help=ajuda, width="stretch")
         if complemento:
@@ -134,16 +131,9 @@ def ferramenta(rotulo, icone, chave, *, variaveis=False):
 
 
 def estilo_local():
-    ACIONADOR(key="m02_acionador_lateral", data={})
+    observar_lateral()
     st.html("<style>"+Path(__file__).with_name("interface.css").read_text(encoding="utf-8")+"</style>")
     st.html("""<style>
-    body:has(.st-key-m02_a_root) [data-testid="stExpandSidebarButton"] {
-      position:fixed;left:0;top:10px;width:auto;padding:0.4rem 0.6rem;
-      border:1px solid currentColor;border-radius:0 8px 8px 0;gap:0.25rem;
-      background:var(--lce-superficie);font-size:0.875rem;}
-    body:has(.st-key-m02_a_root) [data-testid="stSidebarCollapseButton"] {visibility:visible;}
-    body:has(.st-key-m02_a_root) [data-testid="stExpandSidebarButton"]:focus-visible {
-      outline:2px solid var(--lce-ativo);outline-offset:2px;}
     .st-key-m02_a_root [data-testid="stCaptionContainer"] {opacity:1;}
     :is(.st-key-m02_a_indicadores,.st-key-m02_b_indicadores) [data-testid="stMetric"] {
       max-width:100%;border:1px solid var(--lce-divisoria);

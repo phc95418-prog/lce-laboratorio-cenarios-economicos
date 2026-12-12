@@ -6,6 +6,8 @@ from decimal import Decimal, localcontext
 
 import streamlit as st
 
+from instrumentos_lce import acoes_laterais
+
 from .experimento_b import (INITIAL, automatic_view, case_from, compare,
                            effect_annotation, fix_reference, hicks, interpretation,
                            plot_data, reference_values)
@@ -154,30 +156,33 @@ def _controls(reference: Reference | None) -> None:
     for name in ("R", "PX", "PY"):
         _control(name)
     _control("A", disabled=reference is not None)
-    st.subheader("Ações da investigação", anchor=False)
-    if reference is None:
-        if st.button("Fixar referência", type="primary"):
-            st.session_state[_key("reference")] = fix_reference(_values())
-            _drop_hicks()
-            st.session_state[_key("view")] = None
-            st.session_state[_key("query")] = None
-            st.rerun()
-    else:
-        if st.button("Restaurar cenário atual"):
-            st.session_state[_key("restore_pending")] = True
-            st.rerun()
-        with st.popover("Substituir referência"):
-            st.write("O cenário atual será a nova referência. A referência anterior e seus resultados derivados serão descartados.")
-            st.caption("Pressione Esc para cancelar.")
-            if st.button("Confirmar substituição da referência", type="primary"):
-                st.session_state[_key("replace_pending")] = True
+
+
+def _acoes(reference: Reference | None) -> None:
+    with acoes_laterais(_key("lateral")):
+        if reference is None:
+            if st.button("Fixar referência", type="primary"):
+                st.session_state[_key("reference")] = fix_reference(_values())
+                _drop_hicks()
+                st.session_state[_key("view")] = None
+                st.session_state[_key("query")] = None
                 st.rerun()
-    with st.popover("Reiniciar experimento"):
-        st.write("Apagar a referência e a comparação deste experimento e voltar ao cenário inicial?")
-        st.caption("Pressione Esc para cancelar.")
-        if st.button("Confirmar reinício do Experimento B", type="primary"):
-            st.session_state[_key("reset_pending")] = True
-            st.rerun()
+        else:
+            if st.button("Restaurar cenário atual"):
+                st.session_state[_key("restore_pending")] = True
+                st.rerun()
+            with st.popover("Substituir referência"):
+                st.write("O cenário atual será a nova referência. A referência anterior e seus resultados derivados serão descartados.")
+                st.caption("Pressione Esc para cancelar.")
+                if st.button("Confirmar substituição da referência", type="primary"):
+                    st.session_state[_key("replace_pending")] = True
+                    st.rerun()
+        with st.popover("Reiniciar experimento"):
+            st.write("Apagar a referência e a comparação deste experimento e voltar ao cenário inicial?")
+            st.caption("Pressione Esc para cancelar.")
+            if st.button("Confirmar reinício do Experimento B", type="primary"):
+                st.session_state[_key("reset_pending")] = True
+                st.rerun()
 
 
 def _difference(current: Decimal, old: Decimal) -> Decimal:
@@ -310,6 +315,7 @@ def render(navegar=None) -> None:
     left, right = st.columns([1, 2.1], gap="large")
     with left:
         _controls(reference)
+    _acoes(reference)
     values = _values()
     current = case_from(values, alpha=reference.case.alpha if reference else None)
     comparison = compare(reference, values) if reference else None
@@ -326,7 +332,6 @@ def render(navegar=None) -> None:
                        f"P_Y₀ = R\\$ {_number(reference.case.budget.price_y, exact=True)} · α = {_number(reference.case.alpha, exact=True)}")
             st.write(f"A = ({_number(a.x)}; {_number(a.y)}); U₀ ≈ {_number(u0)}.")
         with st.popover("Visualização", key=_key("ferramenta_visualizacao")):
-            st.caption("Para exportar em PNG, use o ícone de câmera na barra do gráfico.")
             st.selectbox("Gestos no gráfico", ("Mover (Pan)", "Ampliar região"),
                          key=_key("drag"),
                          format_func={"Mover (Pan)": "Deslocar", "Ampliar região": "Zoom por região"}.get)

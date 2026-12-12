@@ -185,7 +185,8 @@ class IntegracaoB(unittest.TestCase):
         return at
     def test_entrada_padrao_quatro_paineis_e_janela_e_resultados(self):
         at=self.b()
-        self.assertEqual(len(at.get("popover")),4)
+        self.assertEqual([bloco.proto.popover.label for bloco in at.get("popover")],
+                         ["Configurações", "Ajuda", "Exportar", "Perspectivas", "Visualização"])
         self.assertEqual([m.value for m in at.metric],["40,00","60,00","26,67","73,33"])
         self.assertEqual(por_rotulo(at.radio,"Modo do Experimento B").value,MODOS[0])
         self.assertNotIn("Regime para a região",[x.label for x in at.radio])

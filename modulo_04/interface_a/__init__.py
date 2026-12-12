@@ -6,6 +6,8 @@ from fractions import Fraction
 from pathlib import Path
 
 import streamlit as st
+
+from instrumentos_lce import acoes_laterais, aparencia, comando, comandos_auxiliares
 from plotly.offline import get_plotlyjs
 
 from .. import coordenacao as motor
@@ -457,55 +459,53 @@ def _restaurar_vista():
 
 def _lateral(cenario):
     pendente = st.session_state.get(PREFIXO + "confirmacao")
-    with st.sidebar:
-        with st.container(key=PREFIXO + "acoes"):
-            st.header("Ações da investigação", anchor=False)
-            st.markdown("**Cenário atual**")
-            st.caption(_parametros(cenario.parametros), unsafe_allow_html=True)
-            st.caption(f"{_perfil(cenario.acao_A, cenario.acao_B)} · p = {percentual(Fraction(cenario.p))}")
-            if cenario.referencia is None:
-                st.button("Fixar referência", key=PREFIXO + "fixar", disabled=bool(pendente),
-                          on_click=_referencia, args=(True,), width="stretch")
-                st.caption("Registra somente $G$ e $c_A$ da configuração atual.")
-            else:
-                st.markdown("**◌ Referência fixada**")
-                st.caption(_parametros(cenario.referencia), unsafe_allow_html=True)
-                st.caption("Estratégias e crença p compartilhadas.")
-                _acao("Substituir referência", "substituir", pendente)
-                _acao("Encerrar comparação", "encerrar", pendente)
-            st.divider()
-            st.button("Restaurar parâmetros econômicos", key=PREFIXO + "restaurar", width="stretch",
-                      disabled=bool(pendente), on_click=_restaurar)
-            st.caption("Recupera apenas $G = 10$ e $c_A = 6$ no cenário atual.")
-            _acao("Reiniciar investigação", "reiniciar", pendente)
-            st.caption("Reinicia o Núcleo A, incluindo referência, camadas e enquadramento.")
-            if pendente:
-                mensagens = {
-                    "substituir": "A referência anterior será trocada pelos $G$ e $c_A$ atuais. O cenário atual, as escolhas e a crença serão preservados.",
-                    "encerrar": "A referência fixada será descartada. Os parâmetros atuais, as escolhas e a crença serão preservados.",
-                    "reiniciar": "Recupera os parâmetros, o perfil, a crença, as camadas, os painéis e o enquadramento iniciais. "
-                                 "Descarta a referência e recupera a posição inicial do editor. O editor e a lateral serão fechados.",
+    with acoes_laterais(PREFIXO + "acoes"):
+        st.markdown("**Cenário atual**")
+        st.caption(_parametros(cenario.parametros), unsafe_allow_html=True)
+        st.caption(f"{_perfil(cenario.acao_A, cenario.acao_B)} · p = {percentual(Fraction(cenario.p))}")
+        if cenario.referencia is None:
+            st.button("Fixar referência", key=PREFIXO + "fixar", disabled=bool(pendente),
+                      on_click=_referencia, args=(True,), width="stretch")
+            st.caption("Registra somente $G$ e $c_A$ da configuração atual.")
+        else:
+            st.markdown("**◌ Referência fixada**")
+            st.caption(_parametros(cenario.referencia), unsafe_allow_html=True)
+            st.caption("Estratégias e crença p compartilhadas.")
+            _acao("Substituir referência", "substituir", pendente)
+            _acao("Encerrar comparação", "encerrar", pendente)
+        st.divider()
+        st.button("Restaurar parâmetros econômicos", key=PREFIXO + "restaurar", width="stretch",
+                  disabled=bool(pendente), on_click=_restaurar)
+        st.caption("Recupera apenas $G = 10$ e $c_A = 6$ no cenário atual.")
+        _acao("Reiniciar investigação", "reiniciar", pendente)
+        st.caption("Reinicia o Núcleo A, incluindo referência, camadas e enquadramento.")
+        if pendente:
+            mensagens = {
+                "substituir": "A referência anterior será trocada pelos $G$ e $c_A$ atuais. O cenário atual, as escolhas e a crença serão preservados.",
+                "encerrar": "A referência fixada será descartada. Os parâmetros atuais, as escolhas e a crença serão preservados.",
+                "reiniciar": "Recupera os parâmetros, o perfil, a crença, as camadas, os painéis e o enquadramento iniciais. "
+                             "Descarta a referência e recupera a posição inicial do editor. O editor e a lateral serão fechados.",
+            }
+            with st.container(key=PREFIXO + "confirmar_" + pendente, border=True):
+                titulos = {
+                    "substituir": "Substituir referência?",
+                    "encerrar": "Encerrar comparação?",
+                    "reiniciar": "Reiniciar investigação?",
                 }
-                with st.container(key=PREFIXO + "confirmar_" + pendente, border=True):
-                    titulos = {
-                        "substituir": "Substituir referência?",
-                        "encerrar": "Encerrar comparação?",
-                        "reiniciar": "Reiniciar investigação?",
-                    }
-                    st.markdown(f"**{titulos[pendente]}**")
-                    st.write(mensagens[pendente])
-                    with st.container(horizontal=True, gap="small"):
-                        st.button("Cancelar", key=PREFIXO + "cancelar", on_click=_confirmar)
-                        st.button("Confirmar", key=PREFIXO + "confirmar", type="primary",
-                                  on_click=_confirmar, args=(pendente,))
-            with _painel("Hipóteses e limites do modelo", "hipoteses") as hipoteses:
-                if hipoteses.open:
-                    st.write("Duas empresas simétricas decidem simultaneamente se investem. "
-                             "Investir tem custo individual. O benefício da coordenação depende do investimento conjunto.")
-                    st.write("A crença p representa a probabilidade subjetiva de investimento da outra empresa. "
-                             "A análise distingue eficiência, dominância em risco e equilíbrio.")
-                    st.write("Os pagamentos estão em unidades do modelo. O envelope das entradas é operacional. "
-                             "Consulte os limites numéricos no painel de análise.")
+                st.markdown(f"**{titulos[pendente]}**")
+                st.write(mensagens[pendente])
+                with st.container(horizontal=True, gap="small"):
+                    st.button("Cancelar", key=PREFIXO + "cancelar", on_click=_confirmar)
+                    st.button("Confirmar", key=PREFIXO + "confirmar", type="primary",
+                              on_click=_confirmar, args=(pendente,))
+        with _painel("Hipóteses e limites do modelo", "hipoteses") as hipoteses:
+            if hipoteses.open:
+                st.write("Duas empresas simétricas decidem simultaneamente se investem. "
+                         "Investir tem custo individual. O benefício da coordenação depende do investimento conjunto.")
+                st.write("A crença p representa a probabilidade subjetiva de investimento da outra empresa. "
+                         "A análise distingue eficiência, dominância em risco e equilíbrio.")
+                st.write("Os pagamentos estão em unidades do modelo. O envelope das entradas é operacional. "
+                         "Consulte os limites numéricos no painel de análise.")
 
 
 def _acao(rotulo, chave, pendente):
@@ -516,18 +516,19 @@ def _acao(rotulo, chave, pendente):
 def _cabecalho():
     with st.container(key=PREFIXO + "cabecalho"):
         st.caption("LCE · LABORATÓRIO DE CENÁRIOS ECONÔMICOS")
-        with st.container(horizontal=True, gap="small", key=PREFIXO + "servicos"):
-            with st.popover("Ajuda", key=PREFIXO + "ajuda"):
+        st.title("Coordenação estratégica", anchor=False)
+        with comandos_auxiliares("m04_a"):
+            with comando("Configurações", PREFIXO + "configuracoes"):
+                st.subheader("Aparência", anchor=False)
+                aparencia(PREFIXO + "aparencia")
+            with comando("Ajuda", PREFIXO + "ajuda"):
                 st.write("Use Ações para acessar a referência e restaurar a investigação. "
                          "Abra Alterar variáveis para editar $G$ e $c_A$.")
                 st.write("Use Tab para navegar e Enter ou Espaço para acionar controles. "
                          "Confirme o campo com Enter ou ao sair dele. Escape fecha o editor com o foco dentro.")
                 st.write("Selecione um perfil na matriz. As camadas estratégicas e os painéis de análise "
                          "podem ser abertos a qualquer momento.")
-            with st.popover("Configurações", key=PREFIXO + "configuracoes"):
-                modo = st.radio("Aparência", ("Acompanhar sistema", "Claro", "Escuro"),
-                                key=PREFIXO + "tema")
-            with st.popover("Exportar", key=PREFIXO + "exportar"):
+            with comando("Exportar", PREFIXO + "exportar"):
                 st.write("Abra os painéis de expectativas ou de eficiência e risco para disponibilizar as figuras em PNG e SVG.")
                 st.html("""
                     <div id="m04-exportacao" class="m04-exportacao">
@@ -544,10 +545,8 @@ def _cabecalho():
                         <p role="status"></p>
                     </div>
                 """)
-        st.title("Coordenação estratégica", anchor=False)
         st.caption("Módulo 04 · Núcleo A · Coordenação de investimentos")
         st.write("Como a expectativa sobre a outra empresa altera o incentivo a investir?")
-    return modo
 
 
 def _instrumentos(comparando):
@@ -607,14 +606,13 @@ def renderizar(navegar=None):
     st.html(PASTA / "estilo.css")
     _lateral(cenario)
     with st.container(key=PREFIXO + "raiz"):
-        modo = _cabecalho()
+        _cabecalho()
         if navegar is not None:
             navegar()
         interacao = st.components.v2.component(
             "lce_m04_edicao_editorial", js=PASTA.joinpath("interacao.js").read_text(encoding="utf-8"),
         )
         interacao(key=PREFIXO + "interacao", data={
-            "tema": {"Acompanhar sistema": "sistema", "Claro": "claro", "Escuro": "escuro"}[modo],
             "epoca": sessao[PREFIXO + "epoca"],
             "vista": sessao[PREFIXO + "vista"],
             "sessao": sessao.get("m04_sessao_visual"),

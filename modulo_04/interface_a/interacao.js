@@ -3,8 +3,6 @@
 const RAIZ = ".st-key-m04_a_raiz";
 const EDITOR = ".st-key-m04_a_editor";
 const ABRIR = ".m04-alterar";
-const abrirLateral = '[data-testid="stExpandSidebarButton"] button, button[data-testid="stExpandSidebarButton"]';
-const fecharLateral = '[data-testid="stSidebarCollapseButton"] button';
 const query = seletor => document.querySelector(seletor);
 
 const paletas = {
@@ -69,25 +67,6 @@ function botoesDePerfil() {
         ].filter(Boolean).join(". ");
         botao.setAttribute("aria-label", nome);
         botao.setAttribute("aria-pressed", camadas.some(t => t.includes("Selecionado")));
-    }
-}
-
-function identificarLateral(atribuir) {
-    const abrir = query(abrirLateral);
-    const fechar = query(fecharLateral);
-    if (abrir) {
-        atribuir(abrir, "aria-label", "Abrir ações da investigação");
-        atribuir(abrir, "title", "Abrir ações da investigação");
-        if (!abrir.querySelector(".m04-acoes-rotulo")) {
-            const legenda = document.createElement("span");
-            legenda.className = "m04-acoes-rotulo";
-            legenda.textContent = "Ações";
-            abrir.append(legenda);
-        }
-    }
-    if (fechar) {
-        atribuir(fechar, "aria-label", "Fechar ações da investigação");
-        atribuir(fechar, "title", "Fechar ações da investigação");
     }
 }
 
@@ -310,9 +289,9 @@ export default function({data, parentElement}, aoDesmontar) {
         estado.vista = data.vista;
     }
     estado.revisao = data.revisao;
-    estado.tema = data.tema;
     const margem = 12;
-    const tema = () => estado.tema === "sistema" ? (sistema.matches ? "escuro" : "claro") : estado.tema;
+    const app = query(".stApp");
+    const tema = () => getComputedStyle(app).colorScheme === "dark" ? "escuro" : "claro";
 
     function posicionar(canto = estado.canto) {
         const painel = query(EDITOR);
@@ -480,7 +459,6 @@ export default function({data, parentElement}, aoDesmontar) {
         if (!query(RAIZ) || editorial.montagem !== montagem) return;
         atribuir(html, "lang", "pt-BR");
         atribuir(html, "data-m04-tema", tema());
-        identificarLateral(atribuir);
         vincularEditor();
         rolagemDaFormula();
         for (const campo of document.querySelectorAll(`${RAIZ} [data-testid="stSlider"] input[type="range"]`)) {
@@ -510,6 +488,8 @@ export default function({data, parentElement}, aoDesmontar) {
         quadro = requestAnimationFrame(atualizar);
     };
     const observador = new MutationObserver(agendar);
+    const temaObserver = new MutationObserver(agendar);
+    temaObserver.observe(app, {attributes: true, attributeFilter: ["class", "style"]});
     const sliders = new WeakSet();
     const nomesSliders = new MutationObserver(eventos => eventos.forEach(({target}) => nomeSlider(target)));
     observador.observe(document.body, {childList: true, subtree: true});
@@ -540,6 +520,7 @@ export default function({data, parentElement}, aoDesmontar) {
         if (desmontado) return;
         desmontado = true;
         observador.disconnect();
+        temaObserver.disconnect();
         aoDesmontar?.();
         if (editorial.montagem === montagem) {
             editorial.ativo = undefined;
@@ -551,7 +532,6 @@ export default function({data, parentElement}, aoDesmontar) {
                     if (anterior === null) no.removeAttribute(nome);
                     else no.setAttribute(nome, anterior);
                 }
-                no.querySelector(":scope > .m04-acoes-rotulo")?.remove();
             }
         }
         nomesSliders.disconnect();

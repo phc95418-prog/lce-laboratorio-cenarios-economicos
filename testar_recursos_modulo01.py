@@ -46,8 +46,8 @@ class Recursos(unittest.TestCase):
         at=self.iniciar()
         self.assertEqual([t.label for t in at.tabs if t.label not in ("Leitura econômica","Estrutura matemática","Propriedades e limites")],
                          ["Simulação","Comparar cenários"])
-        self.assertCountEqual([bloco.proto.popover.label for bloco in at.get("popover")],
-                              ["Ajuda", "Configurações", "Alterar variáveis"])
+        self.assertEqual([bloco.proto.popover.label for bloco in at.get("popover")],
+                         ["Configurações", "Ajuda", "Exportar", "Alterar variáveis"])
         self.assertTrue(any(e.label=="Sobre o modelo" for e in at.expander))
         for titulo,_,_ in SOBRE_MODELO:
             self.assertTrue(any(e.label==titulo for e in at.expander),titulo)

@@ -6,6 +6,8 @@ from decimal import Decimal
 
 import streamlit as st
 
+from instrumentos_lce import acoes_laterais
+
 from .individual import (INITIAL, MODELS, automatic_view, calculate, diagnosis,
                          explanation, hint, plot_data)
 from .livre import focus_view, objects_outside, slider_spec
@@ -179,13 +181,16 @@ def _controls() -> None:
         st.caption(f"Coordenadas confirmadas · X = {_number(manual.x, exact=True)} · Y = {_number(manual.y, exact=True)}.")
     st.button("Limpar cesta manual", on_click=_clear_basket,
               disabled=st.session_state[_key("manual")] is None)
-    st.subheader("Ações da investigação", anchor=False)
-    with st.popover("Reiniciar escolha individual"):
-        st.write("Apagar a investigação individual e restaurar o estado inicial?")
-        st.caption("Pressione Esc para cancelar.")
-        if st.button("Confirmar reinício individual", type="primary"):
-            st.session_state[_key("reset_pending")] = True
-            st.rerun()
+
+
+def _acoes() -> None:
+    with acoes_laterais(_key("lateral")):
+        with st.popover("Reiniciar escolha individual"):
+            st.write("Apagar a investigação individual e restaurar o estado inicial?")
+            st.caption("Pressione Esc para cancelar.")
+            if st.button("Confirmar reinício individual", type="primary"):
+                st.session_state[_key("reset_pending")] = True
+                st.rerun()
 
 
 def _analysis(result, manual, evaluate: bool) -> None:
@@ -254,6 +259,7 @@ def render(navegar=None) -> None:
     left, right = st.columns([1, 2.1], gap="large")
     with left:
         _controls()
+    _acoes()
     model = MODELS[st.session_state[_key("model")]]
     result = calculate(model, _values(), st.session_state[_key("manual")])
     solution, assessment = result.solution, result.assessment
@@ -265,7 +271,6 @@ def render(navegar=None) -> None:
         b = solution.budget
         st.caption(rf"Orçamento: R\$ {_number(b.income, exact=True)} · X a R\$ {_number(b.price_x, exact=True)} · Y a R\$ {_number(b.price_y, exact=True)}")
         with st.popover("Visualização", key=_key("ferramenta_visualizacao")):
-            st.caption("Para exportar em PNG, use o ícone de câmera na barra do gráfico.")
             st.selectbox("Gestos no gráfico", ("Mover (Pan)", "Ampliar região"), key=_key("drag"),
                          format_func={"Mover (Pan)": "Deslocar", "Ampliar região": "Zoom por região"}.get)
             st.checkbox("Curva da cesta manual", key=_key("manual_curve"))

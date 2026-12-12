@@ -7,6 +7,24 @@ function observarLateralNativa(parentElement, aoLerEstado, aoDesmontar) {
     const fechar = '[data-testid="stSidebarCollapseButton"] button';
     const aberta = painel => painel?.dataset.collapsed === "false";
 
+    const botoes = new Map();
+    function identificar(seletor, rotulo, legenda = false) {
+        const botao = document.querySelector(seletor);
+        if (!botao) return;
+        if (!botoes.has(botao)) {
+            botoes.set(botao, [botao.getAttribute("aria-label"), botao.getAttribute("title")]);
+        }
+        for (const atributo of ["aria-label", "title"]) {
+            if (botao.getAttribute(atributo) !== rotulo) botao.setAttribute(atributo, rotulo);
+        }
+        if (legenda && !botao.querySelector("[data-lce-acoes]")) {
+            const texto = document.createElement("span");
+            texto.dataset.lceAcoes = "";
+            texto.textContent = "Ações";
+            botao.append(texto);
+        }
+    }
+
     // O acionador de fechar fica oculto sem hover em desktop no Streamlit.
     const estilo = document.createElement("style");
     estilo.textContent = `@media screen {
@@ -59,6 +77,11 @@ function observarLateralNativa(parentElement, aoLerEstado, aoDesmontar) {
     }
 
     function sincronizar() {
+        for (const botao of botoes.keys()) {
+            if (!botao.isConnected) botoes.delete(botao);
+        }
+        identificar(abrir, "Abrir ações da investigação", true);
+        identificar(fechar, "Fechar ações da investigação");
         const painel = lateral();
         if (painel !== observado) {
             liberarPainel();
@@ -99,7 +122,7 @@ function observarLateralNativa(parentElement, aoLerEstado, aoDesmontar) {
     const atributos = new MutationObserver(sincronizar);
     const elementos = new MutationObserver(() => {
         if (!parentElement.isConnected) desmontar();
-        else if (!observado?.isConnected || transferirFoco || estadoPendente !== undefined) sincronizar();
+        else sincronizar();
     });
     elementos.observe(document.body, {subtree: true, childList: true});
     document.addEventListener("click", registrarComando, true);
@@ -116,6 +139,14 @@ function observarLateralNativa(parentElement, aoLerEstado, aoDesmontar) {
         elementos.disconnect();
         liberarPainel();
         estilo.remove();
+        for (const [botao, valores] of botoes) {
+            ["aria-label", "title"].forEach((atributo, indice) => {
+                const valor = valores[indice];
+                if (valor === null) botao.removeAttribute(atributo);
+                else botao.setAttribute(atributo, valor);
+            });
+            botao.querySelector("[data-lce-acoes]")?.remove();
+        }
         document.removeEventListener("click", registrarComando, true);
         document.removeEventListener("keydown", teclado);
         document.removeEventListener("focusin", aoFocar);

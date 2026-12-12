@@ -2,13 +2,11 @@
 
 Os entrypoints individuais continuam executáveis sem este roteador.
 """
-from pathlib import Path
-
 import streamlit as st
 
 from fundacao_visual import aplicar_fundacao_visual
 
-st.set_page_config(page_title="LCE", page_icon="📈", layout="wide")
+st.set_page_config(page_title="LCE", page_icon="📈", layout="wide", initial_sidebar_state="collapsed")
 st.session_state["_lce_integrado"] = True
 
 modulo01 = st.Page("app.py", title="Módulo 01 — Incidência Tributária, Elasticidades e Bem-Estar", default=True)
@@ -61,12 +59,6 @@ if not modulo04_ativo and modulo04_estava_ativo:
 st.session_state["_lce_modulo04_ativo"] = modulo04_ativo
 st.session_state["_lce_modulo04_retorno"] = modulo04_ativo and not modulo04_estava_ativo
 pagina.run()
-if ativo == 2:
-    lateral_js = Path(__file__).with_name("lateral_nativa.js").read_text(encoding="utf-8")
-    st.components.v2.component(
-        "lce_lateral_nativa",
-        js=lateral_js + "\nexport default ({parentElement}) => observarLateralNativa(parentElement);",
-    )(key="lce_lateral_nativa", data={})
 if modulo01_ativo:
     st.session_state["_lce_paineis_modulo01"] = {
         chave: st.session_state[chave] for chave in

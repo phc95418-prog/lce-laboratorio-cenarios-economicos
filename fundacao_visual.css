@@ -1,4 +1,4 @@
-/* A paleta segue o color-scheme nativo do Streamlit. O M04 conserva seu tema local. */
+/* A paleta dos quatro módulos segue o color-scheme nativo do Streamlit. */
 :root {
   --lce-fundo: light-dark(#fafaf8, #191e26);
   --lce-superficie: light-dark(#fff, #222a35);
@@ -212,3 +212,41 @@
   background: var(--lce-selecao);
   color: var(--lce-ativo);
 }
+
+/* Instrumentos nativos compartilhados. As setas herdam a cor do botão. */
+.stApp :is(button[data-testid="stExpandSidebarButton"], [data-testid="stExpandSidebarButton"] button,
+           [data-testid="stSidebarCollapseButton"] button),
+.stApp [class*="st-key-lce_aux_"] [data-testid="stPopoverButton"],
+.stApp :is(.lce-m01-aparencia button, .lce-m03-baixar) {
+  color: var(--lce-texto);
+  background: var(--lce-superficie);
+  border: 1px solid var(--lce-contorno);
+  border-radius: var(--lce-raio-controle);
+}
+.stApp :is(button[data-testid="stExpandSidebarButton"], [data-testid="stExpandSidebarButton"] button,
+           [data-testid="stSidebarCollapseButton"] button) :is(svg, [data-testid="stIconMaterial"]) {
+  color: var(--lce-texto);
+  fill: currentColor;
+}
+.stApp :is(button[data-testid="stExpandSidebarButton"], [data-testid="stExpandSidebarButton"] button) {
+  width: auto;
+  gap: .25rem;
+  padding-inline: .5rem;
+}
+.stApp [data-lce-acoes] { font-size: .875rem; }
+.stApp [class*="st-key-lce_aux_"] [data-testid="stPopoverButton"] {
+  min-height: 2.625rem;
+  padding-inline: .375rem;
+}
+.stApp [class*="st-key-lce_aux_"] [data-testid="stPopoverButton"] p { font-size: .875rem; }
+.stApp :is(button[data-testid="stExpandSidebarButton"], [data-testid="stExpandSidebarButton"] button,
+           [data-testid="stSidebarCollapseButton"] button, .lce-m01-aparencia button, .lce-m03-baixar):hover,
+.stApp [class*="st-key-lce_aux_"] [data-testid="stPopoverButton"]:is(:hover, [aria-expanded="true"]) {
+  background: var(--lce-selecao);
+  border-color: var(--lce-ativo);
+}
+.stApp [data-testid="stTooltipIcon"] svg { color: var(--lce-secundario); }
+.lce-m01-aparencia [role="group"] { display: flex; gap: .5rem; flex-wrap: wrap; }
+.lce-m01-aparencia button { font: inherit; padding: .5rem .75rem; cursor: pointer; }
+.lce-m01-aparencia [role="status"] { font-size: .875rem; }
+.lce-m03-baixar { font: inherit; padding: .5rem .75rem; cursor: pointer; }

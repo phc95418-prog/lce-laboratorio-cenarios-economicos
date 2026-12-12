@@ -6,6 +6,8 @@ from decimal import Decimal
 
 import streamlit as st
 
+from instrumentos_lce import acoes_laterais
+
 from .comparacao_consumidores import (INITIAL, automatic_view, calculate,
                                       interpretation, plot_data, shares,
                                       share_differences)
@@ -110,13 +112,16 @@ def _controls() -> None:
     st.header("Preferências individuais")
     _control("AA")
     _control("AB")
-    st.subheader("Ações da investigação", anchor=False)
-    with st.popover("Restaurar comparação"):
-        st.write("Restaurar somente este modo aos valores e à visualização iniciais?")
-        st.caption("Pressione Esc para cancelar.")
-        if st.button("Confirmar restauração da comparação", type="primary"):
-            st.session_state[_key("reset_pending")] = True
-            st.rerun()
+
+
+def _acoes() -> None:
+    with acoes_laterais(_key("lateral")):
+        with st.popover("Restaurar comparação"):
+            st.write("Restaurar somente este modo aos valores e à visualização iniciais?")
+            st.caption("Pressione Esc para cancelar.")
+            if st.button("Confirmar restauração da comparação", type="primary"):
+                st.session_state[_key("reset_pending")] = True
+                st.rerun()
 
 
 def _table(comparison) -> None:
@@ -190,6 +195,7 @@ def render(navegar=None) -> None:
     left, right = st.columns([1, 2.1], gap="large")
     with left:
         _controls()
+    _acoes()
     comparison = calculate(_values())
     with right:
         notice = st.session_state[_key("notice")]
@@ -200,7 +206,6 @@ def render(navegar=None) -> None:
                    rf"X a R\$ {_number(budget.price_x, exact=True)} · "
                    rf"Y a R\$ {_number(budget.price_y, exact=True)}")
         with st.popover("Visualização", key=_key("ferramenta_visualizacao")):
-            st.caption("Para exportar em PNG, use o ícone de câmera na barra do gráfico.")
             st.selectbox("Gestos no gráfico", ("Mover (Pan)", "Ampliar região"),
                          key=_key("drag"),
                          format_func={"Mover (Pan)": "Deslocar", "Ampliar região": "Zoom por região"}.get)

@@ -76,7 +76,6 @@ class Estados(TestCase):
     def test_navegacao_retira_revisao_antiga_e_preserva_o_outro_nucleo(self):
         self.campo('a', 'G', '12')
         self.botao('a', 'fixar')
-        self.app.radio(key='m04_a_tema').set_value('Escuro').run()
         a = self.app.session_state['m04_a_cenario']
         self.navegar('B')
         self.campo('b', 'q_A', '44,01')
@@ -89,7 +88,6 @@ class Estados(TestCase):
         self.navegar('B')
         self.assertEqual(self.app.session_state['m04_b_cenario'], b)
         self.assertGreater(self.app.session_state['m04_b_revisao'], revisao)
-        self.assertEqual(self.app.radio(key='m04_a_tema').value, 'Escuro')
         outra = AppTest.from_file(str(APP)).run()
         self.assertEqual(outra.session_state['m04_a_cenario'], A_INICIAL)
         self.assertNotEqual(outra.session_state['m04_a_cenario'], a)

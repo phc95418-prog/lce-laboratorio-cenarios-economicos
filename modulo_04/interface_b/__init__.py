@@ -6,6 +6,8 @@ from pathlib import Path
 
 import streamlit as st
 
+from instrumentos_lce import acoes_laterais, aparencia, comando, comandos_auxiliares
+
 from .. import cournot as motor
 from ..interface_a import ERROS, PLOTLY_JS, _texto_entrada, chave_opcao
 from ..interface_a.apresentacao import ProjecaoLimitada, numero
@@ -33,7 +35,6 @@ EDITORIAL = (COMPARTILHADO.joinpath("interacao.js").read_text(encoding="utf-8")
                       '.replaceAll("c_B", "c<sub>B</sub>")'
                       '.replaceAll("q_A", "q<sub>A</sub>").replaceAll("q_B", "q<sub>B</sub>")'))
 INTERACAO = EDITORIAL + "\n" + PASTA.joinpath("interacao.js").read_text(encoding="utf-8")
-TEMA = {"Acompanhar sistema": "sistema", "Claro": "claro", "Escuro": "escuro"}
 ROTULOS = {"a": "Intercepto da demanda a", "b": "Inclinação da demanda b",
            "c_B": "Custo marginal $c_B$", "q_A": "Produção de A ($q_A$)", "q_B": "Produção de B ($q_B$)"}
 CAMADAS = {"reacoes": "Funções de melhor resposta", "resposta_A": "Melhor resposta condicional de A",
@@ -202,8 +203,7 @@ def _confirmar(acao=None):
 def _lateral(cenario):
     sessao = st.session_state
     pendente = sessao.get(PREFIXO + "confirmacao")
-    with st.sidebar, st.container(key=PREFIXO + "acoes"):
-        st.header("Ações da investigação", anchor=False)
+    with acoes_laterais(PREFIXO + "acoes"):
         st.markdown("**Cenário atual**")
         st.caption(_contexto(cenario.parametros, None, None).replace("c_B", "c<sub>B</sub>"), unsafe_allow_html=True)
         st.caption(f"$q_A$ = {numero(cenario.quantidades.q_A)} · $q_B$ = {numero(cenario.quantidades.q_B)}")
@@ -232,15 +232,17 @@ def _lateral(cenario):
 def _cabecalho():
     with st.container(key=PREFIXO + "cabecalho"):
         st.caption("LCE · LABORATÓRIO DE CENÁRIOS ECONÔMICOS")
-        with st.container(horizontal=True, gap="small", key=PREFIXO + "servicos"):
-            with st.popover("Ajuda", key=PREFIXO + "ajuda"):
+        st.title("Duopólio de Cournot", anchor=False)
+        with comandos_auxiliares("m04_b"):
+            with comando("Configurações", PREFIXO + "configuracoes"):
+                st.subheader("Aparência", anchor=False)
+                aparencia(PREFIXO + "aparencia")
+            with comando("Ajuda", PREFIXO + "ajuda"):
                 st.write("Selecione no plano estratégico ou ajuste as quantidades pelos campos e sliders. "
                          "Os controles de Visualização alternam seleção, deslocamento e zoom por região.")
                 st.write("Tab percorre os controles. Use as setas nos sliders e Enter para confirmar os campos. "
                          "Escape fecha o editor de variáveis com o foco dentro da janela.")
-            with st.popover("Configurações", key=PREFIXO + "configuracoes"):
-                tema = st.radio("Aparência", tuple(TEMA), key="m04_a_tema")
-            with st.popover("Exportar", key=PREFIXO + "exportar"):
+            with comando("Exportar", PREFIXO + "exportar"):
                 st.caption("O plano estratégico e as figuras dos painéis abertos estão disponíveis em PNG e SVG.")
                 st.html('''
                     <div id="m04-exportacao" class="m04-exportacao">
@@ -257,11 +259,9 @@ def _cabecalho():
                         <p role="status"></p>
                     </div>
                 ''')
-        st.title("Duopólio de Cournot", anchor=False)
         st.caption("Módulo 04 · Núcleo B · Competição em quantidades")
         st.write("Como as decisões individuais de produção determinam os resultados de mercado "
                  "e os incentivos estratégicos das empresas?")
-    return TEMA[tema]
 
 
 def _instrumentos():
@@ -394,13 +394,13 @@ def renderizar(navegar=None):
     st.html(f"<style>{ESTILO}\n{(PASTA / 'estilo.css').read_text(encoding='utf-8')}</style>")
     _lateral(cenario)
     with st.container(key=PREFIXO + "raiz"):
-        tema = _cabecalho()
+        _cabecalho()
         if navegar is not None:
             navegar()
         st.components.v2.component("lce_m04_plotly_local", js=PLOTLY_JS)(key=PREFIXO + "plotly")
         interacao = st.components.v2.component("lce_m04_cournot", js=INTERACAO)
         interacao(key=PREFIXO + "interacao", data={
-            "tema": tema, "epoca": sessao[PREFIXO + "epoca"], "revisao": sessao[PREFIXO + "revisao"],
+            "epoca": sessao[PREFIXO + "epoca"], "revisao": sessao[PREFIXO + "revisao"],
             "vista": sessao[PREFIXO + "vista"],
             "sessao": sessao.get("m04_sessao_visual"),
             "passo": str(faixa_grafica.passo), "fim": faixa_grafica.fim,

@@ -12,26 +12,14 @@
     top: -2rem !important;
   }
 }
-.st-key-m02_cabecalho {gap:var(--lce-espaco-3);}
-.st-key-m02_titulo {gap:.15rem;min-width:min(100%,320px);}
-.st-key-m02_titulo [data-testid="stCaptionContainer"] p {
-  font-size:.8rem;line-height:1.45;letter-spacing:.035em;
-}
 .st-key-m02_contexto {gap:0;}
 .st-key-m02_contexto p {line-height:1.45;}
 .st-key-m02_contexto [data-testid="stCaptionContainer"] p {font-size:.9rem;}
 .st-key-m02_ferramentas {padding:.3rem 0 .15rem;}
-.st-key-m02_ferramentas button,
-.st-key-m02_acoes_cabecalho button {min-height:42px;}
+.st-key-m02_ferramentas button {min-height:42px;}
 .st-key-m02_ferramentas button p {font-size:1rem;font-weight:500;}
 .st-key-m02_a_root [data-testid="stWidgetLabel"] p {font-size:1rem;line-height:1.5;}
 .st-key-m02_ajuda_corpo p {max-width:65ch;line-height:1.55;}
-@media (max-width:600px) {
-  .st-key-m02_cabecalho > :first-child {flex-basis:100%;min-width:100%;}
-  .st-key-m02_cabecalho > :last-child {margin-left:auto;}
-  .st-key-m02_acoes_cabecalho {gap:.5rem;}
-}
-
 .st-key-m02_ferramentas [data-testid="stPopoverButton"] {
   border-color: var(--lce-contorno);
   border-radius: var(--lce-raio-controle);
