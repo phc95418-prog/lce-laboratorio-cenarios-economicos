@@ -128,14 +128,14 @@ def _table(comparison) -> None:
         return {"Indicador": label,
                 "Consumidor A": f"{_number(va)}{unit}",
                 "Consumidor B": f"{_number(vb)}{unit}",
-                "Diferença B−A": f"{_number(difference)}{unit}" if difference is not None else "—"}
+                "Diferença B−A": f"{_number(difference)}{' p.p.' if unit == '%' else unit}" if difference is not None else "—"}
     st.table([
-        row("Quantidade ótima de X", a.x, b.x, comparison.difference_x),
-        row("Quantidade ótima de Y", a.y, b.y, comparison.difference_y),
+        row("Quantidade ótima de X (unidades)", a.x, b.x, comparison.difference_x),
+        row("Quantidade ótima de Y (unidades)", a.y, b.y, comparison.difference_y),
         row("Despesa em X (R$)", sa[0], sb[0]),
         row("Despesa em Y (R$)", sa[1], sb[1]),
-        row("Participação de X", pa[0], pb[0], dx_share, "%"),
-        row("Participação de Y", pa[1], pb[1], dy_share, "%"),
+        row("Parcela da renda gasta em X", pa[0], pb[0], dx_share, "%"),
+        row("Parcela da renda gasta em Y", pa[1], pb[1], dy_share, "%"),
         row("Despesa total (R$)", comparison.consumer_a.budget.income,
             comparison.consumer_b.budget.income),
     ])
@@ -167,7 +167,7 @@ def _analysis(comparison) -> None:
             st.latex(r"P_X X+P_Y Y\leq R")
             st.latex(rf"{b.price_x}X+{b.price_y}Y\leq {b.income}")
             st.latex(r"X_i^*=\frac{\alpha_iR}{P_X},\qquad Y_i^*=\frac{(1-\alpha_i)R}{P_Y},\quad i\in\{A,B\}")
-            st.write(f"Parâmetros efetivos: α_A = {a}; α_B = {z}.")
+            st.write(f"Preferências confirmadas · $\\alpha_A$ = {_number(a, exact=True)} · $\\alpha_B$ = {_number(z, exact=True)}.")
         with tabs[2]:
             st.write("As duas soluções são calculadas separadamente sob a mesma restrição. Para cada perfil, a despesa em X corresponde à sua parcela α da renda e a despesa em Y à parcela restante.")
             st.write(f"No cenário atual, A gasta R$ {_number(comparison.spending_a[0])} em X e R$ {_number(comparison.spending_a[1])} em Y; B gasta R$ {_number(comparison.spending_b[0])} em X e R$ {_number(comparison.spending_b[1])} em Y.")
@@ -183,7 +183,7 @@ def render(navegar=None) -> None:
     if st.session_state.pop(_key("reset_pending"), False):
         _reset()
     st.title("Módulo 03 · Decisões do Consumidor")
-    st.caption("Experimento A · Comparação entre consumidores · Módulo 03 — Decisões do Consumidor")
+    st.subheader("Experimento A · Comparação entre consumidores", anchor=False)
     st.write("Como preferências diferentes afetam as escolhas sob o mesmo orçamento?")
     if navegar is not None:
         navegar()
@@ -200,6 +200,7 @@ def render(navegar=None) -> None:
                    rf"X a R\$ {_number(budget.price_x, exact=True)} · "
                    rf"Y a R\$ {_number(budget.price_y, exact=True)}")
         with st.popover("Visualização", key=_key("ferramenta_visualizacao")):
+            st.caption("Para exportar em PNG, use o ícone de câmera na barra do gráfico.")
             st.selectbox("Gestos no gráfico", ("Mover (Pan)", "Ampliar região"),
                          key=_key("drag"),
                          format_func={"Mover (Pan)": "Deslocar", "Ampliar região": "Zoom por região"}.get)

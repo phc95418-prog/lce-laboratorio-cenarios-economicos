@@ -121,12 +121,14 @@ def renderizar_individual(*, acoes_cabecalho=None):
                     "responsive":True,"locale":"pt-BR","scrollZoom":st.session_state.get(chave("roda"),False),
                     "toImageButtonOptions":{"filename":"lce-experimento-a-individual"},
                     "modeBarButtonsToRemove":["select2d","lasso2d","autoScale2d","zoomIn2d","zoomOut2d"]})
-    st.caption("Arraste para ampliar. O modo de deslocamento move o enquadramento. Escala e roda em Visualização. Linhas por nomes e estilos; círculos preenchidos indicam Q escolhido. Alterar a simulação ou a vista reinicia o enquadramento.")
+    st.caption("Os círculos preenchidos marcam a quantidade escolhida. A barra do gráfico oferece zoom e deslocamento. Alterar a simulação ou a perspectiva reinicia o enquadramento.")
     st.button("Ir para lucro máximo", on_click=ir_ao_otimo,
               help="Altera Q para a quantidade que maximiza o lucro.")
     if estado.mostrar_otimos:
         r = avaliar_firma(estado.escolha.q, estado.escolha.parametros)
-        st.caption(f"Q_R={numero(r.otimos.q_receita)} · Q_M={numero(r.otimos.q_lucro)}. Receita máxima e lucro máximo são critérios distintos. Guias de quantidade não representam ótimos de custo.")
+        st.caption(f"Receita máxima em $Q_R$ = {numero(r.otimos.q_receita)} unidades. "
+                   f"Lucro máximo em $Q_M$ = {numero(r.otimos.q_lucro)} unidades. "
+                   "As guias também localizam essas quantidades nas curvas de custo.")
 
     if estado.aviso_dominio:
         st.warning("Atenção: " + estado.aviso_dominio, icon="⚠️")
@@ -145,7 +147,8 @@ def renderizar_individual(*, acoes_cabecalho=None):
             st.metric(rotulo, numero(valor), width=200)
     with st.container(key="m02_a_sintese"):
         if not estado.em_interacao:
-            st.info("Informação econômica: " + resumo_economico(estado), icon="ℹ️")
+            st.header("Síntese econômica", anchor=False)
+            st.write(resumo_economico(estado))
     if estado.em_interacao:
         st.html('<p role="status" aria-live="polite">Atualizando gráfico e indicadores; síntese ao terminar.</p>')
     from .interface_analise import renderizar_analise

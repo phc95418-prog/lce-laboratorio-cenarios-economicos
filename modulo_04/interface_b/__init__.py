@@ -241,7 +241,7 @@ def _cabecalho():
             with st.popover("Configurações", key=PREFIXO + "configuracoes"):
                 tema = st.radio("Aparência", tuple(TEMA), key="m04_a_tema")
             with st.popover("Exportar", key=PREFIXO + "exportar"):
-                st.caption("O catálogo inclui o plano e as figuras dos painéis abertos.")
+                st.caption("O plano estratégico e as figuras dos painéis abertos estão disponíveis em PNG e SVG.")
                 st.html('''
                     <div id="m04-exportacao" class="m04-exportacao">
                         <label for="m04-figura">Figura</label><select id="m04-figura"></select>
@@ -257,8 +257,8 @@ def _cabecalho():
                         <p role="status"></p>
                     </div>
                 ''')
-        st.title("Competição estratégica", anchor=False)
-        st.caption("Módulo 04 · Núcleo B — Duopólio de Cournot")
+        st.title("Duopólio de Cournot", anchor=False)
+        st.caption("Módulo 04 · Núcleo B · Competição em quantidades")
         st.write("Como as decisões individuais de produção determinam os resultados de mercado "
                  "e os incentivos estratégicos das empresas?")
     return TEMA[tema]

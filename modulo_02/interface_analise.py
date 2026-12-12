@@ -11,7 +11,7 @@ def renderizar_analise(estado, chave):
             st.info("Gráficos e indicadores acompanham a interação. A análise será consolidada ao concluir; o texto anterior fica suspenso.",icon="ℹ️")
             return
         dados = analise_comparativa(estado) if estado.comparacao is not None else analise_individual(estado)
-        st.caption("Análises consolidadas ao concluir a interação; cálculos usam valores internos completos. As três dimensões são independentes e opcionais.")
+        st.caption("Os indicadores exibem valores formatados. A análise e as classificações usam os valores internos completos.")
         for aba, campo in zip(st.tabs(DIMENSOES),("leitura","formulas","propriedades")):
             with aba:
                 for titulo,conteudo in dados:

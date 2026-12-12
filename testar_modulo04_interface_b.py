@@ -78,8 +78,9 @@ class InterfaceB(TestCase):
         self.assertIn("<dd>45</dd>", self.conteudo())
         self.assertIn("<dd>600</dd>", self.conteudo())
         self.abrir("analise")
-        for titulo in ("Interpretação econômica", "Fundamentação matemática", "Propriedades e limites do modelo"):
-            self.assertIn(titulo, self.conteudo())
+        subtitulos = [h.value for h in self.app.subheader]
+        for titulo in ("Leitura econômica", "Estrutura matemática", "Propriedades e limites"):
+            self.assertIn(titulo, subtitulos)
 
     def test_b02_t11_t20_t22_precisao_e_rejeicoes(self):
         entrada = "30,123456789012345678"

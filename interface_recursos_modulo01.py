@@ -11,6 +11,7 @@ def renderizar_acoes(resultado, ambiente, catalogo):
         with st.popover("Ajuda", key="lce_m01_ajuda"):
             with st.container(width=480, height=480, border=False):
                 st.subheader("Ajuda · " + ambiente, anchor=False)
+                st.caption("Em Configurações, consulte a exportação de gráficos e as hipóteses em Sobre o modelo.")
                 for pergunta,resposta in perguntas_frequentes(ambiente):
                     with st.expander(pergunta):
                         st.markdown(_texto(resposta))

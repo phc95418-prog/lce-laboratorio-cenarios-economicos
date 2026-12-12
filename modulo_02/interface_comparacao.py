@@ -111,7 +111,8 @@ def renderizar_comparacao(estado, renderizar_variaveis):
               "Atual":[numero(v[2]) for v in dados],"Δ Atual − Referência":[sinal(v[3]) for v in dados]})
     st.caption(f"Q individual preservada: {numero(estado.escolha.q)} unidades. Q fixa armazenada: {numero(c.q_fixa)} unidades.")
     if not estado.em_interacao:
-        st.info("Informação econômica: "+resumo_comparacao(estado),icon="ℹ️")
+        st.header("Síntese econômica", anchor=False)
+        st.write(resumo_comparacao(estado))
     else: st.caption("Atualizando gráficos e indicadores; análise consolidada ao concluir a interação.")
     from .interface_analise import renderizar_analise
     renderizar_analise(estado,chave)

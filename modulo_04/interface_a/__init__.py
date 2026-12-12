@@ -528,7 +528,7 @@ def _cabecalho():
                 modo = st.radio("Aparência", ("Acompanhar sistema", "Claro", "Escuro"),
                                 key=PREFIXO + "tema")
             with st.popover("Exportar", key=PREFIXO + "exportar"):
-                st.write("Figuras dos painéis abertos de expectativas e de eficiência e risco.")
+                st.write("Abra os painéis de expectativas ou de eficiência e risco para disponibilizar as figuras em PNG e SVG.")
                 st.html("""
                     <div id="m04-exportacao" class="m04-exportacao">
                         <label for="m04-figura">Figura</label><select id="m04-figura"></select>
@@ -545,8 +545,8 @@ def _cabecalho():
                     </div>
                 """)
         st.title("Coordenação estratégica", anchor=False)
-        st.caption("Módulo 04 · Interação estratégica e equilíbrios econômicos")
-        st.write("Quando duas empresas têm incentivo para investir em conjunto?")
+        st.caption("Módulo 04 · Núcleo A · Coordenação de investimentos")
+        st.write("Como a expectativa sobre a outra empresa altera o incentivo a investir?")
     return modo
 
 
@@ -624,7 +624,7 @@ def renderizar(navegar=None):
         st.header("Matriz de pagamentos", anchor=False)
         if referencia is not None:
             st.markdown("**◌ Comparação ativa** · $G$ e $c_A$ fixados na referência. Estratégias e crença p compartilhadas.")
-        st.caption("Pagamentos (A ; B) em unidades do modelo · primeiro A, depois B.")
+        st.caption("Cada célula mostra o pagamento de A seguido pelo de B, em unidades do modelo.")
         with st.container(horizontal=True, gap="medium", key=PREFIXO + "camadas"):
             respostas = st.toggle("Mostrar melhores respostas", key=_opcao("respostas"))
             nash = st.toggle("Mostrar equilíbrios de Nash", key=_opcao("nash"))

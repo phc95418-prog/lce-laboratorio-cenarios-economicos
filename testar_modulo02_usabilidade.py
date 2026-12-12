@@ -13,9 +13,8 @@ class Usabilidade(unittest.TestCase):
         at=interface()
         self.assertFalse(at.exception)
         self.assertEqual(at.title[0].value,"Módulo 02 · Decisões da Firma")
-        self.assertEqual(at.caption[0].value,"LCE · LABORATÓRIO DE CENÁRIOS ECONÔMICOS")
         self.assertEqual(at.segmented_control[0].value,"Experimento A")
-        self.assertIn("**Experimento A · Decisão de produção da firma monopolista**",[m.value for m in at.markdown])
+        self.assertEqual(at.header[0].value, "Experimento A · Decisão de produção da firma monopolista")
         self.assertEqual(st.get_option("client.toolbarMode"),"viewer")
 
     def test_ajuda_opcional_compartilhada_nao_altera_a_ou_b(self):

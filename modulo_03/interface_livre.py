@@ -155,7 +155,8 @@ def _component():
 def _number(value: Decimal | None, *, exact: bool = False) -> str:
     if value is None:
         return "inconclusivo"
-    return str(value) if exact else format(value, ".9g")
+    display = str(value) if exact else format(value, ".9g")
+    return display.replace(".", ",")
 
 
 def _controls() -> None:
@@ -184,7 +185,7 @@ def _controls() -> None:
                       on_change=_commit_basket)
     manual = st.session_state[_key("manual")]
     if manual is not None and max(len(str(manual.x)), len(str(manual.y))) > 12:
-        st.caption(f"Coordenadas confirmadas: X = {manual.x}; Y = {manual.y}.")
+        st.caption(f"Coordenadas confirmadas · X = {_number(manual.x, exact=True)} · Y = {_number(manual.y, exact=True)}.")
     st.button("Limpar cesta manual", on_click=_clear_basket,
               disabled=st.session_state[_key("manual")] is None)
     st.subheader("Ações da investigação", anchor=False)
@@ -209,7 +210,7 @@ def _analysis(case, solution, manual, assessment) -> None:
         st.write("A cesta utiliza integralmente a renda disponível.")
     else:
         st.write("A cesta é acessível e deixa parte da renda sem gastar.")
-    with st.expander("Entender este cenário", expanded=False):
+    with st.expander("Análise econômica e matemática", expanded=False):
         tabs = st.tabs(("Leitura econômica", "Estrutura matemática",
                         "Desenvolvimento matemático", "Propriedades e limites"))
         with tabs[0]:
@@ -248,7 +249,7 @@ def render(navegar=None) -> None:
         st.session_state[_key("last_click_id")] = click["id"]
         _set_basket_from_click(click)
     st.title("Módulo 03 · Decisões do Consumidor")
-    st.caption("Exploração livre · Módulo 03 — Decisões do Consumidor")
+    st.subheader("Exploração livre", anchor=False)
     st.write("Como renda, preços e preferências delimitam as cestas possíveis?")
     if navegar is not None:
         navegar()
@@ -266,6 +267,7 @@ def render(navegar=None) -> None:
         b = case.budget
         st.caption(rf"Orçamento: R\$ {_number(b.income, exact=True)} · X a R\$ {_number(b.price_x, exact=True)} · Y a R\$ {_number(b.price_y, exact=True)}")
         with st.popover("Visualização", key=_key("ferramenta_visualizacao")):
+            st.caption("Para exportar em PNG, use o ícone de câmera na barra do gráfico.")
             st.selectbox("Gestos no gráfico", ("Mover (Pan)", "Ampliar região"), key=_key("drag"),
                          format_func={"Mover (Pan)": "Deslocar", "Ampliar região": "Zoom por região"}.get)
             st.checkbox("Curva da cesta manual", key=_key("manual_curve"))
@@ -310,9 +312,9 @@ def render(navegar=None) -> None:
             st.header("Cesta selecionada")
             top = st.columns(2)
             top[0].metric("Custo (R$)", _number(assessment.cost))
-            top[1].metric("Saldo (R$)", _number(assessment.balance))
+            top[1].metric("Saldo orçamentário (R$)", _number(assessment.balance))
             bottom = st.columns(2)
-            bottom[0].metric("Utilidade", _number(assessment.utility))
+            bottom[0].metric("Utilidade ordinal", _number(assessment.utility))
             bottom[1].metric("Orçamento", {"sobra": "Sobra", "fronteira": "Fronteira",
                                                 "inacessivel": "Inacessível", "inconclusivo": "Inconclusivo"}[assessment.budget_status])
         if st.session_state[_key("optimum")] and solution.basket:

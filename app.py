@@ -114,9 +114,7 @@ with st.container(key="lce_m01_root"):
                 unsafe_allow_html=True)
     st.title("Quem realmente paga um imposto?")
     st.markdown(
-        '<div class="lce-subtitle">Modifique as características do mercado, compare cenários e investigue '
-        'como um imposto específico altera os preços, a quantidade, a arrecadação e o bem-estar. '
-        '<strong>Simulação teórica — não é previsão econômica.</strong></div>',
+        '<div class="lce-subtitle">Incidência de um imposto por unidade em um modelo teórico de mercado competitivo.</div>',
         unsafe_allow_html=True,
     )
 
@@ -133,6 +131,12 @@ with st.container(key="lce_m01_root"):
         horizontal=True, key="lce_ambiente", persist_state=_PERSISTENCIA_MODULOS,
     )
 
+    st.write({
+        "Exploração livre": "Como o imposto por unidade afeta preços, quantidade e excedentes?",
+        "Experimento A": "Como as elasticidades iniciais afetam a repartição da carga tributária?",
+        "Experimento B": "Como a sensibilidade ao preço afeta a perda de eficiência causada pelo imposto?",
+    }[experiencia])
+
     try:
         with st.container(horizontal=True, gap="small", key="lce_m01_ferramentas"):
             with st.popover("Alterar variáveis", key="lce_m01_variaveis"):
@@ -141,7 +145,6 @@ with st.container(key="lce_m01_root"):
                         parametros = entradas_livres()
                         cenarios = None
                     else:
-                        st.caption("Cenários hipotéticos de ensino.")
                         if experiencia == "Experimento A":
                             st.info(
                                 "Mesmo equilíbrio inicial e mesmo imposto; comparamos "
@@ -191,7 +194,6 @@ with st.container(key="lce_m01_root"):
     with acoes_aplicacao:
         renderizar_acoes(resultado, experiencia, catalogo)
 
-    st.markdown("\n")
     aba_simulacao, aba_comparacao = st.tabs(["Simulação", "Comparar cenários"],
         key="lce_abas_investigacao" if _PERSISTENCIA_MODULOS else None,
         on_change="rerun" if _PERSISTENCIA_MODULOS else "ignore")
@@ -210,7 +212,8 @@ with st.container(key="lce_m01_root"):
             else:
                 st.caption("Sem transações: não há arrecadação nem preços efetivamente negociados. A área hachurada representa toda a perda de excedente.")
         with coluna_indicadores:
-            st.header("Indicadores")
+            st.header("Preços e quantidades")
+            st.caption("Quantidades em unidades por período. Preços e imposto em R$/unidade.")
             with st.container(key="lce_indicadores"):
                 c1, c2 = st.columns(2)
                 c1.metric("Quantidade antes", numero(resultado["q0"]))
@@ -234,6 +237,7 @@ with st.container(key="lce_m01_root"):
                 )
 
         st.header("Arrecadação e bem-estar")
+        st.caption("Valores em R$/período. Peso morto é a perda de eficiência do imposto.")
         with st.container(key="lce_bem_estar"):
             m1, m2, m3, m4 = st.columns(4)
             m1.metric("Arrecadação", moeda(resultado["arrecadacao"]))
@@ -311,7 +315,7 @@ with st.container(key="lce_m01_root"):
                     "Peso morto": moeda(r["peso_morto"]),
                 })
             st.dataframe(tabela, use_container_width=True, hide_index=True)
-            st.caption("Elasticidades pontuais avaliadas no equilíbrio inicial (não constantes ao longo das curvas lineares). * Parcela efetiva por unidade somente com imposto positivo e transações; traço = não aplicável.")
+            st.caption("As elasticidades são pontuais, avaliadas no equilíbrio inicial. * A parcela efetiva por unidade se aplica com imposto positivo e transações. O traço indica valor não aplicável.")
             st.caption("Alterações nas curvas são experimentos teóricos controlados; não equivalem a estimativas empíricas de efeitos causais.")
             analise_comparativa = (
                 analisar_experimento_a(cenarios) if experiencia == "Experimento A"

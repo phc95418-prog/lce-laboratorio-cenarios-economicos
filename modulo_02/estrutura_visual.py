@@ -35,7 +35,6 @@ def topo():
     with st.container(horizontal=True, vertical_alignment="center", gap="small", key="m02_cabecalho"):
         with st.container(key="m02_titulo"):
             st.title("Módulo 02 · Decisões da Firma", anchor=False)
-            st.caption("LCE · LABORATÓRIO DE CENÁRIOS ECONÔMICOS")
         acoes = st.container(horizontal=True, width="content", gap="small", key="m02_acoes_cabecalho")
     return acoes
 
@@ -56,8 +55,14 @@ def cabecalho(modo, *, experimento="A", acoes=None):
         except (ValueError,RuntimeError) as erro:
             st.session_state.m02_pdf_preparado=None;st.session_state.m02_pdf_erro=str(erro)
     with st.container(key="m02_contexto"):
-        st.markdown(f"**Experimento {experimento} · {EXPERIMENTOS[experimento]}**")
+        st.header(f"Experimento {experimento} · {EXPERIMENTOS[experimento]}", anchor=False)
         st.caption(modo)
+        if experimento == "B":
+            st.write("Como a estrutura de mercado altera preço, quantidade e excedentes sob as mesmas condições econômicas?")
+        elif modo == "Comparação controlada":
+            st.write("Como receitas, custos e lucros variam entre o cenário atual e a referência?")
+        else:
+            st.write("Como a quantidade produzida afeta receitas, custos e lucro da firma monopolista?")
     with acoes if acoes is not None else st.container(horizontal=True):
         with st.popover("Configurações", icon=":material/settings:", key="m02_configuracoes"):
             with st.container(width=380,height=420,border=False):
@@ -72,11 +77,11 @@ def cabecalho(modo, *, experimento="A", acoes=None):
                         file_name=pronto["arquivo"]+".pdf",mime="application/pdf",on_click="ignore")
                     st.caption("Imagem capturada ao preparar. Para outra vista ou tema, prepare novamente.")
                 if st.session_state.get("m02_pdf_erro"): st.warning(st.session_state.m02_pdf_erro)
-                st.caption("Sobre o modelo está na lateral Ações. Enter aciona controles; Escape fecha os painéis.")
+                st.caption("Consulte as hipóteses em Ações → Sobre o modelo.")
         with st.popover("Ajuda", icon=":material/help_outline:", key="m02_ajuda"):
             with st.container(width=440, height=460, border=False, key="m02_ajuda_corpo"):
                 st.subheader("Ajuda · Experimento "+experimento, anchor=False)
-                st.caption("Para dúvidas sobre o Experimento "+("B" if experimento=="A" else "A")+", selecione-o no cabeçalho.")
+                st.caption("Em Configurações, consulte os formatos de exportação da investigação atual.")
                 for pergunta, resposta in perguntas_frequentes(experimento):
                     with st.expander(pergunta):
                         st.markdown(texto_matematico(resposta))

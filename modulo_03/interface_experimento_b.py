@@ -200,8 +200,8 @@ def _table(comparison: ScenarioComparison) -> None:
         row("Renda (R$)", old.income, new.income, exact=True),
         row("Preço de X (R$ por unidade)", old.price_x, new.price_x, exact=True),
         row("Preço de Y (R$ por unidade)", old.price_y, new.price_y, exact=True),
-        row("Quantidade ótima de X", a.x, c.x),
-        row("Quantidade ótima de Y", a.y, c.y),
+        row("Quantidade ótima de X (unidades)", a.x, c.x),
+        row("Quantidade ótima de Y (unidades)", a.y, c.y),
         row("Despesa total ótima (R$)", old.income, new.income),
     ])
 
@@ -303,7 +303,7 @@ def render(navegar=None) -> None:
     _apply_pending()
     reference = st.session_state[_key("reference")]
     st.title("Módulo 03 · Decisões do Consumidor")
-    st.caption("Experimento B · Mudanças na escolha ótima · Módulo 03 — Decisões do Consumidor")
+    st.subheader("Experimento B · Mudanças na escolha ótima", anchor=False)
     st.write("Como renda e preços modificam uma escolha sob preferências constantes?")
     if navegar is not None:
         navegar()
@@ -326,6 +326,7 @@ def render(navegar=None) -> None:
                        f"P_Y₀ = R\\$ {_number(reference.case.budget.price_y, exact=True)} · α = {_number(reference.case.alpha, exact=True)}")
             st.write(f"A = ({_number(a.x)}; {_number(a.y)}); U₀ ≈ {_number(u0)}.")
         with st.popover("Visualização", key=_key("ferramenta_visualizacao")):
+            st.caption("Para exportar em PNG, use o ícone de câmera na barra do gráfico.")
             st.selectbox("Gestos no gráfico", ("Mover (Pan)", "Ampliar região"),
                          key=_key("drag"),
                          format_func={"Mover (Pan)": "Deslocar", "Ampliar região": "Zoom por região"}.get)

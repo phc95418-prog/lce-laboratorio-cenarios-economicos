@@ -69,6 +69,23 @@
            [data-testid="stSliderThumbValue"]) :is(p, strong) { color: inherit; }
 .stApp [data-testid="stCaptionContainer"] p { font-size: .8125rem; }
 
+.stApp [data-testid="stMetricValue"] {
+  font-variant-numeric: tabular-nums;
+}
+.stApp [data-testid="stMetricValue"] > div {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.stApp .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: .125rem;
+}
+.stApp .katex-display > .katex {
+  min-width: max-content;
+}
+
 .stApp :is(a, button, input, select, textarea, summary, [role="slider"], [role="tab"]):focus-visible,
 .stApp :is([data-testid="stRadioOption"], label:has(input[type="checkbox"])):has(input:focus-visible) {
   outline: 2px solid var(--lce-ativo);

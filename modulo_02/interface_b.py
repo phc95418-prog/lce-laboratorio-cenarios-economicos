@@ -96,7 +96,7 @@ def renderizar_b(*, acoes_cabecalho=None):
         config={"displaylogo":False,"displayModeBar":True,"scrollZoom":e.roda,"responsive":True,
                 "toImageButtonOptions":{"filename":"lce-experimento-b"},
                 "modeBarButtonsToRemove":["select2d","lasso2d","autoScale2d","zoomIn2d","zoomOut2d"]})
-    st.caption("C e M, quando presentes, estão na demanda. Curvas limitadas a 0≤Q≤a/b; apenas uma região preenchida no bem-estar. Valores em unidades hipotéticas.")
+    st.caption(r"C e M indicam os pontos sobre a demanda. O domínio é $0 \le Q \le a/b$. A vista de bem-estar preenche uma região por vez.")
     def preco(v): return "não aplicável" if v is None else numero(v)
     with st.container(key=chave("indicadores"),horizontal=True):
         if e.modo==MODOS[0]:
@@ -116,7 +116,7 @@ def renderizar_b(*, acoes_cabecalho=None):
             "Δ Monopólio − Concorrência":["não aplicável" if v.absoluta is None else assinado(v.absoluta) for v in variacoes],
             "Δ / base competitiva (%)":["não aplicável" if v.percentual is None else assinado(v.percentual)+"%" for v in variacoes]})
     elif e.modo==MODOS[1] and e.parametros.a>e.parametros.c:
-        st.caption("P_C=CMg(Q_C); RMg(Q_M)=CMg(Q_M). P_M é o preço sobre a demanda, não a ordenada marginal do monopólio.")
+        st.caption("Na concorrência, $P_C = CMg(Q_C)$. No monopólio, $RMg(Q_M) = CMg(Q_M)$ e $P_M$ vem da curva de demanda.")
     elif e.modo==MODOS[2]:
         with st.expander("Excedentes dos dois regimes e balanço"):
             st.caption("Valores em u.m.; Δ=Monopólio−Concorrência. Sinais não representam julgamento distributivo.")
@@ -124,5 +124,14 @@ def renderizar_b(*, acoes_cabecalho=None):
                 "Concorrência":[numero(getattr(r.concorrencia.curvas,k)) for k in ("excedente_consumidor","excedente_produtor","excedente_total")],
                 "Monopólio":[numero(getattr(r.monopolio.curvas,k)) for k in ("excedente_consumidor","excedente_produtor","excedente_total")],
                 "Δ M−C":[assinado(getattr(r.diferencas,k).absoluta) for k in ("excedente_consumidor","excedente_produtor","excedente_total")]})
-    if e.em_interacao: st.caption("Atualizando gráfico e indicadores; análise consolidada ao concluir a interação.")
+    if e.em_interacao:
+        st.caption("Atualizando gráfico e indicadores. A síntese será exibida ao concluir a interação.")
+    else:
+        st.header("Síntese econômica", anchor=False)
+        if r.concorrencia.preco_transacao is None:
+            st.write("Sob os parâmetros atuais, os dois regimes têm quantidade de equilíbrio nula. "
+                     "Não se aplica a comparação de preços efetivamente transacionados.")
+        else:
+            st.write("Sob a mesma demanda e o mesmo custo marginal agregado, o monopólio resulta "
+                     "em menor quantidade, maior preço e menor excedente total que a concorrência perfeita.")
     renderizar_analise_b(e,chave)
