@@ -47,12 +47,12 @@ export default function({parentElement}) {
       vistas.set(plot, estado);
       try {
         if (!ativa || !plot.isConnected) continue;
-        const layout = layoutGraficoLCE(plot.layout, tema);
+        const layout = layoutGraficoLCE(plot.layout, tema, salvo?.tema);
         // Depois de um relayout nativo, a largura gravada pode anteceder o reflow.
         if (!ajustado) layout.width = largura;
         // Ler o layout vigente antes do react mantém vista, arraste e zoom.
-        await Plotly.react(plot, seriesGraficoLCE(dados, tema), layout, plot._context);
-        Object.assign(estado, {dados: plot.data, origem: dados, fundo: tema.fundo});
+        await Plotly.react(plot, seriesGraficoLCE(dados, tema, salvo?.tema), layout, plot._context);
+        Object.assign(estado, {dados: plot.data, origem: dados, fundo: tema.fundo, tema});
       } catch (erro) {
         console.error(erro);
       } finally {
