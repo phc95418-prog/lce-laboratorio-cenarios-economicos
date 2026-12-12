@@ -135,7 +135,7 @@
 .st-key-lce_lateral_nativa { display: none; }
 
 .stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao) button,
-.stApp .st-key-m03_page [data-testid="stRadioOption"] {
+.stApp :is(.st-key-lce_ambiente, .st-key-m03_page) [data-testid="stRadioOption"] {
   min-height: 2.5rem;
   min-width: 0;
   padding: .375rem .625rem;
@@ -144,7 +144,7 @@
   background-color: var(--lce-superficie);
   color: var(--lce-texto);
 }
-.stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao, .st-key-m03_page)
+.stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao, .st-key-lce_ambiente, .st-key-m03_page)
   :is(button, [data-testid="stRadioOption"]) p {
   white-space: normal;
   overflow-wrap: anywhere;
@@ -152,11 +152,11 @@
   font-size: .875rem;
   line-height: 1.25;
 }
-.stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao, .st-key-m03_page)
+.stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao, .st-key-lce_ambiente, .st-key-m03_page)
   :is(button, [data-testid="stRadioOption"]):hover {
   border-color: var(--lce-ativo);
 }
-.stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao, .st-key-m03_page)
+.stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao, .st-key-lce_ambiente, .st-key-m03_page)
   :is(button, [data-testid="stRadioOption"])[data-selected="true"] {
   background-color: var(--lce-selecao);
   color: var(--lce-ativo);
@@ -168,14 +168,28 @@
 .stApp :is(.st-key-m02_experimento, .st-key-m04_navegacao) button:hover {
   border-color: var(--lce-ativo) !important;
 }
-.stApp .st-key-m03_page [role="radiogroup"] { gap: var(--lce-espaco-2); flex-wrap: wrap; }
-.stApp .st-key-m03_page [data-testid="stRadioOption"] { margin: 0; }
-.stApp .st-key-m03_page [data-testid="stRadioOption"][data-selected] > div > div:first-child {
+.stApp :is(.st-key-lce_ambiente, .st-key-m03_page) [role="radiogroup"] { gap: var(--lce-espaco-2); flex-wrap: wrap; }
+.stApp :is(.st-key-lce_ambiente, .st-key-m03_page) [data-testid="stRadioOption"] { margin: 0; }
+.stApp :is(.st-key-lce_ambiente, .st-key-m03_page) [data-testid="stRadioOption"][data-selected="true"] > div > div:first-child {
   background-color: var(--lce-ativo);
   border-color: var(--lce-ativo);
 }
-.stApp .st-key-m03_page [data-testid="stRadioOption"][data-selected] > div > div:first-child > div {
+.stApp :is(.st-key-lce_ambiente, .st-key-m03_page) [data-testid="stRadioOption"][data-selected="true"] > div > div:first-child > div {
   background-color: var(--lce-superficie);
 }
 
 .st-key-lce_tema_graficos_nativos { display: none; }
+
+/* Comandos que abrem instrumentos, separados dos seletores de ambiente. */
+.stApp .st-key-lce_m01_ferramentas [data-testid="stPopoverButton"] {
+  min-height: 2.625rem;
+  border-color: var(--lce-contorno);
+  border-radius: var(--lce-raio-controle);
+  background: var(--lce-superficie);
+  color: var(--lce-texto);
+}
+.stApp .st-key-lce_m01_ferramentas [data-testid="stPopoverButton"]:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--lce-ativo);
+  background: var(--lce-selecao);
+  color: var(--lce-ativo);
+}

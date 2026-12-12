@@ -8,7 +8,7 @@ from interface_exportacao_modulo01 import renderizar_exportacao
 
 def renderizar_acoes(resultado, ambiente, catalogo):
     with st.container(horizontal=True, horizontal_alignment="right", gap="small", key="lce_m01_acoes"):
-        with st.popover("?", help="Ajuda e dúvidas frequentes", key="lce_m01_ajuda"):
+        with st.popover("Ajuda", key="lce_m01_ajuda"):
             with st.container(width=480, height=480, border=False):
                 st.subheader("Ajuda · " + ambiente, anchor=False)
                 for pergunta,resposta in perguntas_frequentes(ambiente):
@@ -29,11 +29,13 @@ def renderizar_acoes(resultado, ambiente, catalogo):
                     .lce-m01-aparencia button:focus-visible{outline:3px solid var(--st-primary-color);outline-offset:2px}
                     .lce-m01-aparencia [role=status]{font-size:.875rem}""")
                 aparencia(key="lce_m01_aparencia_controle", data={})
-                st.caption("Aparência usa o tema nativo. Imposto, curvas e cenários permanecem na lateral Configurar simulação.")
+                st.caption("A aparência acompanha o tema nativo do Streamlit.")
                 st.divider()
                 renderizar_exportacao(catalogo)
                 st.divider()
                 with st.expander("Sobre o modelo", key="lce_m01_sobre_modelo"):
+                    st.caption("Modelo: equilíbrio parcial competitivo; curvas lineares; ausência de externalidades; imposto por unidade.")
+                    st.caption("Projeto independente de Economia · interface v1.2 · arquitetura matemática v1.1")
                     for titulo,textos,formulas in SOBRE_MODELO:
                         with st.expander(titulo):
                             for texto in textos:

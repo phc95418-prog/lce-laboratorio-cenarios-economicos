@@ -17,8 +17,8 @@ def perguntas_frequentes(ambiente):
         "Experimento B": "Em B, os três mercados têm o mesmo equilíbrio inicial e imposto; as inclinações são simétricas em cada mercado, com magnitudes diferentes.",
     }[ambiente]
     return (
-        ("Como alternar entre os ambientes?", "O seletor Investigar fica em Configurar simulação, na lateral retrátil. Os três ambientes permanecem disponíveis. " + contexto),
-        ("Onde altero os parâmetros econômicos?", "Na lateral Configurar simulação. A Exploração livre oferece entradas por elasticidades iniciais ou por equações; A/B têm imposto comum e cenário em destaque. A engrenagem contém somente opções da aplicação e documentação."),
+        ("Como alternar entre os ambientes?", "Use Ambiente de investigação, logo abaixo da apresentação do módulo. " + contexto),
+        ("Onde altero os parâmetros econômicos?", "Abra Alterar variáveis. A Exploração livre oferece entradas por elasticidades iniciais ou por equações. Em A e B, o imposto é comum a todos os cenários. Use Visualização para mudar o cenário em destaque."),
         ("O que mostram os gráficos e indicadores?", "O gráfico de mercado mostra curvas, equilíbrio inicial e efeito do imposto; o gráfico de composição distingue excedentes e arrecadação. Quantidades, preços e bem-estar aparecem nos indicadores. Sem transações, os preços negociados não se aplicam."),
         ("Qual a diferença entre Simulação e Comparar cenários?", "Simulação interpreta apenas o mercado selecionado, comparando sem/com imposto nas mesmas curvas. Comparar cenários interpreta conjuntamente os três mercados de A ou B; mudar o destaque não reduz essa comparação."),
         ("Como acessar a análise econômica e matemática?", "A síntese fica visível abaixo dos resultados. A seção Análise econômica e matemática oferece Leitura econômica, Estrutura matemática e Propriedades e limites, acessíveis diretamente. Abrir as dimensões não altera o mercado."),

@@ -61,7 +61,7 @@ if not modulo04_ativo and modulo04_estava_ativo:
 st.session_state["_lce_modulo04_ativo"] = modulo04_ativo
 st.session_state["_lce_modulo04_retorno"] = modulo04_ativo and not modulo04_estava_ativo
 pagina.run()
-if ativo in (1, 2):
+if ativo == 2:
     lateral_js = Path(__file__).with_name("lateral_nativa.js").read_text(encoding="utf-8")
     st.components.v2.component(
         "lce_lateral_nativa",

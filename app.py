@@ -32,7 +32,7 @@ st.set_page_config(
     page_title="LCE | Laboratório de Cenários Econômicos",
     page_icon="📈",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 if not st.session_state.get("_lce_integrado", False):
@@ -53,7 +53,7 @@ with st.container(key="lce_m01_root"):
          background:var(--lce-superficie);}
       .st-key-lce_m01_root div[data-testid="stMetricValue"] {font-size:1.55rem;}
       .st-key-lce_m01_root .textpoint text {fill:var(--lce-texto,var(--text-color));}
-      /* Os cartões devem caber na área disponível, inclusive com a lateral aberta. */
+      /* Os cartões devem caber na área disponível. */
       .st-key-lce_indicadores [data-testid="stColumn"] {
          min-width:min(100%, 9.5rem);}
       .st-key-lce_bem_estar [data-testid="stColumn"] {
@@ -122,64 +122,63 @@ with st.container(key="lce_m01_root"):
 
     acoes_aplicacao = st.container(key="lce_m01_acoes_aplicacao")
 
-    with st.sidebar:
-        st.markdown("## Configurar simulação")
-        experiencia = st.radio(
-            "Investigar",
-            ["Exploração livre", "Experimento A", "Experimento B"],
-            format_func=lambda s: {
-                "Exploração livre": "Exploração livre",
-                "Experimento A": "A · Quem suporta o imposto?",
-                "Experimento B": "B · Quanto o imposto distorce?",
-            }[s],
-            key="lce_ambiente", persist_state=_PERSISTENCIA_MODULOS,
-        )
-        st.divider()
-        try:
-            if experiencia == "Exploração livre":
-                parametros = entradas_livres()
-                cenarios = None
-                destaque = None
-            else:
-                st.caption("Cenários hipotéticos de ensino.")
-                if experiencia == "Experimento A":
-                    st.info(
-                        "Mesmo equilíbrio inicial e mesmo imposto; comparamos "
-                        "como a carga tributária se distribui entre consumidores e produtores."
+    experiencia = st.radio(
+        "Ambiente de investigação",
+        ["Exploração livre", "Experimento A", "Experimento B"],
+        format_func=lambda s: {
+            "Exploração livre": "Exploração livre",
+            "Experimento A": "A · Quem suporta o imposto?",
+            "Experimento B": "B · Quanto o imposto distorce?",
+        }[s],
+        horizontal=True, key="lce_ambiente", persist_state=_PERSISTENCIA_MODULOS,
+    )
+
+    try:
+        with st.container(horizontal=True, gap="small", key="lce_m01_ferramentas"):
+            with st.popover("Alterar variáveis", key="lce_m01_variaveis"):
+                with st.container(width=380, height=390):
+                    if experiencia == "Exploração livre":
+                        parametros = entradas_livres()
+                        cenarios = None
+                    else:
+                        st.caption("Cenários hipotéticos de ensino.")
+                        if experiencia == "Experimento A":
+                            st.info(
+                                "Mesmo equilíbrio inicial e mesmo imposto; comparamos "
+                                "como a carga tributária se distribui entre consumidores e produtores."
+                            )
+                            limite_imposto = 80.0
+                            funcao_cenarios = cenarios_experimento_a
+                        else:
+                            st.info(
+                                "Mesmo equilíbrio inicial e mesmo imposto; comparamos "
+                                "como a sensibilidade ao preço altera as trocas."
+                            )
+                            limite_imposto = 40.0
+                            funcao_cenarios = cenarios_experimento_b
+                        imposto = st.slider(
+                            "Imposto comum a todos os cenários (R$/un.)",
+                            min_value=0.0, max_value=limite_imposto,
+                            value=20.0, step=1.0,
+                            help="O mesmo imposto é aplicado a todos, para permitir comparação.",
+                            key="lce_imposto_comum_a" if experiencia == "Experimento A" else "lce_imposto_comum_b",
+                            persist_state=_PERSISTENCIA_MODULOS,
+                        )
+                        cenarios = resultados_cenarios(funcao_cenarios(imposto))
+            destaque = None
+            if cenarios is not None:
+                with st.popover("Visualização", key="lce_m01_visualizacao"):
+                    destaque = st.selectbox(
+                        "Cenário em destaque", [nome for nome, _ in cenarios],
+                        key="lce_cenario_destaque_a" if experiencia == "Experimento A" else "lce_cenario_destaque_b",
+                        persist_state=_PERSISTENCIA_MODULOS,
                     )
-                    limite_imposto = 80.0
-                    funcao_cenarios = cenarios_experimento_a
-                else:
-                    st.info(
-                        "Mesmo equilíbrio inicial e mesmo imposto; comparamos "
-                        "como a sensibilidade ao preço altera as trocas."
-                    )
-                    limite_imposto = 40.0
-                    funcao_cenarios = cenarios_experimento_b
-                imposto = st.slider(
-                    "Imposto comum a todos os cenários (R$/un.)",
-                    min_value=0.0, max_value=limite_imposto,
-                    value=20.0, step=1.0,
-                    help="O mesmo imposto é aplicado a todos, para permitir comparação.",
-                    key="lce_imposto_comum_a" if experiencia == "Experimento A" else "lce_imposto_comum_b",
-                    persist_state=_PERSISTENCIA_MODULOS,
-                )
-                cenarios = resultados_cenarios(funcao_cenarios(imposto))
-                destaque = st.selectbox(
-                    "Cenário em destaque", [nome for nome, _ in cenarios],
-                    key="lce_cenario_destaque_a" if experiencia == "Experimento A" else "lce_cenario_destaque_b",
-                    persist_state=_PERSISTENCIA_MODULOS,
-                )
                 parametros = next(dict(a=r["a"], b=r["b"], c=r["c"], d=r["d"], t=r["t"])
                                   for nome, r in cenarios if nome == destaque)
-            resultado = simular_mercado(**parametros)
-        except (ValueError, OverflowError, ZeroDivisionError) as erro:
-            st.error(f"Não foi possível calcular essa configuração: {erro}")
-            st.stop()
-
-        st.divider()
-        st.caption("Modelo: equilíbrio parcial competitivo; curvas lineares; ausência de externalidades; imposto por unidade.")
-        st.caption("Projeto independente de Economia · interface v1.2 · arquitetura matemática v1.1")
+        resultado = simular_mercado(**parametros)
+    except (ValueError, OverflowError, ZeroDivisionError) as erro:
+        st.error(f"Não foi possível calcular essa configuração: {erro}")
+        st.stop()
 
     # Uma construção por figura: tela e exportação recebem os mesmos dados.
     figuras = {"E1":grafico_mercado(resultado, cenarios),
@@ -254,7 +253,7 @@ with st.container(key="lce_m01_root"):
     with aba_comparacao:
         if cenarios is None:
             st.info(
-                "Selecione **Experimento A** ou **Experimento B** no painel lateral para "
+                "Selecione **Experimento A** ou **Experimento B** em Ambiente de investigação para "
                 "comparar cenários mantendo hipóteses de controle explícitas."
             )
         else:
