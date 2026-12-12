@@ -267,13 +267,9 @@ def render(navegar=None) -> None:
         with st.popover("Visualização", key=_key("ferramenta_visualizacao")):
             st.selectbox("Gestos no gráfico", ("Mover (Pan)", "Ampliar região"), key=_key("drag"),
                          format_func={"Mover (Pan)": "Deslocar", "Ampliar região": "Zoom por região"}.get)
-            v1, v2, v3 = st.columns(3)
-            with v1:
-                st.checkbox("Curva da cesta manual", key=_key("manual_curve"))
-            with v2:
-                st.checkbox("Mostrar solução ótima", key=_key("optimum"))
-            with v3:
-                st.checkbox("Curva da solução ótima", key=_key("optimum_curve"))
+            st.checkbox("Curva da cesta manual", key=_key("manual_curve"))
+            st.checkbox("Mostrar solução ótima", key=_key("optimum"))
+            st.checkbox("Curva da solução ótima", key=_key("optimum_curve"))
         auto = automatic_view(solution, manual,
                               show_optimum=st.session_state[_key("optimum")],
                               show_optimum_curve=st.session_state[_key("optimum_curve")])

@@ -203,9 +203,8 @@ def render(navegar=None) -> None:
             st.selectbox("Gestos no gráfico", ("Mover (Pan)", "Ampliar região"),
                          key=_key("drag"),
                          format_func={"Mover (Pan)": "Deslocar", "Ampliar região": "Zoom por região"}.get)
-            ca, cb = st.columns(2)
-            ca.checkbox("Curva ótima de A", key=_key("curve_A"))
-            cb.checkbox("Curva ótima de B", key=_key("curve_B"))
+            st.checkbox("Curva ótima de A", key=_key("curve_A"))
+            st.checkbox("Curva ótima de B", key=_key("curve_B"))
         auto = automatic_view(comparison)
         view = st.session_state[_key("view")] or auto
         traces, warnings, targets = plot_data(comparison,

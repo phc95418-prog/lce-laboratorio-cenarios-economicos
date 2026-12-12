@@ -340,10 +340,9 @@ def render(navegar=None) -> None:
                     st.selectbox("Destacar efeito", ("Substituição", "Renda", "Total"),
                                  key=_key("hicks_effect"))
                     st.caption("A curva de indiferença inicial de A e H está visível.")
-                ca, cc = st.columns(2)
                 if hicks_result is None:
-                    ca.checkbox("Curva de A", key=_key("curve_A"))
-                cc.checkbox("Curva final de C" if hicks_result is not None else "Curva de C",
+                    st.checkbox("Curva de A", key=_key("curve_A"))
+                st.checkbox("Curva final de C" if hicks_result is not None else "Curva de C",
                             key=_key("curve_C"))
             else:
                 hicks_result = None
