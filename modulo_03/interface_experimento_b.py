@@ -154,6 +154,7 @@ def _controls(reference: Reference | None) -> None:
     for name in ("R", "PX", "PY"):
         _control(name)
     _control("A", disabled=reference is not None)
+    st.subheader("Ações da investigação", anchor=False)
     if reference is None:
         if st.button("Fixar referência", type="primary"):
             st.session_state[_key("reference")] = fix_reference(_values())
@@ -167,12 +168,14 @@ def _controls(reference: Reference | None) -> None:
             st.rerun()
         with st.popover("Substituir referência"):
             st.write("O cenário atual será a nova referência. A referência anterior e seus resultados derivados serão descartados.")
-            if st.button("Confirmar substituição da referência"):
+            st.caption("Pressione Esc para cancelar.")
+            if st.button("Confirmar substituição da referência", type="primary"):
                 st.session_state[_key("replace_pending")] = True
                 st.rerun()
     with st.popover("Reiniciar experimento"):
         st.write("Apagar a referência e a comparação deste experimento e voltar ao cenário inicial?")
-        if st.button("Confirmar reinício do Experimento B"):
+        st.caption("Pressione Esc para cancelar.")
+        if st.button("Confirmar reinício do Experimento B", type="primary"):
             st.session_state[_key("reset_pending")] = True
             st.rerun()
 
@@ -322,29 +325,31 @@ def render(navegar=None) -> None:
                        f"P_X₀ = R\\$ {_number(reference.case.budget.price_x, exact=True)} · "
                        f"P_Y₀ = R\\$ {_number(reference.case.budget.price_y, exact=True)} · α = {_number(reference.case.alpha, exact=True)}")
             st.write(f"A = ({_number(a.x)}; {_number(a.y)}); U₀ ≈ {_number(u0)}.")
-        st.selectbox("Arraste no gráfico", ("Mover (Pan)", "Ampliar região"),
-                     key=_key("drag"))
-        if comparison is not None:
-            st.checkbox("Investigar efeitos de Hicks", key=_key("hicks_on"),
-                        disabled=candidate is None,
-                        help="Disponível com referência fixada, renda nominal constante e preços modificados.")
-            if hicks_message:
-                st.caption(hicks_message)
-            hicks_result = candidate if st.session_state[_key("hicks_on")] else None
-            if hicks_result is not None:
-                st.selectbox("Destacar efeito", ("Substituição", "Renda", "Total"),
-                             key=_key("hicks_effect"))
-                st.caption("A curva de indiferença inicial de A e H está visível.")
-            ca, cc = st.columns(2)
-            if hicks_result is None:
-                ca.checkbox("Curva de A", key=_key("curve_A"))
-            cc.checkbox("Curva final de C" if hicks_result is not None else "Curva de C",
-                        key=_key("curve_C"))
-        else:
-            hicks_result = None
-            st.checkbox("Investigar efeitos de Hicks", key=_key("hicks_on"), disabled=True)
-            if hicks_message:
-                st.caption(hicks_message)
+        with st.popover("Visualização", key=_key("ferramenta_visualizacao")):
+            st.selectbox("Gestos no gráfico", ("Mover (Pan)", "Ampliar região"),
+                         key=_key("drag"),
+                         format_func={"Mover (Pan)": "Deslocar", "Ampliar região": "Zoom por região"}.get)
+            if comparison is not None:
+                st.checkbox("Investigar efeitos de Hicks", key=_key("hicks_on"),
+                            disabled=candidate is None,
+                            help="Disponível com referência fixada, renda nominal constante e preços modificados.")
+                if hicks_message:
+                    st.caption(hicks_message)
+                hicks_result = candidate if st.session_state[_key("hicks_on")] else None
+                if hicks_result is not None:
+                    st.selectbox("Destacar efeito", ("Substituição", "Renda", "Total"),
+                                 key=_key("hicks_effect"))
+                    st.caption("A curva de indiferença inicial de A e H está visível.")
+                ca, cc = st.columns(2)
+                if hicks_result is None:
+                    ca.checkbox("Curva de A", key=_key("curve_A"))
+                cc.checkbox("Curva final de C" if hicks_result is not None else "Curva de C",
+                            key=_key("curve_C"))
+            else:
+                hicks_result = None
+                st.checkbox("Investigar efeitos de Hicks", key=_key("hicks_on"), disabled=True)
+                if hicks_message:
+                    st.caption(hicks_message)
         auto = automatic_view(current, comparison, hicks_result)
         view = st.session_state[_key("view")] or auto
         traces, warnings, targets = plot_data(current, comparison,

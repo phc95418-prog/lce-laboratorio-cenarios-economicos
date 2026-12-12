@@ -181,14 +181,16 @@
 .st-key-lce_tema_graficos_nativos { display: none; }
 
 /* Comandos que abrem instrumentos, separados dos seletores de ambiente. */
-.stApp .st-key-lce_m01_ferramentas [data-testid="stPopoverButton"] {
+.stApp :is(.st-key-lce_m01_ferramentas, [class*="st-key-m03_"][class*="_ferramenta_visualizacao"])
+  [data-testid="stPopoverButton"] {
   min-height: 2.625rem;
   border-color: var(--lce-contorno);
   border-radius: var(--lce-raio-controle);
   background: var(--lce-superficie);
   color: var(--lce-texto);
 }
-.stApp .st-key-lce_m01_ferramentas [data-testid="stPopoverButton"]:is(:hover, [aria-expanded="true"]) {
+.stApp :is(.st-key-lce_m01_ferramentas, [class*="st-key-m03_"][class*="_ferramenta_visualizacao"])
+  [data-testid="stPopoverButton"]:is(:hover, [aria-expanded="true"]) {
   border-color: var(--lce-ativo);
   background: var(--lce-selecao);
   color: var(--lce-ativo);

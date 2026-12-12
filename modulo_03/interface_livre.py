@@ -187,9 +187,11 @@ def _controls() -> None:
         st.caption(f"Coordenadas confirmadas: X = {manual.x}; Y = {manual.y}.")
     st.button("Limpar cesta manual", on_click=_clear_basket,
               disabled=st.session_state[_key("manual")] is None)
+    st.subheader("Ações da investigação", anchor=False)
     with st.popover("Restaurar exploração"):
         st.write("Restaurar os valores, a cesta e a visualização iniciais?")
-        if st.button("Confirmar restauração"):
+        st.caption("Pressione Esc para cancelar.")
+        if st.button("Confirmar restauração", type="primary"):
             st.session_state[_key("reset_pending")] = True
             st.rerun()
 
@@ -263,14 +265,16 @@ def render(navegar=None) -> None:
             getattr(st, notice[0])(notice[1])
         b = case.budget
         st.caption(rf"Orçamento: R\$ {_number(b.income, exact=True)} · X a R\$ {_number(b.price_x, exact=True)} · Y a R\$ {_number(b.price_y, exact=True)}")
-        st.selectbox("Arraste no gráfico", ("Mover (Pan)", "Ampliar região"), key=_key("drag"))
-        v1, v2, v3 = st.columns(3)
-        with v1:
-            st.checkbox("Curva da cesta manual", key=_key("manual_curve"))
-        with v2:
-            st.checkbox("Mostrar solução ótima", key=_key("optimum"))
-        with v3:
-            st.checkbox("Curva da solução ótima", key=_key("optimum_curve"))
+        with st.popover("Visualização", key=_key("ferramenta_visualizacao")):
+            st.selectbox("Gestos no gráfico", ("Mover (Pan)", "Ampliar região"), key=_key("drag"),
+                         format_func={"Mover (Pan)": "Deslocar", "Ampliar região": "Zoom por região"}.get)
+            v1, v2, v3 = st.columns(3)
+            with v1:
+                st.checkbox("Curva da cesta manual", key=_key("manual_curve"))
+            with v2:
+                st.checkbox("Mostrar solução ótima", key=_key("optimum"))
+            with v3:
+                st.checkbox("Curva da solução ótima", key=_key("optimum_curve"))
         auto = automatic_view(case, solution, manual, show_optimum=st.session_state[_key("optimum")])
         view = st.session_state[_key("view")] or auto
         traces, warnings = plot_data(case, solution, manual,

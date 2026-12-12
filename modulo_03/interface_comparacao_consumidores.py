@@ -110,9 +110,11 @@ def _controls() -> None:
     st.header("Preferências individuais")
     _control("AA")
     _control("AB")
+    st.subheader("Ações da investigação", anchor=False)
     with st.popover("Restaurar comparação"):
         st.write("Restaurar somente este modo aos valores e à visualização iniciais?")
-        if st.button("Confirmar restauração da comparação"):
+        st.caption("Pressione Esc para cancelar.")
+        if st.button("Confirmar restauração da comparação", type="primary"):
             st.session_state[_key("reset_pending")] = True
             st.rerun()
 
@@ -197,11 +199,13 @@ def render(navegar=None) -> None:
         st.caption(rf"Orçamento comum: R\$ {_number(budget.income, exact=True)} · "
                    rf"X a R\$ {_number(budget.price_x, exact=True)} · "
                    rf"Y a R\$ {_number(budget.price_y, exact=True)}")
-        st.selectbox("Arraste no gráfico", ("Mover (Pan)", "Ampliar região"),
-                     key=_key("drag"))
-        ca, cb = st.columns(2)
-        ca.checkbox("Curva ótima de A", key=_key("curve_A"))
-        cb.checkbox("Curva ótima de B", key=_key("curve_B"))
+        with st.popover("Visualização", key=_key("ferramenta_visualizacao")):
+            st.selectbox("Gestos no gráfico", ("Mover (Pan)", "Ampliar região"),
+                         key=_key("drag"),
+                         format_func={"Mover (Pan)": "Deslocar", "Ampliar região": "Zoom por região"}.get)
+            ca, cb = st.columns(2)
+            ca.checkbox("Curva ótima de A", key=_key("curve_A"))
+            cb.checkbox("Curva ótima de B", key=_key("curve_B"))
         auto = automatic_view(comparison)
         view = st.session_state[_key("view")] or auto
         traces, warnings, targets = plot_data(comparison,

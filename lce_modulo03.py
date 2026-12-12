@@ -39,7 +39,7 @@ st.session_state.setdefault("m03_active_page", PAGES[0])
 st.session_state.setdefault("m03_page", st.session_state["m03_active_page"])
 
 def navegar():
-    st.radio("Ambiente do Módulo 03", PAGES, horizontal=True, key="m03_page",
+    st.radio("Ambiente de investigação", PAGES, horizontal=True, key="m03_page",
              on_change=_switch_page)
 
 
