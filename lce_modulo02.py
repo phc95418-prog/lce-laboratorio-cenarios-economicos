@@ -24,7 +24,7 @@ aplicar_tema_graficos_nativos()
 with st.container(key="m02_a_root"):
     estilo_local()
     acoes=topo()
-    experimento=st.segmented_control("Ambiente de investigação",("Experimento A","Experimento B"),
+    experimento=st.segmented_control("Experimento",("Experimento A","Experimento B"),
         default="Experimento A",required=True,key="m02_experimento",
         persist_state="session" if st.session_state.get("_lce_integrado", False) else None)
     # O Streamlit descarta widgets não renderizados. Preservar apenas o namespace
