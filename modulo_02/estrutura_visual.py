@@ -85,7 +85,7 @@ def cabecalho(modo, *, experimento="A", acoes=None):
 def lateral(estado, acoes, *, complemento=None, resumo=None, experimento="A"):
     """Ações recebidas da interface; pronta para receber as da comparação."""
     with st.sidebar:
-        st.header("Ações do experimento", anchor=False)
+        st.header("Ações da investigação" if experimento == "A" else "Ações do experimento", anchor=False)
         st.caption("Feche pela seta no topo para liberar a área do gráfico.")
         for rotulo, funcao, ajuda in acoes:
             st.button(rotulo, on_click=funcao, help=ajuda, width="stretch")

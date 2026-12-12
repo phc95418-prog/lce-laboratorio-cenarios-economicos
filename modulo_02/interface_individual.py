@@ -86,6 +86,13 @@ def renderizar_individual(*, acoes_cabecalho=None):
     def zoom():
         alterar_zoom(st.session_state.m02_a_individual,"restaurar")
 
+    def mudar_otimos():
+        if geracao == st.session_state.get("m02_a_geracao", 0):
+            st.session_state.m02_a_individual.mostrar_otimos = st.session_state[chave("otimos")]
+
+    def ir_ao_otimo():
+        selecionar_otimo(st.session_state.m02_a_individual)
+
     with barra_ferramentas():
         with ferramenta("Perspectivas",":material/view_carousel:",chave("ferramenta_perspectivas")):
             st.radio("Perspectiva",PERSPECTIVAS,key=chave("perspectiva"),
@@ -97,12 +104,14 @@ def renderizar_individual(*, acoes_cabecalho=None):
                          index=FOCOS.index(estado.foco))
             else:
                 st.caption("Análise Marginal apresenta RMg e CMg conjuntamente, sem seletor de foco.")
+            st.checkbox("Mostrar pontos ótimos", key=chave("otimos"), value=estado.mostrar_otimos,
+                        on_change=mudar_otimos, help="Mostra os pontos calculados e mantém a quantidade escolhida.")
             st.button("Restaurar visualização",on_click=zoom,
                       help="Recupera a escala original desta perspectiva e foco, sem alterar a simulação.")
-            st.checkbox("Ativar zoom pela roda no gráfico",key=chave("roda"),
+            st.checkbox("Zoom pela roda do mouse",key=chave("roda"),
                         persist_state="session" if st.session_state.get("_lce_integrado", False) else None,
                         help="Desativado inicialmente para preservar a rolagem da página.")
-            st.caption("Arraste uma região para ampliar; Pan move. A roda, quando ativada, amplia no gráfico e continua rolando a página fora dele.")
+            st.caption("Arraste uma região para ampliar. O modo de deslocamento move o enquadramento. A roda, quando ativada, amplia no gráfico e continua rolando a página fora dele.")
 
     st.caption("Modelo teórico linear-quadrático de uma firma monopolista. Valores monetários em unidades hipotéticas (u.m.).")
     vista = chave_visualizacao(estado)
@@ -112,16 +121,9 @@ def renderizar_individual(*, acoes_cabecalho=None):
                     "responsive":True,"locale":"pt-BR","scrollZoom":st.session_state.get(chave("roda"),False),
                     "toImageButtonOptions":{"filename":"lce-experimento-a-individual"},
                     "modeBarButtonsToRemove":["select2d","lasso2d","autoScale2d","zoomIn2d","zoomOut2d"]})
-    st.caption("Arraste para ampliar; Pan desloca. Escala e roda em Visualização. Linhas por nomes e estilos; círculos preenchidos indicam Q escolhido. Alterar a simulação ou a vista reinicia o enquadramento.")
-    with st.container(horizontal=True):
-        def mudar_otimos():
-            if geracao == st.session_state.get("m02_a_geracao", 0):
-                st.session_state.m02_a_individual.mostrar_otimos = st.session_state[chave("otimos")]
-        def ir_ao_otimo():
-            selecionar_otimo(st.session_state.m02_a_individual)
-        st.checkbox("Mostrar pontos ótimos",key=chave("otimos"),value=estado.mostrar_otimos,
-                    on_change=mudar_otimos)
-        st.button("Ir para lucro máximo",on_click=ir_ao_otimo)
+    st.caption("Arraste para ampliar. O modo de deslocamento move o enquadramento. Escala e roda em Visualização. Linhas por nomes e estilos; círculos preenchidos indicam Q escolhido. Alterar a simulação ou a vista reinicia o enquadramento.")
+    st.button("Ir para lucro máximo", on_click=ir_ao_otimo,
+              help="Altera Q para a quantidade que maximiza o lucro.")
     if estado.mostrar_otimos:
         r = avaliar_firma(estado.escolha.q, estado.escolha.parametros)
         st.caption(f"Q_R={numero(r.otimos.q_receita)} · Q_M={numero(r.otimos.q_lucro)}. Receita máxima e lucro máximo são critérios distintos. Guias de quantidade não representam ótimos de custo.")

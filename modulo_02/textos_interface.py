@@ -54,7 +54,7 @@ def perguntas_frequentes(experimento):
     if experimento=="A":
         especificas=(
             ("Quais perspectivas estão disponíveis em A?","Na investigação individual: Resultados Totais e Análise Marginal. Na comparação: Quantidade fixa e Decisões ótimas. A mudança consulta os resultados sem substituir as quantidades armazenadas."),
-            ("Receita máxima e lucro máximo são a mesma coisa?","Não. $Q_R$ maximiza receita; $Q_M$ maximiza lucro. Mostrar pontos ótimos apenas os revela. Ir para lucro máximo altera explicitamente Q na investigação individual, com precisão interna completa."),
+            ("Receita máxima e lucro máximo são a mesma coisa?","Não. $Q_R$ maximiza receita; $Q_M$ maximiza lucro. Mostrar pontos ótimos, em Visualização, revela os pontos calculados. Ir para lucro máximo altera explicitamente Q na investigação individual, com precisão interna completa."),
             FAQ[5],
             ("Como o custo fixo afeta o lucro?","O encargo fixo inevitável desloca custo total e lucro, sem mudar custo marginal ou quantidade ótima. Lucro negativo não implica fechamento automático; A não modela entrada, saída ou ativação."),
         )

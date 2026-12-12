@@ -19,3 +19,19 @@
   .st-key-m02_cabecalho > :last-child {margin-left:auto;}
   .st-key-m02_acoes_cabecalho {gap:.5rem;}
 }
+
+.st-key-m02_ferramentas [data-testid="stPopoverButton"] {
+  border-color: var(--lce-contorno);
+  border-radius: var(--lce-raio-controle);
+  background: var(--lce-superficie);
+  color: var(--lce-texto);
+}
+.st-key-m02_ferramentas [data-testid="stPopoverButton"]:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--lce-ativo);
+  background: var(--lce-selecao);
+  color: var(--lce-ativo);
+}
+.stApp [class*="st-key-m02_a_comparacao_confirmacao_substituicao"] [data-testid="stButton"] button {
+  min-height: 2.625rem;
+  white-space: normal;
+}
