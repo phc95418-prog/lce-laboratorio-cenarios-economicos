@@ -223,9 +223,10 @@ def _lateral(cenario):
                 st.markdown("**Reiniciar investigação?**")
                 st.write("Recupera os parâmetros, as quantidades, as camadas, os painéis e o enquadramento iniciais. "
                          "Recupera a posição inicial do editor. O editor e a lateral serão fechados.")
-                st.button("Cancelar", key=PREFIXO + "cancelar", on_click=_confirmar)
-                st.button("Confirmar", key=PREFIXO + "confirmar", type="primary", on_click=_confirmar,
-                          args=(pendente,))
+                with st.container(horizontal=True, gap="small"):
+                    st.button("Cancelar", key=PREFIXO + "cancelar", on_click=_confirmar)
+                    st.button("Confirmar", key=PREFIXO + "confirmar", type="primary", on_click=_confirmar,
+                              args=(pendente,))
 
 
 def _cabecalho():

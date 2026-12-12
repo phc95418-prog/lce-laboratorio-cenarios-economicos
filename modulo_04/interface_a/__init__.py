@@ -487,11 +487,17 @@ def _lateral(cenario):
                                  "Descarta a referência e recupera a posição inicial do editor. O editor e a lateral serão fechados.",
                 }
                 with st.container(key=PREFIXO + "confirmar_" + pendente, border=True):
-                    st.markdown("**Confirmar ação**")
+                    titulos = {
+                        "substituir": "Substituir referência?",
+                        "encerrar": "Encerrar comparação?",
+                        "reiniciar": "Reiniciar investigação?",
+                    }
+                    st.markdown(f"**{titulos[pendente]}**")
                     st.write(mensagens[pendente])
-                    st.button("Cancelar", key=PREFIXO + "cancelar", on_click=_confirmar)
-                    st.button("Confirmar", key=PREFIXO + "confirmar", type="primary",
-                              on_click=_confirmar, args=(pendente,))
+                    with st.container(horizontal=True, gap="small"):
+                        st.button("Cancelar", key=PREFIXO + "cancelar", on_click=_confirmar)
+                        st.button("Confirmar", key=PREFIXO + "confirmar", type="primary",
+                                  on_click=_confirmar, args=(pendente,))
             with _painel("Hipóteses e limites do modelo", "hipoteses") as hipoteses:
                 if hipoteses.open:
                     st.write("Duas empresas simétricas decidem simultaneamente se investem. "

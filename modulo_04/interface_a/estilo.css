@@ -381,3 +381,17 @@ html:has(.st-key-m04_a_raiz) .st-key-m04_a_matrizes button p {
     .m04-posicao { display: none; }
 }
 
+
+/* Mantém os comandos do editor e a confirmação reconhecíveis nos dois núcleos. */
+:is(.st-key-m04_a_ferramentas, .st-key-m04_b_ferramentas)
+  :is(.m04-alterar, [data-testid="stPopoverButton"]),
+:is(.st-key-m04_a_acoes, .st-key-m04_b_acoes)
+  :is([class*="st-key-m04_a_confirmar_"], [class*="st-key-m04_b_confirmar_"]) button {
+    min-height: 2.625rem;
+}
+
+:is(.st-key-m04_a_ferramentas, .st-key-m04_b_ferramentas)
+  :is(.m04-alterar, [data-testid="stPopoverButton"])[aria-expanded="true"] {
+    background: var(--m04-alternativa);
+    border-color: var(--m04-ativo);
+}
