@@ -1,6 +1,6 @@
-export function limitarJanela(x,y,w,h,vw,vh) {
+export function limitarJanela(x,y,w,h,vw,vh,topo=8) {
   return {x:Math.max(8,Math.min(x,Math.max(8,vw-w-8))),
-          y:Math.max(8,Math.min(y,Math.max(8,vh-h-8)))};
+          y:Math.max(topo,Math.min(y,vh-h-8))};
 }
 
 export function posicaoArraste(inicio,e) {
@@ -18,7 +18,7 @@ export default function({parentElement,data,setStateValue}) {
   if (!root) {
     root=document.createElement('section');root.className='lce-janela-raiz';
     root.innerHTML=`<button class="abrir" type="button" aria-expanded="false"><span aria-hidden="true">☷</span> Alterar variáveis</button>
-      <section class="janela" role="dialog" aria-modal="false" aria-label="Alterar variáveis" hidden>
+      <section class="janela" role="dialog" aria-modal="false" aria-label="Alterar variáveis" popover="manual" hidden>
       <header><button class="mover" type="button" aria-label="Mover janela Alterar variáveis — use as setas">⠿ Alterar variáveis</button>
       <button class="fechar" type="button" aria-label="Fechar janela Alterar variáveis">×</button></header>
       <div class="corpo"><p class="instrucoes">Arraste a barra de título ou use as setas quando ela estiver em foco. Escape fecha.</p>
@@ -31,16 +31,28 @@ export default function({parentElement,data,setStateValue}) {
   root.querySelector('.descricao').textContent=data.descricao||'';
   const posicionar=()=>{
     if(painel.hidden) return;
+    const cabecalho=document.querySelector('[data-testid="stHeader"]');
+    const topo=Math.max(8,Math.ceil(cabecalho?.getBoundingClientRect().bottom??0)+8);
+    painel.style.setProperty('--lce-janela-topo',topo+'px');
     const r=painel.getBoundingClientRect();
     const p=limitarJanela(root.pos?.x??innerWidth-r.width-24,root.pos?.y??180,
-      r.width,r.height,innerWidth,innerHeight);
+      r.width,r.height,innerWidth,innerHeight,topo);
     root.pos=p;painel.style.left=p.x+'px';painel.style.top=p.y+'px';
     painel.dataset.x=String(p.x);painel.dataset.y=String(p.y);
   };
-  const fecharJanela=()=>{painel.hidden=true;abrir.setAttribute('aria-expanded','false');abrir.focus();};
+  const fecharJanela=()=>{
+    painel.hidePopover?.();
+    painel.hidden=true;
+    abrir.setAttribute('aria-expanded','false');
+    abrir.focus();
+  };
   abrir.onclick=()=>{
     if(!painel.hidden) {fecharJanela();return;}
-    painel.hidden=false;abrir.setAttribute('aria-expanded','true');posicionar();mover.focus();
+    painel.hidden=false;
+    painel.showPopover?.();
+    abrir.setAttribute('aria-expanded','true');
+    posicionar();
+    mover.focus();
   };
   fechar.onclick=fecharJanela;
   const limpezas=[];

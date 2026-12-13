@@ -130,6 +130,11 @@ def _table(comparison) -> None:
     pa, pb = shares(comparison)
     dx_share, dy_share = share_differences(comparison)
     def row(label, va, vb, difference=None, unit=""):
+        if unit == "R$":
+            sinal = "+" if difference > 0 else "−" if difference < 0 else ""
+            delta = f"{sinal}R$ {_number(abs(difference))}"
+            return {"Indicador": label, "Consumidor A": f"R$ {_number(va)}",
+                    "Consumidor B": f"R$ {_number(vb)}", "Diferença B−A": delta}
         return {"Indicador": label,
                 "Consumidor A": f"{_number(va)}{unit}",
                 "Consumidor B": f"{_number(vb)}{unit}",
@@ -137,8 +142,8 @@ def _table(comparison) -> None:
     st.table([
         row("Quantidade ótima de X (unidades)", a.x, b.x, comparison.difference_x),
         row("Quantidade ótima de Y (unidades)", a.y, b.y, comparison.difference_y),
-        row("Despesa em X (R$)", sa[0], sb[0]),
-        row("Despesa em Y (R$)", sa[1], sb[1]),
+        row("Despesa em X (R$)", sa[0], sb[0], sb[0] - sa[0], "R$"),
+        row("Despesa em Y (R$)", sa[1], sb[1], sb[1] - sa[1], "R$"),
         row("Parcela da renda gasta em X", pa[0], pb[0], dx_share, "%"),
         row("Parcela da renda gasta em Y", pa[1], pb[1], dy_share, "%"),
         row("Despesa total (R$)", comparison.consumer_a.budget.income,

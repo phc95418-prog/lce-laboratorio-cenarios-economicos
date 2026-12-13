@@ -125,6 +125,7 @@ export default function(component) {
   let lerTema;
   let click;
   let relayout;
+  let duploClique;
   const sistema = window.matchMedia('(prefers-color-scheme: dark)');
   const vigente = () => !disposed && root.isConnected && montagens.get(root) === montagem;
   const enfileirar = tarefa => {
@@ -137,7 +138,8 @@ export default function(component) {
     Plotly = await loadPlotly();
     if (!vigente()) return;
     const layout = structuredClone(data.layout);
-    const view = data.view || {x: layout.xaxis.range.slice(), y: layout.yaxis.range.slice()};
+    const base = {x: layout.xaxis.range.slice(), y: layout.yaxis.range.slice()};
+    const view = data.view || base;
     layout.xaxis.range = view.x.slice();
     layout.yaxis.range = view.y.slice();
     // A API JS do Plotly recebe títulos em objetos, inclusive neste adaptador direto.
@@ -150,8 +152,26 @@ export default function(component) {
     const estilo = estilizarGrafico(layout, traces, tema, !!data.clickTargets);
     Plotly.purge(root);
     root.replaceChildren();
-    await Plotly.newPlot(root, traces, layout,
-      {responsive: false, scrollZoom: true, displayModeBar: true, displaylogo: false});
+    const restaurar = () => {
+      if (!vigente()) return;
+      setTriggerValue('view_event', {view: null, id: Date.now()});
+      enfileirar(() => Plotly.relayout(root, {
+        'xaxis.autorange': false, 'yaxis.autorange': false,
+        'xaxis.range': [...base.x], 'yaxis.range': [...base.y],
+      }));
+    };
+    let restaurando = false;
+    const reset = () => {
+      restaurando = true;
+      restaurar();
+    };
+    await Plotly.newPlot(root, traces, layout, {
+      responsive: false, scrollZoom: true, displayModeBar: true, displaylogo: false,
+      doubleClick: false, modeBarButtonsToRemove: ['resetScale2d'],
+      modeBarButtonsToAdd: [{
+        name: 'Restaurar enquadramento de referência', icon: Plotly.Icons.home, click: reset,
+      }],
+    });
     if (!vigente()) return;
     root.dataset.plotlyVersion = Plotly.version;
 
@@ -198,23 +218,9 @@ export default function(component) {
       }
     };
     relayout = event => {
-      if (!vigente()) return;
-      if (event['xaxis.autorange'] || event['yaxis.autorange']) {
-        setTriggerValue('view_event', {view: null, id: Date.now()});
-        return;
-      }
-      const next = {x: current.x.slice(), y: current.y.slice()};
-      for (const axis of ['xaxis', 'yaxis']) {
-        const target = axis === 'xaxis' ? next.x : next.y;
-        if (Array.isArray(event[axis + '.range'])) {
-          target[0] = event[axis + '.range'][0];
-          target[1] = event[axis + '.range'][1];
-        }
-        for (const i of [0, 1]) {
-          const value = event[axis + '.range[' + i + ']'];
-          if (value !== undefined) target[i] = value;
-        }
-      }
+      if (!vigente() || restaurando) return;
+      if (!Object.keys(event).some(k => /^(xaxis|yaxis)\.(range|autorange)/.test(k))) return;
+      const next = {x: [...root._fullLayout.xaxis.range], y: [...root._fullLayout.yaxis.range]};
       if (JSON.stringify(next) !== JSON.stringify(current)) {
         current = next;
         root.dataset.lastView = JSON.stringify(next);
@@ -223,6 +229,8 @@ export default function(component) {
     };
     root.on('plotly_click', click);
     root.on('plotly_relayout', relayout);
+    duploClique = reset;
+    root.on('plotly_doubleclick', duploClique);
   }).catch(error => {
     if (vigente()) root.textContent = error.message;
     console.error('Não foi possível montar o gráfico do consumidor.', error);
@@ -235,6 +243,7 @@ export default function(component) {
     if (lerTema) sistema.removeEventListener('change', lerTema);
     if (click) root.removeListener?.('plotly_click', click);
     if (relayout) root.removeListener?.('plotly_relayout', relayout);
+    if (duploClique) root.removeListener?.('plotly_doubleclick', duploClique);
     montagem.trabalho = montagem.trabalho.then(() => {
       if (montagens.get(root) !== montagem) return;
       if (Plotly) Plotly.purge(root);

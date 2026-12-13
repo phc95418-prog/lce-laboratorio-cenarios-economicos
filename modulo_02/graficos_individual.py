@@ -83,6 +83,7 @@ def grafico_individual(estado: EstadoIndividual) -> go.Figure:
         legend={"orientation":"h","y":1.02,"yanchor":"bottom","x":0},
         font={"size":13}, template="plotly_white", separators=",.",
         dragmode="zoom", transition={"duration":0},
+        meta={"lceVista": "m02_individual"},
         uirevision=f"{chave_visualizacao(estado)}:{p}:{estado.zoom.get(chave_visualizacao(estado),0)}",
     )
     return fig

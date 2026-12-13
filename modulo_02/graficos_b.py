@@ -52,6 +52,6 @@ def grafico_b(e):
         xaxis={"title":"Quantidade (unidades)","range":[0,p.q_max],"minallowed":0,"maxallowed":p.q_max},
         yaxis={"title":"u.m./unidade","range":[inferior-margem,superior+margem]},
         legend={"orientation":"h","y":1,"yanchor":"bottom"},font={"size":13},dragmode="zoom",transition={"duration":0},
-        uirevision=f"B:{p}:{e.modo}:{e.zoom.get(e.modo,0)}")
+        meta={"lceVista": "m02_b"}, uirevision=f"B:{p}:{e.modo}:{e.zoom.get(e.modo,0)}")
     fig.add_hline(y=0,line_color="#778697",line_width=1)
     return fig

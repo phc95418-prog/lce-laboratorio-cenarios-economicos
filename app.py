@@ -99,6 +99,7 @@ with st.container(key="lce_m01_root"):
     def restaurar_parametros(chaves):
         for chave, valor in chaves.items():
             st.session_state[chave] = valor
+        st.session_state["lce_m01_rev_vista"] = st.session_state.get("lce_m01_rev_vista", 0) + 1
 
 
     def fixar_referencia(parametros):
@@ -241,6 +242,11 @@ with st.container(key="lce_m01_root"):
         figuras["E3"] = grafico_reparticao(cenarios)
     elif experiencia == "Experimento B":
         figuras["E4"] = grafico_distorcao(cenarios)
+    revisao_vista = repr((experiencia, destaque, tuple(parametros.items()),
+                           st.session_state.get("lce_forma_entrada") if cenarios is None else None,
+                           st.session_state.get("lce_m01_rev_vista", 0)))
+    for chave, figura in figuras.items():
+        figura.update_layout(meta={"lceVista": "m01_" + chave}, uirevision=revisao_vista)
     catalogo = catalogo_exportacao(resultado, experiencia, destaque, cenarios, figuras)
     with acoes_aplicacao:
         renderizar_acoes(resultado, experiencia, catalogo)

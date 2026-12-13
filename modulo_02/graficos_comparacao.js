@@ -89,8 +89,9 @@ export default function({parentElement, data}) {
   root.work = (root.work || Promise.resolve()).then(async () => {
     if (root.token !== token) return;
     root.syncing = true;
-    const preservar = vistasPreservadas(root.contexto,data.contexto,root.sincronizado,
-      sincronizado,root.limites,root.individuais);
+    const anterior = root.contexto === undefined ? window.__lceM02VistaComparativa : root;
+    const preservar = vistasPreservadas(anterior?.contexto,data.contexto,anterior?.sincronizado,
+      sincronizado,anterior?.limites,anterior?.individuais);
     const config = {displaylogo:false, responsive:true, scrollZoom:data.roda,
       displayModeBar:true, doubleClick:'reset',
       modeBarButtonsToRemove:['select2d','lasso2d','zoomIn2d','zoomOut2d','autoScale2d']};
@@ -109,6 +110,11 @@ export default function({parentElement, data}) {
     root.individuais = [...preservar];
     root.sincronizado = sincronizado;
     root.contexto = data.contexto;
+    const salvarVista = () => {
+      window.__lceM02VistaComparativa = {contexto:root.contexto, sincronizado:root.sincronizado,
+        limites:root.limites, individuais:[...root.individuais]};
+    };
+    salvarVista();
     await colorir(tema);
     root.syncing = false;
     plots.forEach((plot,indice) => {
@@ -121,6 +127,7 @@ export default function({parentElement, data}) {
           root.limites = limites;
           root.individuais = [limites,limites];
         } else root.individuais[indice] = limites;
+        salvarVista();
         try {
           await Promise.all((sincronizado ? plots : [plot]).map(p => Plotly.relayout(p,limites)));
           status.textContent = sincronizado ? 'Visualização sincronizada nos dois cenários.' :
