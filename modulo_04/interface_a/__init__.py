@@ -322,7 +322,18 @@ def _grafico(construir, chave, *args, contexto):
     try:
         figura = construir(*args)
     except ProjecaoLimitada as erro:
-        st.info(f"Gráfico indisponível nesta escala. {erro} Os valores exatos estão acima.")
+        with st.container(border=True):
+            st.info(f"Gráfico indisponível nesta escala. {erro} Os valores exatos estão acima.")
+            if chave.startswith("grafico_p_"):
+                casos, p = args
+                for titulo, _, expectativa, limiar in casos:
+                    distancia = Fraction(p) - limiar
+                    lado = ("abaixo do limiar" if distancia < 0 else
+                            "acima do limiar" if distancia > 0 else "no limiar")
+                    st.markdown(f"**{titulo}** · Crença {lado}. Diferença exata p − pᵢₙd = "
+                                f"{numero(distancia)}. Retorno esperado de investir "
+                                f"**{numero(expectativa.investir.exato)}**. Melhor resposta "
+                                f"**{_respostas(expectativa.melhores_respostas)}**.")
         return
     cenario = _estado()
     parametros = (cenario.parametros, cenario.referencia)
@@ -626,6 +637,8 @@ def renderizar(navegar=None):
         st.header("Matriz de pagamentos", anchor=False)
         if referencia is not None:
             st.markdown("**◌ Comparação ativa** · $G$ e $c_A$ fixados na referência. Estratégias e crença p compartilhadas.")
+        else:
+            st.caption("Abra Ações → Fixar referência para comparar outros parâmetros com o cenário atual.")
         st.caption("Cada célula mostra o pagamento de A seguido pelo de B, em unidades do modelo.")
         with st.container(horizontal=True, gap="medium", key=PREFIXO + "camadas"):
             respostas = st.toggle("Mostrar melhores respostas", key=_opcao("respostas"))

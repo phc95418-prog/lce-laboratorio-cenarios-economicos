@@ -250,3 +250,12 @@
 .lce-m01-aparencia button { font: inherit; padding: .5rem .75rem; cursor: pointer; }
 .lce-m01-aparencia [role="status"] { font-size: .875rem; }
 .lce-m03-baixar { font: inherit; padding: .5rem .75rem; cursor: pointer; }
+
+.lce-tabela-rolagem { display: none; }
+@media (max-width: 400px) {
+  .lce-tabela-rolagem { display: block; font-size: .875rem; color: var(--lce-secundario); }
+  .stApp :is([class*="st-key-m02_"], [class*="st-key-m03_"]) [data-testid="stTable"] th {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}

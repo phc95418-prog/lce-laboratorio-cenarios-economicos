@@ -57,6 +57,7 @@ def cabecalho(modo, *, experimento="A", acoes=None):
             st.write("Como receitas, custos e lucros variam entre o cenário atual e a referência?")
         else:
             st.write("Como a quantidade produzida afeta receitas, custos e lucro da firma monopolista?")
+            st.caption("Para comparar com outra simulação, abra Ações e fixe uma referência.")
     with acoes if acoes is not None else comandos_auxiliares("m02"):
         with comando("Configurações", "m02_configuracoes"):
             st.subheader("Aparência", anchor=False)
@@ -65,7 +66,8 @@ def cabecalho(modo, *, experimento="A", acoes=None):
         with comando("Ajuda", "m02_ajuda"):
             with st.container(width=440, height=460, border=False, key="m02_ajuda_corpo"):
                 st.subheader("Ajuda · Experimento "+experimento, anchor=False)
-                st.caption("Em Exportar, consulte os formatos de exportação da investigação atual.")
+                st.caption("Use o botão de imagem do gráfico para um PNG rápido. "
+                           "O menu Exportar reúne PNG, SVG e, quando disponível, PDF.")
                 for pergunta, resposta in perguntas_frequentes(experimento):
                     with st.expander(pergunta):
                         st.markdown(texto_matematico(resposta))

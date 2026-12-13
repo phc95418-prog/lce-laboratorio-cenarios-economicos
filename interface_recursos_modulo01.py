@@ -30,7 +30,8 @@ def renderizar_acoes(resultado, ambiente, catalogo):
         with comando("Ajuda", "lce_m01_ajuda"):
             with st.container(width=480, height=480, border=False):
                 st.subheader("Ajuda · " + ambiente, anchor=False)
-                st.caption("Use Exportar para baixar gráficos. As hipóteses estão em Configurações, em Sobre o modelo.")
+                st.caption("O botão de imagem do Plotly baixa um PNG do gráfico em uso. Em Exportar, "
+                           "você pode escolher o gráfico e o formato. Consulte as hipóteses em Configurações.")
                 for pergunta,resposta in perguntas_frequentes(ambiente):
                     with st.expander(pergunta):
                         st.markdown(_texto(resposta))

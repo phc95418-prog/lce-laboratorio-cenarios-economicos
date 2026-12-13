@@ -66,6 +66,8 @@ def navegar():
         with comando("Ajuda", "m03_ajuda"):
             st.write(AJUDA[atual])
             st.caption("Use Visualização para ajustar o gráfico e Ações para restaurar a investigação.")
+            st.caption("Nos campos de texto, digite decimais com ponto, como 120.5. "
+                       "O ícone do gráfico e o menu Exportar baixam o mesmo PNG.")
         with comando("Exportar", "m03_exportar"):
             exportacao = st.components.v2.component(
                 "lce_m03_exportacao", isolate_styles=False,

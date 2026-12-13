@@ -9,7 +9,7 @@ import streamlit as st
 from instrumentos_lce import acoes_laterais, observar_lateral
 
 from fundacao_visual import aplicar_fundacao_visual
-from tema_graficos import aplicar_tema_graficos_nativos
+from tema_graficos import LOCALE_PLOTLY, aplicar_tema_graficos_nativos
 
 # A execução individual mantém a política original de descarte dos widgets.
 _PERSISTENCIA_MODULOS = "session" if st.session_state.get("_lce_integrado", False) else None
@@ -74,6 +74,7 @@ with st.container(key="lce_m01_root"):
         """Formata um valor para leitura em portugues (sem alterar os calculos)."""
         if valor is None:
             return "—"
+        valor = 0.0 if valor == 0 else valor
         return f"{valor:,.{casas}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
@@ -124,7 +125,8 @@ with st.container(key="lce_m01_root"):
             t = st.number_input("Imposto (R$/un.)", min_value=0.0, value=imposto_inicial, step=1.0, key="lce_imposto_livre", persist_state=_PERSISTENCIA_MODULOS)
             parametros = parametros_por_elasticidades(p0, q0, ed, es, t)
         else:
-            st.caption("Curvas inversas: Pᴰ=a−bQ e Pˢ=c+dQ.")
+            st.caption("Curvas inversas Pᴰ=a−bQ e Pˢ=c+dQ. Use a > c ≥ 0. O intercepto da demanda "
+                       "deve superar o da oferta para que as curvas se cruzem com quantidade inicial positiva.")
             a = st.number_input("a · intercepto da demanda", min_value=0.0, value=padroes_equacoes["lce_demanda_a"], step=5.0, key="lce_demanda_a", persist_state=_PERSISTENCIA_MODULOS)
             b = st.number_input("b · inclinação da demanda", min_value=0.01, value=padroes_equacoes["lce_demanda_b"], step=0.1, key="lce_demanda_b", persist_state=_PERSISTENCIA_MODULOS)
             c = st.number_input("c · intercepto da oferta", min_value=0.0, value=padroes_equacoes["lce_oferta_c"], step=5.0, key="lce_oferta_c", persist_state=_PERSISTENCIA_MODULOS)
@@ -181,7 +183,13 @@ with st.container(key="lce_m01_root"):
                 st.caption("Guarda o mercado e o imposto atuais para consulta durante a exploração.")
             else:
                 st.markdown("**Referência fixada**")
-                st.caption(" · ".join(f"{k} = {numero(v)}" for k, v in referencia_livre.items()))
+                if modo_avancado:
+                    resumo = referencia_livre
+                else:
+                    ref = simular_mercado(**referencia_livre)
+                    resumo = {"P₀": ref["p0"], "Q₀": ref["q0"], "|εD|": abs(ref["elasticidade_demanda_0"]),
+                              "εS": ref["elasticidade_oferta_0"], "t": ref["t"]}
+                st.caption(" · ".join(f"{k} = {numero(v)}" for k, v in resumo.items()))
                 st.button("Remover referência", key="lce_m01_remover_referencia", width="stretch",
                           on_click=st.session_state.pop, args=("lce_m01_referencia",))
 
@@ -210,7 +218,7 @@ with st.container(key="lce_m01_root"):
                         imposto = st.slider(
                             "Imposto comum a todos os cenários (R$/un.)",
                             min_value=0.0, max_value=limite_imposto,
-                            value=imposto_inicial, step=1.0,
+                            value=imposto_inicial, step=1.0, format="%.0f",
                             help="O mesmo imposto é aplicado a todos, para permitir comparação.",
                             key="lce_imposto_comum_a" if experiencia == "Experimento A" else "lce_imposto_comum_b",
                             persist_state=_PERSISTENCIA_MODULOS,
@@ -228,7 +236,10 @@ with st.container(key="lce_m01_root"):
                                   for nome, r in cenarios if nome == destaque)
         resultado = simular_mercado(**parametros)
     except (ValueError, OverflowError, ZeroDivisionError) as erro:
-        st.error(f"Não foi possível calcular essa configuração: {erro}")
+        if "a > c >= 0" in str(erro):
+            st.error("Ajuste os interceptos para a > c ≥ 0. O modelo exige quantidade inicial positiva.")
+        else:
+            st.error(f"Não foi possível calcular essa configuração: {erro}")
         st.stop()
 
     if experiencia == "Exploração livre" and referencia_livre is None:
@@ -261,7 +272,7 @@ with st.container(key="lce_m01_root"):
             st.header("Equilíbrio de mercado")
             with st.container(key="lce_m01_export_e1"):
                 st.plotly_chart(figuras["E1"], use_container_width=True,
-                                config={"displaylogo": False, "responsive": True})
+                                config={**LOCALE_PLOTLY, "displaylogo": False, "responsive": True})
             if resultado["t"] == 0:
                 st.caption("Sem imposto: o gráfico mostra somente o equilíbrio inicial, sem áreas tributárias.")
             elif resultado["ha_transacoes"]:
@@ -304,7 +315,7 @@ with st.container(key="lce_m01_root"):
 
         with st.container(key="lce_m01_export_e2"):
             st.plotly_chart(figuras["E2"], use_container_width=True,
-                            config={"displaylogo": False})
+                            config={**LOCALE_PLOTLY, "displaylogo": False})
         st.caption("O excedente total com imposto soma excedentes privados e arrecadação pública, uma única vez.")
         renderizar_analise(
             analisar_exploracao(resultado, nome=destaque or "Mercado vigente"),
@@ -327,8 +338,8 @@ with st.container(key="lce_m01_root"):
             ])
         elif cenarios is None:
             st.info(
-                "Selecione **Experimento A** ou **Experimento B** em Ambiente de investigação para "
-                "comparar cenários mantendo hipóteses de controle explícitas."
+                "Abra **Ações → Fixar cenário de referência** para guardar o mercado e o imposto atuais. "
+                "Depois, altere as variáveis e volte a esta aba para comparar."
             )
         else:
             if experiencia == "Experimento A":
@@ -357,7 +368,7 @@ with st.container(key="lce_m01_root"):
                 st.caption(aviso_tributo)
                 with st.container(key="lce_m01_export_e3"):
                     st.plotly_chart(figuras["E3"], use_container_width=True,
-                                    config={"displaylogo": False})
+                                    config={**LOCALE_PLOTLY, "displaylogo": False})
             else:
                 st.header("Experimento B · Quanto o imposto distorce o mercado?")
                 st.markdown(
@@ -369,7 +380,7 @@ with st.container(key="lce_m01_root"):
                     st.warning("Pelo menos um cenário chegou ao imposto proibitivo: nele não existem preços de transação nem repartição efetiva do tributo.")
                 with st.container(key="lce_m01_export_e4"):
                     st.plotly_chart(figuras["E4"], use_container_width=True,
-                                    config={"displaylogo": False})
+                                    config={**LOCALE_PLOTLY, "displaylogo": False})
             tabela = []
             for nome, r in cenarios:
                 tabela.append({
@@ -384,7 +395,9 @@ with st.container(key="lce_m01_root"):
                     "Arrecadação": moeda(r["arrecadacao"]),
                     "Peso morto": moeda(r["peso_morto"]),
                 })
-            st.dataframe(tabela, use_container_width=True, hide_index=True)
+            st.html('<p class="lce-tabela-rolagem">Deslize a tabela para ver os demais indicadores.</p>')
+            st.dataframe(tabela, width="stretch", hide_index=True,
+                         column_config={"Cenário": st.column_config.TextColumn(pinned=True, width=152)})
             st.caption("As elasticidades são pontuais, avaliadas no equilíbrio inicial. * A parcela efetiva por unidade se aplica com imposto positivo e transações. O traço indica valor não aplicável.")
             st.caption("Alterações nas curvas são experimentos teóricos controlados; não equivalem a estimativas empíricas de efeitos causais.")
             analise_comparativa = (

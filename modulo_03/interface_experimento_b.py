@@ -324,7 +324,7 @@ def render(navegar=None) -> None:
         if st.session_state[_key("notice")]:
             st.error(st.session_state[_key("notice")])
         if reference is None:
-            st.info("Configure renda, preços e α; depois use ‘Fixar referência’ para iniciar a comparação.")
+            st.info("Configure renda, preços e α. Abra Ações → Fixar referência para iniciar a comparação.")
         else:
             a, u0 = reference.solution.basket, reference.solution.utility
             st.caption(f"Referência congelada · R₀ = R\\$ {_number(reference.case.budget.income, exact=True)} · "

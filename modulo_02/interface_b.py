@@ -1,5 +1,7 @@
 """Experimento B local, com quatro parâmetros comuns aos dois regimes."""
 import streamlit as st
+
+from tema_graficos import LOCALE_PLOTLY
 from .estado_b import (
     EstadoB, MODOS, REGIOES, REGIMES, PARCELAS, CAMPOS, revalidar_b,
     aplicar_evento_b, importar_de_a, abrir_decomposicao, fechar_decomposicao,
@@ -93,7 +95,7 @@ def renderizar_b(*, acoes_cabecalho=None):
         st.caption(DESCRICOES[area] if r.concorrencia.curvas.q>0 else "Sem comércio de equilíbrio: a região selecionada tem área zero.")
     fig=grafico_b(e)
     st.plotly_chart(fig,key=chave(f"grafico_{e.modo}_{e.parametros}_{e.zoom.get(e.modo,0)}"),width="stretch",
-        config={"displaylogo":False,"displayModeBar":True,"scrollZoom":e.roda,"responsive":True,
+        config={**LOCALE_PLOTLY,"displaylogo":False,"displayModeBar":True,"scrollZoom":e.roda,"responsive":True,
                 "toImageButtonOptions":{"filename":"lce-experimento-b"},
                 "modeBarButtonsToRemove":["select2d","lasso2d","autoScale2d","zoomIn2d","zoomOut2d"]})
     st.caption(r"C e M indicam os pontos sobre a demanda. O domínio é $0 \le Q \le a/b$. A vista de bem-estar preenche uma região por vez.")
@@ -120,6 +122,7 @@ def renderizar_b(*, acoes_cabecalho=None):
     elif e.modo==MODOS[2]:
         with st.expander("Excedentes dos dois regimes e balanço"):
             st.caption("Valores em u.m.; Δ=Monopólio−Concorrência. Sinais não representam julgamento distributivo.")
+            st.html('<p class="lce-tabela-rolagem">Deslize a tabela para ver todas as colunas.</p>')
             st.table({"Grandeza":[ROTULOS_REGIOES["EC"],ROTULOS_REGIOES["EP"],"Excedente total (ET)"],
                 "Concorrência":[numero(getattr(r.concorrencia.curvas,k)) for k in ("excedente_consumidor","excedente_produtor","excedente_total")],
                 "Monopólio":[numero(getattr(r.monopolio.curvas,k)) for k in ("excedente_consumidor","excedente_produtor","excedente_total")],

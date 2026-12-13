@@ -12,7 +12,7 @@ from .figuras import (
 
 HIPOTESES = (
     "Duas empresas escolhem quantidades simultaneamente e de forma independente. "
-    "O produto é homogêneo. Ambas têm o mesmo custo marginal constante e custo fixo nulo. "
+    "O produto é homogêneo. As duas empresas têm custo marginal comum (c) constante e custo fixo nulo. "
     "A demanda inversa é linear até o preço zero. Quantidades são não negativas."
 )
 
@@ -93,10 +93,12 @@ def comparacao(perfil, equilibrio, parametros, desenhar):
         for rotulo, (m, n, delta) in zip(RESULTADOS, linhas)
     )
     consulta = _consulta(RESULTADOS, linhas)
-    st.html('<table class="m04-b-tabela" aria-label="Comparação com o equilíbrio"><thead><tr>'
+    st.html('<p class="m04-b-rolagem">Deslize a tabela para ver todas as colunas.</p>'
+            '<div class="m04-b-area-tabela" role="region" aria-label="Tabela de comparação" tabindex="0">'
+            '<table class="m04-b-tabela" aria-label="Comparação com o equilíbrio"><thead><tr>'
             '<th scope="col">Grandeza</th><th scope="col">Escolha manual</th><th scope="col">Equilíbrio</th>'
             '<th scope="col">Equilíbrio menos escolha</th></tr></thead>'
-            f'<tbody>{corpo}</tbody></table>{consulta}')
+            f'<tbody>{corpo}</tbody></table></div>{consulta}')
     st.caption("Valores em unidades do modelo. Barras sólidas indicam a escolha e barras hachuradas indicam o equilíbrio.")
     desenhar(lucros, "lucros", perfil.resultado, equilibrio, parametros=parametros,
              manual=perfil.resultado, equilibrio=equilibrio)
@@ -130,16 +132,16 @@ def analise():
              "Maximizar o lucro conjunto usaria a soma dos lucros como objetivo e levaria em conta "
              "o efeito da produção de uma empresa sobre o lucro da outra.")
     st.subheader("Estrutura matemática", anchor=False)
-    st.latex(r"Q=q_A+q_B,\qquad P(Q)=\max(0,a-bQ),\qquad \pi_i=(P(Q)-c_B)q_i.")
+    st.latex(r"Q=q_A+q_B,\qquad P(Q)=\max(0,a-bQ),\qquad \pi_i=(P(Q)-c)q_i.")
     st.write("No trecho de preço positivo, a condição interior de primeira ordem é "
-             "$a-c_B-bq_j-2bq_i=0$. A segunda derivada é $-2b$. "
-             "Quando $a-c_B-bq_j\\le 0$, a melhor resposta é produzir zero. Com preço truncado, "
+             "$a-c-bq_j-2bq_i=0$. A segunda derivada é $-2b$. "
+             "Quando $a-c-bq_j\\le 0$, a melhor resposta é produzir zero. Com preço truncado, "
              "uma produção positiva incorre em custo e gera receita nula.")
-    st.latex(r"BR_i(q_j)=\max\{0,(a-c_B-bq_j)/(2b)\}.")
+    st.latex(r"BR_i(q_j)=\max\{0,(a-c-bq_j)/(2b)\}.")
     st.write("O cruzamento das duas reações determina o equilíbrio. Quando o intercepto supera "
              "o custo marginal, a solução é simétrica e interior. Quando o intercepto "
              "é menor ou igual ao custo, as duas reações são nulas.")
-    st.latex(r"q_A^*=q_B^*=\max\{0,(a-c_B)/(3b)\}.")
+    st.latex(r"q_A^*=q_B^*=\max\{0,(a-c)/(3b)\}.")
     st.subheader("Propriedades e limites", anchor=False)
     st.write(HIPOTESES + " Os pontos condicionais comparam alternativas mantendo a escolha da concorrente fixa. "
              "A comparação é estática. Onde a demanda está truncada, o modelo calcula o resultado "

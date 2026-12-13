@@ -1,6 +1,8 @@
 """Renderização de A individual. Executar pelo ponto de entrada lce_modulo02.py."""
 
 import streamlit as st
+
+from tema_graficos import LOCALE_PLOTLY
 from .janela_variaveis import janela, campo as descritor, eventos
 
 from .estado_individual import (
@@ -117,7 +119,7 @@ def renderizar_individual(*, acoes_cabecalho=None):
     vista = chave_visualizacao(estado)
     st.plotly_chart(grafico_individual(estado),
                     key=chave(f"grafico_{vista}_{estado.escolha.parametros}_{estado.zoom.get(vista,0)}"),
-                    width="stretch", config={"displayModeBar":True,"displaylogo":False,
+                    width="stretch", config={**LOCALE_PLOTLY,"displayModeBar":True,"displaylogo":False,
                     "responsive":True,"locale":"pt-BR","scrollZoom":st.session_state.get(chave("roda"),False),
                     "toImageButtonOptions":{"filename":"lce-experimento-a-individual"},
                     "modeBarButtonsToRemove":["select2d","lasso2d","autoScale2d","zoomIn2d","zoomOut2d"]})
@@ -141,7 +143,13 @@ def renderizar_individual(*, acoes_cabecalho=None):
     if estado.perspectiva == "Resultados Totais":
         indicadores += [("Receita total (u.m.)",c.receita_total),("Custo total (u.m.)",r.custo_total),("Lucro (u.m.)",r.lucro)]
     else:
-        indicadores += [("Receita marginal (u.m./unidade)",c.receita_marginal),("Custo marginal (u.m./unidade)",c.custo_marginal),("RMg − CMg (u.m./unidade)",r.diferenca_marginal)]
+        diferenca = r.diferenca_marginal
+        if r.otimos.tipo_lucro == "interior" and c.q == r.otimos.q_lucro:
+            # Igualdade analítica no ótimo selecionado. O resultado do motor conserva o resíduo.
+            diferenca = 0.0
+        indicadores += [("Receita marginal (u.m./unidade)", c.receita_marginal),
+                        ("Custo marginal (u.m./unidade)", c.custo_marginal),
+                        ("RMg − CMg (u.m./unidade)", diferenca)]
     with st.container(key="m02_a_indicadores", horizontal=True):
         for rotulo, valor in indicadores:
             st.metric(rotulo, numero(valor), width=200)

@@ -22,6 +22,8 @@
 }
 .m04-b-consulta summary { cursor: pointer; width: fit-content; }
 .m04-b-consulta ul { padding-inline-start: 1.25rem; }
+.m04-b-area-tabela { overflow-x: auto; }
+.m04-b-rolagem { display: none; }
 .m04-b-tabela { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .m04-b-tabela :is(th, td) {
     border-bottom: 1px solid var(--m04-divisoria);
@@ -49,6 +51,8 @@ html[data-m04-selecao] .st-key-m04_b_plano .js-plotly-plot :is(.plot, .nsewdrag)
     .st-key-m04_b_indicadores { border-top: 1px solid var(--m04-divisoria); }
 }
 @container m04-investigacao (max-width: 500px) {
-    .m04-b-tabela { font-size: .8125rem; }
-    .m04-b-tabela :is(th, td) { padding: .4rem .25rem; }
+    .m04-b-rolagem { display: block; color: var(--m04-secundario); font-size: .875rem; }
+    .m04-b-area-tabela .m04-b-tabela { min-width: 26rem; }
+    .m04-b-area-tabela th { overflow-wrap: normal; }
+    .m04-b-tabela :is(th, td) { padding: .4rem .35rem; }
 }

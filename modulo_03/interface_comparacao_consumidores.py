@@ -139,6 +139,7 @@ def _table(comparison) -> None:
                 "Consumidor A": f"{_number(va)}{unit}",
                 "Consumidor B": f"{_number(vb)}{unit}",
                 "Diferença B−A": f"{_number(difference)}{' p.p.' if unit == '%' else unit}" if difference is not None else "—"}
+    st.html('<p class="lce-tabela-rolagem">Deslize a tabela para ver todas as colunas.</p>')
     st.table([
         row("Quantidade ótima de X (unidades)", a.x, b.x, comparison.difference_x),
         row("Quantidade ótima de Y (unidades)", a.y, b.y, comparison.difference_y),

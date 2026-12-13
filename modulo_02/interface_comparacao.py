@@ -107,6 +107,7 @@ def renderizar_comparacao(estado, renderizar_variaveis):
     def sinal(v):
         return ("+" if v>0 else "−" if v<0 else "")+numero(abs(v))
     st.caption("Δ = Atual − Referência. Sinais indicam direção matemática, sem julgamento de ganho ou perda.")
+    st.html('<p class="lce-tabela-rolagem">Deslize a tabela para ver todas as colunas.</p>')
     st.table({"Grandeza":[v[0] for v in dados],"Referência":[numero(v[1]) for v in dados],
               "Atual":[numero(v[2]) for v in dados],"Δ Atual − Referência":[sinal(v[3]) for v in dados]})
     st.caption(f"Q individual preservada: {numero(estado.escolha.q)} unidades. Q fixa armazenada: {numero(c.q_fixa)} unidades.")

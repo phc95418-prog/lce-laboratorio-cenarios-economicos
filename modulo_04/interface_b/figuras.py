@@ -94,10 +94,10 @@ def leitura_mercado(resultado, parametros):
                 "A quantidade produzida, por si só, não demonstra vendas realizadas.")
     preco, custo = resultado.preco_modelo.exato, Fraction(parametros.c_B)
     if preco < custo:
-        return "Preço positivo abaixo do custo marginal. Cada empresa que produz incorre em prejuízo."
+        return "Preço positivo abaixo do custo marginal comum (c). Cada empresa que produz incorre em prejuízo."
     if preco == custo:
-        return "Preço igual ao custo marginal. As receitas cobrem exatamente os custos do modelo."
-    return "Preço acima do custo marginal. Cada empresa que produz obtém lucro positivo."
+        return "Preço igual ao custo marginal comum (c). As receitas cobrem exatamente os custos do modelo."
+    return "Preço acima do custo marginal comum (c). Cada empresa que produz obtém lucro positivo."
 
 
 def pontos_estrategicos(perfil, equilibrio, resposta_a, resposta_b):
@@ -225,7 +225,7 @@ def mercado(parametros, manual, equilibrio):
     _validar_coordenadas((intercepto, custo, saturacao, alcance, teto), *pontos.values())
     figura = go.Figure()
     _linha(figura, ((ZERO, intercepto), (saturacao, ZERO), (alcance, ZERO)), "Demanda inversa", AZUL)
-    _linha(figura, ((ZERO, custo), (alcance, custo)), "Custo marginal", COBRE, traco="longdash")
+    _linha(figura, ((ZERO, custo), (alcance, custo)), "Custo marginal comum (c)", COBRE, traco="longdash")
     if NASH in pontos:
         _marcador(figura, pontos[NASH], NASH, GRAFITE, "circle-open-dot", 18,
                   (*pontos.values(), (saturacao, custo)))

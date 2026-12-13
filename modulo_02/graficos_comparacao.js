@@ -92,7 +92,7 @@ export default function({parentElement, data}) {
     const anterior = root.contexto === undefined ? window.__lceM02VistaComparativa : root;
     const preservar = vistasPreservadas(anterior?.contexto,data.contexto,anterior?.sincronizado,
       sincronizado,anterior?.limites,anterior?.individuais);
-    const config = {displaylogo:false, responsive:true, scrollZoom:data.roda,
+    const config = {...localePlotlyLCE, displaylogo:false, responsive:true, scrollZoom:data.roda,
       displayModeBar:true, doubleClick:'reset',
       modeBarButtonsToRemove:['select2d','lasso2d','zoomIn2d','zoomOut2d','autoScale2d']};
     for (let i=0;i<2;i++) {

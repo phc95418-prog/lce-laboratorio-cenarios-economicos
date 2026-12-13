@@ -166,7 +166,7 @@ export default function(component) {
       restaurar();
     };
     await Plotly.newPlot(root, traces, layout, {
-      responsive: false, scrollZoom: true, displayModeBar: true, displaylogo: false,
+      ...localePlotlyLCE, responsive: false, scrollZoom: true, displayModeBar: true, displaylogo: false,
       doubleClick: false, modeBarButtonsToRemove: ['resetScale2d'],
       modeBarButtonsToAdd: [{
         name: 'Restaurar enquadramento de referência', icon: Plotly.Icons.home, click: reset,

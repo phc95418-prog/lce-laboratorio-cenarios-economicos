@@ -7,6 +7,8 @@ from pathlib import Path
 
 import streamlit as st
 
+from tema_graficos import javascript_locale_plotly
+
 from instrumentos_lce import acoes_laterais
 
 from .livre import (INITIAL, automatic_view, focus_view, objects_outside,
@@ -148,7 +150,7 @@ def _registrar_vista(chave):
 
 @st.cache_resource
 def _component():
-    js = Path(__file__).with_name("grafico_livre.js").read_text(encoding="utf-8")
+    js = javascript_locale_plotly() + Path(__file__).with_name("grafico_livre.js").read_text(encoding="utf-8")
     return st.components.v2.component(
         "lce_modulo03_livre", html='<div class="m03-plot" style="width:100%;height:575px"></div>',
         js=js, isolate_styles=False)

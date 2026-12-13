@@ -189,7 +189,7 @@ def exportar(n, saida):
             svg = ElementTree.parse(arquivo).getroot()
             ns = {"svg": "http://www.w3.org/2000/svg"}
             textos = " ".join("".join(e.itertext()) for e in svg.findall(".//svg:text", ns)).replace("\u200b", "")
-            for esperado in (titulo, legenda, eixo, "a = 100", "b = 1", "cB = 20", "Equilíbrio de Nash", "Escolha manual"):
+            for esperado in (titulo, legenda, eixo, "a = 100", "b = 1", "Custo marginal comum (c) = 20", "Equilíbrio de Nash", "Escolha manual"):
                 assert esperado in textos, (nome, esperado, textos)
             assert svg.attrib["width"] == "1050" and svg.attrib["height"] == "640"
             bruto = arquivo.read_text(encoding="utf-8")

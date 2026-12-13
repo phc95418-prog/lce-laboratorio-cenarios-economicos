@@ -5,6 +5,8 @@ from .modelo_firma import avaliar_firma
 
 
 def numero(valor: float) -> str:
+    if valor == 0:
+        valor = 0.0
     # Não transformar um valor não nulo em um zero aparente.
     if valor != 0 and abs(valor) < 0.005:
         return f"{valor:.6g}".replace(".", ",").replace("e-", "e−")

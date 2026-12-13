@@ -32,11 +32,10 @@ EDITORIAL = (COMPARTILHADO.joinpath("interacao.js").read_text(encoding="utf-8")
              .replace("painelExportacao(figuras, modo);",
                       'painelExportacao(figuras, modo);\n        ajustarRotulo(figuras.find(g => g.layout.meta.chave === "plano"));')
              .replace('.replaceAll("c_A", "c<sub>A</sub>")',
-                      '.replaceAll("c_B", "c<sub>B</sub>")'
                       '.replaceAll("q_A", "q<sub>A</sub>").replaceAll("q_B", "q<sub>B</sub>")'))
 INTERACAO = EDITORIAL + "\n" + PASTA.joinpath("interacao.js").read_text(encoding="utf-8")
 ROTULOS = {"a": "Intercepto da demanda a", "b": "Inclinação da demanda b",
-           "c_B": "Custo marginal $c_B$", "q_A": "Produção de A ($q_A$)", "q_B": "Produção de B ($q_B$)"}
+           "c_B": "Custo marginal comum (c)", "q_A": "Produção de A ($q_A$)", "q_B": "Produção de B ($q_B$)"}
 CAMADAS = {"reacoes": "Funções de melhor resposta", "resposta_A": "Melhor resposta condicional de A",
            "resposta_B": "Melhor resposta condicional de B", "nash": "Revelar equilíbrio de Nash"}
 OPCOES = PADRAO
@@ -205,7 +204,7 @@ def _lateral(cenario):
     pendente = sessao.get(PREFIXO + "confirmacao")
     with acoes_laterais(PREFIXO + "acoes"):
         st.markdown("**Cenário atual**")
-        st.caption(_contexto(cenario.parametros, None, None).replace("c_B", "c<sub>B</sub>"), unsafe_allow_html=True)
+        st.caption(_contexto(cenario.parametros, None, None))
         st.caption(f"$q_A$ = {numero(cenario.quantidades.q_A)} · $q_B$ = {numero(cenario.quantidades.q_B)}")
         with _painel("Hipóteses do modelo", "hipoteses") as hipoteses:
             if hipoteses.open:
@@ -213,7 +212,7 @@ def _lateral(cenario):
         st.divider()
         st.button("Restaurar parâmetros econômicos", key=PREFIXO + "restaurar", disabled=bool(pendente),
                   width="stretch", on_click=_restaurar_parametros)
-        st.caption("Recupera apenas $a = 100$, $b = 1$ e $c_B = 20$. Mantém as quantidades escolhidas.")
+        st.caption("Recupera apenas $a = 100$, $b = 1$ e o custo marginal comum $c = 20$. Mantém as quantidades escolhidas.")
         st.button("Restaurar visualização", on_click=_restaurar_vista, key=PREFIXO + "lateral_vista", width="stretch")
         st.caption("Recupera o enquadramento padrão. Mantém o cenário e as camadas.")
         st.button("Reiniciar investigação", key=PREFIXO + "reiniciar", disabled=bool(pendente), width="stretch",
@@ -304,7 +303,7 @@ def _instrumentos():
 
 def _contexto(parametros, manual, equilibrio, chave="plano"):
     a, b, c = (numero(Fraction(getattr(parametros, campo))) for campo in PARAMETROS)
-    linhas = [f"a = {a} · b = {b} · c_B = {c}"]
+    linhas = [f"a = {a} · b = {b} · Custo marginal comum (c) = {c}"]
     cenarios = [(nome, figuras.valores(resultado))
                 for nome, resultado in ((figuras.ESCOLHA, manual), (figuras.NASH, equilibrio))
                 if resultado is not None]
