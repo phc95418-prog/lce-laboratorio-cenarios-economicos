@@ -138,29 +138,9 @@ function painelExportacao(figuras, modo) {
 
 const eixos = ["xaxis", "yaxis"];
 
-const medicaoPlotly = new WeakMap();
-
-function prepararMedicao(plotly) {
-    let pronto = medicaoPlotly.get(plotly);
-    if (!pronto) {
-        // O st.plotly_chart monta o gráfico com seu próprio Plotly. Antes de
-        // aplicar relayout nele, inicialize a régua de texto da cópia local.
-        const auxiliar = document.createElement("div");
-        auxiliar.setAttribute("aria-hidden", "true");
-        Object.assign(auxiliar.style, {
-            position: "absolute", left: "-10000px", top: "0",
-            width: "160px", height: "160px", pointerEvents: "none",
-        });
-        document.body.append(auxiliar);
-        pronto = Promise.resolve().then(() => plotly.newPlot(auxiliar, [],
-            {width: 160, height: 160}, {staticPlot: true, displayModeBar: false}))
-            .finally(() => {
-                try { plotly.purge(auxiliar); }
-                finally { auxiliar.remove(); }
-            });
-        medicaoPlotly.set(plotly, pronto);
-    }
-    return pronto;
+function plotlyNativo() {
+    if (window.Plotly?.version?.startsWith("4.")) window.__lcePlotlyNativo = window.Plotly;
+    return window.__lcePlotlyNativo;
 }
 
 function faixaCompativel(faixa, eixo, mudouDominio) {
@@ -172,18 +152,20 @@ function faixaCompativel(faixa, eixo, mudouDominio) {
         (!mudouDominio || (fim > min && inicio < max));
 }
 
-function atualizarGrafico(grafico, modo, estado, avisar) {
-    if (!window.Plotly || !grafico.on || !grafico._fullLayout?.yaxis?.range) return;
+function atualizarGrafico(grafico, modo, estado, avisar, inscricoes) {
+    const plotly = plotlyNativo();
+    if (!plotly || !grafico.isConnected || !grafico.on || !grafico._fullLayout?.yaxis?.range) return;
     const {chave, dominio} = grafico.layout.meta;
     if (grafico.layout.uirevision !== estado.vista) return;
     const assinatura = JSON.stringify(dominio);
     const local = grafico.lceVista ??= {};
     if (local.atualizando) return;
     const novo = local.layout !== grafico.layout || local.vista !== estado.vista || local.dominio !== assinatura;
-    if (local.emissor !== grafico._ev) {
-        local.emissor = grafico._ev;
-        grafico.on("plotly_relayout", mudancas => {
-            if (!grafico.isConnected || local.atualizando || local.vista !== estado.vista ||
+    const inscricao = inscricoes.get(grafico);
+    if (inscricao?.inscrever !== grafico.on) {
+        inscricao?.remover("plotly_relayout", inscricao.handler);
+        const handler = mudancas => {
+            if (!grafico.isConnected || !grafico._fullLayout?.yaxis || local.atualizando || local.vista !== estado.vista ||
                 window.lceM04Editorial.ativo !== estado) return;
             const faixas = {...estado.vistas.get(chave)?.faixas};
             let manual = false;
@@ -205,7 +187,9 @@ function atualizarGrafico(grafico, modo, estado, avisar) {
                 estado.avisos.delete(chave);
                 avisar();
             }
-        });
+        };
+        grafico.on("plotly_relayout", handler);
+        inscricoes.set(grafico, {inscrever: grafico.on, remover: grafico.removeListener, handler});
     }
     local.vista = estado.vista;
     local.dominio = assinatura;
@@ -232,14 +216,13 @@ function atualizarGrafico(grafico, modo, estado, avisar) {
     let atualizacao;
     if (recolorir) {
         const {dados, layout} = coresFigura(grafico, modo);
-        atualizacao = window.Plotly.react(grafico, dados, layout, grafico._context);
+        atualizacao = plotly.react(grafico, dados, layout, grafico._context);
     }
-    const plotly = window.Plotly;
-    const vigente = () => grafico.isConnected && estado.vista === local.vista &&
+    const atual = inscricoes.get(grafico);
+    const vigente = () => grafico.isConnected && grafico._fullLayout?.yaxis &&
+        inscricoes.get(grafico) === atual && estado.vista === local.vista &&
         window.lceM04Editorial.ativo === estado;
     Promise.resolve(atualizacao).then(async () => {
-        if (!vigente() || !ajustar().length) return;
-        await prepararMedicao(plotly);
         if (!vigente()) return;
         const ajustes = ajustar();
         if (ajustes.length) {
@@ -473,11 +456,17 @@ export default function({data, parentElement}, aoDesmontar) {
         const figuras = [...document.querySelectorAll(`${RAIZ} .js-plotly-plot`)]
             .filter(g => g.layout?.meta?.contexto && g.layout.meta.revisao === estado.revisao && g.getClientRects().length);
         const modo = tema();
-        for (const grafico of figuras) atualizarGrafico(grafico, modo, estado, avisar);
+        for (const [grafico, {remover, handler}] of inscricoes) {
+            if (figuras.includes(grafico)) continue;
+            remover("plotly_relayout", handler);
+            inscricoes.delete(grafico);
+        }
+        for (const grafico of figuras) atualizarGrafico(grafico, modo, estado, avisar, inscricoes);
         avisar();
         painelExportacao(figuras, modo);
     }
 
+    const inscricoes = new Map();
     let quadro;
     const agendar = () => {
         if (!parentElement.isConnected) {
@@ -521,6 +510,8 @@ export default function({data, parentElement}, aoDesmontar) {
         desmontado = true;
         observador.disconnect();
         temaObserver.disconnect();
+        for (const {remover, handler} of inscricoes.values()) remover("plotly_relayout", handler);
+        inscricoes.clear();
         aoDesmontar?.();
         if (editorial.montagem === montagem) {
             editorial.ativo = undefined;

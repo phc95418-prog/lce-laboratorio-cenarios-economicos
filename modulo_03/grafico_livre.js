@@ -109,15 +109,33 @@ function estilizarGrafico(layout, traces, tema, comparativo) {
   return {layout: estiloLayout, tracos: estiloTracos};
 }
 
+const montagens = new WeakMap();
+
 export default function(component) {
   const {parentElement, data, setTriggerValue} = component;
   const root = parentElement.querySelector('.m03-plot');
+  const anterior = montagens.get(root);
+  anterior?.desmontar();
+  const montagem = {trabalho: anterior?.trabalho || Promise.resolve()};
+  montagens.set(root, montagem);
   let disposed = false;
+  let Plotly;
   let observer;
+  let tamanho;
+  let lerTema;
+  let click;
+  let relayout;
   const sistema = window.matchMedia('(prefers-color-scheme: dark)');
-  let atualizarTema;
-  loadPlotly().then(async Plotly => {
-    if (disposed) return;
+  const vigente = () => !disposed && root.isConnected && montagens.get(root) === montagem;
+  const enfileirar = tarefa => {
+    montagem.trabalho = montagem.trabalho.then(() => vigente() && tarefa()).catch(erro => {
+      console.error('Não foi possível atualizar o gráfico do consumidor.', erro);
+    });
+  };
+  montagem.trabalho = montagem.trabalho.then(async () => {
+    if (!vigente()) return;
+    Plotly = await loadPlotly();
+    if (!vigente()) return;
     const layout = structuredClone(data.layout);
     const view = data.view || {x: layout.xaxis.range.slice(), y: layout.yaxis.range.slice()};
     layout.xaxis.range = view.x.slice();
@@ -133,33 +151,38 @@ export default function(component) {
     Plotly.purge(root);
     root.replaceChildren();
     await Plotly.newPlot(root, traces, layout,
-      {responsive: true, scrollZoom: true, displayModeBar: true, displaylogo: false});
-    if (disposed) return;
+      {responsive: false, scrollZoom: true, displayModeBar: true, displaylogo: false});
+    if (!vigente()) return;
     root.dataset.plotlyVersion = Plotly.version;
 
     // A mudança de aparência é uma atualização do Plotly existente. Nenhum
     // intervalo, gesto, alvo de clique ou valor é enviado ao Streamlit.
-    let trabalho = Promise.resolve();
-    atualizarTema = () => {
+    lerTema = () => {
+      if (!vigente()) return;
       const novo = lerTemaGrafico(app);
-      if (disposed || novo.fundo === tema.fundo) return;
+      if (novo.fundo === tema.fundo) return;
       tema = novo;
-      trabalho = trabalho.then(() => {
-        if (disposed) return;
-        const attrs = estilo.layout(novo);
-        for (const eixo of ['xaxis', 'yaxis']) {
-          attrs[eixo + '.range'] = [...root._fullLayout[eixo].range];
-        }
-        return Plotly.update(root, estilo.tracos(novo), attrs);
-      }).catch(console.error);
+      enfileirar(() => Plotly.update(root, estilo.tracos(novo), estilo.layout(novo)));
     };
-    observer = new MutationObserver(atualizarTema);
+    observer = new MutationObserver(lerTema);
     observer.observe(app, {attributes: true, attributeFilter: ['class', 'style']});
     observer.observe(document.documentElement, {attributes: true, attributeFilter: ['class', 'style']});
-    sistema.addEventListener('change', atualizarTema);
-    atualizarTema();
+    sistema.addEventListener('change', lerTema);
+    lerTema();
+    tamanho = new ResizeObserver(() => {
+      const largura = root.clientWidth;
+      if (!vigente() || !largura || Math.abs(root._fullLayout.width - largura) < 1) return;
+      enfileirar(() => {
+        const atual = root.clientWidth;
+        if (atual && Math.abs(root._fullLayout.width - atual) >= 1) {
+          return Plotly.relayout(root, {width: atual});
+        }
+      });
+    });
+    tamanho.observe(root);
     let current = view;
-    root.on('plotly_click', event => {
+    click = event => {
+      if (!vigente()) return;
       if (data.clickTargets) {
         const point = event.points?.find(p => data.clickTargets[String(p.curveNumber)]);
         const target = point && data.clickTargets[String(point.curveNumber)];
@@ -173,8 +196,9 @@ export default function(component) {
         root.dataset.lastClick = JSON.stringify(payload);
         setTriggerValue('clicked', payload);
       }
-    });
-    root.on('plotly_relayout', event => {
+    };
+    relayout = event => {
+      if (!vigente()) return;
       if (event['xaxis.autorange'] || event['yaxis.autorange']) {
         setTriggerValue('view_event', {view: null, id: Date.now()});
         return;
@@ -196,12 +220,26 @@ export default function(component) {
         root.dataset.lastView = JSON.stringify(next);
         setTriggerValue('view_event', {view: next, id: Date.now()});
       }
-    });
-  }).catch(error => { root.textContent = error.message; });
-  return () => {
+    };
+    root.on('plotly_click', click);
+    root.on('plotly_relayout', relayout);
+  }).catch(error => {
+    if (vigente()) root.textContent = error.message;
+    console.error('Não foi possível montar o gráfico do consumidor.', error);
+  });
+  montagem.desmontar = () => {
+    if (disposed) return;
     disposed = true;
     observer?.disconnect();
-    if (atualizarTema) sistema.removeEventListener('change', atualizarTema);
-    if (window.Plotly?.version === EXPECTED) window.Plotly.purge(root);
+    tamanho?.disconnect();
+    if (lerTema) sistema.removeEventListener('change', lerTema);
+    if (click) root.removeListener?.('plotly_click', click);
+    if (relayout) root.removeListener?.('plotly_relayout', relayout);
+    montagem.trabalho = montagem.trabalho.then(() => {
+      if (montagens.get(root) !== montagem) return;
+      if (Plotly) Plotly.purge(root);
+      montagens.delete(root);
+    });
   };
+  return montagem.desmontar;
 }

@@ -20,7 +20,11 @@ from ..politica_numerica import ErroDominio, ErroEntrada, LimiteOperacional
 
 PREFIXO = "m04_a_"
 PASTA = Path(__file__).parent
-PLOTLY_JS = get_plotlyjs() + "\nexport default function() { window.dispatchEvent(new Event('m04-plotly')); }"
+PLOTLY_JS = (
+    "if (window.Plotly?.version?.startsWith('4.')) window.__lcePlotlyNativo = window.Plotly;\n"
+    + get_plotlyjs()
+    + "\nexport default function() { window.dispatchEvent(new Event('m04-plotly')); }"
+)
 ESTADO = PREFIXO + "cenario"
 INICIAL = motor.CenarioA(ParametrosA("10", "6"))
 OPCOES = {"gesto": "Zoom por região", "respostas": False, "nash": False, "misto": False,

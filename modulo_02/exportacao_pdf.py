@@ -2,6 +2,7 @@
 from base64 import b64encode
 from functools import lru_cache
 from pathlib import Path
+import logging
 import math
 import os
 import re
@@ -9,6 +10,9 @@ import shutil
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
+
+
+_LOG = logging.getLogger(__name__)
 
 
 @lru_cache(maxsize=1)
@@ -65,10 +69,26 @@ def gerar_pdf(svg):
         try:
             resultado=subprocess.run(comando,capture_output=True,timeout=25,
                 creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-        except (OSError,subprocess.TimeoutExpired) as erro:
-            raise RuntimeError("Não foi possível concluir a geração do PDF neste ambiente.") from erro
-        if resultado.returncode or not saida.is_file(): raise RuntimeError("O navegador não gerou um PDF.")
-        pdf=saida.read_bytes()
+        except subprocess.TimeoutExpired as erro:
+            _LOG.warning("Tempo de impressão PDF esgotado (%s): %r",
+                         navegador, (erro.stderr or b"")[-4096:])
+            raise RuntimeError("O navegador do servidor excedeu o tempo de preparação do PDF.") from erro
+        except OSError as erro:
+            _LOG.warning("Não foi possível iniciar %s para impressão PDF: %s", navegador, erro)
+            raise RuntimeError("O servidor não conseguiu iniciar o navegador para preparar o PDF.") from erro
+        arquivo_criado = saida.is_file()
+        if resultado.returncode or not arquivo_criado:
+            stderr = resultado.stderr[-4096:].decode("utf-8", errors="replace")
+            _LOG.warning("Impressão PDF falhou (%s): código=%s arquivo=%s stderr=%r",
+                         navegador, resultado.returncode, arquivo_criado, stderr)
+            if "GPU process isn't usable" in stderr:
+                raise RuntimeError("O processo gráfico do navegador do servidor falhou. PNG e SVG continuam disponíveis.")
+            raise RuntimeError("O navegador do servidor não produziu o arquivo PDF. PNG e SVG continuam disponíveis.")
+        try:
+            pdf = saida.read_bytes()
+        except OSError as erro:
+            _LOG.warning("Falha ao ler o arquivo de impressão PDF (%s): %s", navegador, erro)
+            raise RuntimeError("O servidor não conseguiu ler o arquivo PDF preparado.") from erro
     if not pdf.startswith(b"%PDF-") or b"%%EOF" not in pdf[-1024:]:
         raise RuntimeError("PDF gerado sem estrutura válida.")
     return pdf
