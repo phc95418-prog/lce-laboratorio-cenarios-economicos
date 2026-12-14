@@ -1,6 +1,8 @@
 """Integração real do script Streamlit via AppTest; visual depende do navegador."""
 
+from html import unescape
 from pathlib import Path
+import re
 import unittest
 
 from streamlit.testing.v1 import AppTest
@@ -15,7 +17,13 @@ def aba(at, nome):
 
 
 def textos(elemento):
-    return "\n".join(e.value.replace(r"\$", "$") for e in elemento.markdown)
+    partes = []
+    for item in elemento.markdown:
+        texto = item.value.replace(r"\$", "$")
+        if texto.startswith("<p data-lce-gei-prosa="):
+            texto = unescape(re.sub(r"<[^>]+>", "", texto))
+        partes.append(texto)
+    return "\n".join(partes)
 
 
 class InterfaceAnalitica(unittest.TestCase):

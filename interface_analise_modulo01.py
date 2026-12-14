@@ -2,6 +2,7 @@
 
 import streamlit as st
 from analise_modulo01 import Analise, DIMENSOES
+from glossario.interface import Consulta
 
 
 def _texto(conteudo):
@@ -79,28 +80,32 @@ def renderizar_analise(analise: Analise, *, chave: str):
     Chaves separam análise individual e comparações A/B. O único estado
     escrito pelos controles é visual (abertura e dimensão selecionada).
     """
-    st.header("Síntese econômica", anchor=False)
-    st.markdown(_texto(analise.sintese))
-    with st.expander("Análise econômica e matemática", expanded=False,
-                     key=chave, on_change="rerun"):
-        st.caption(_texto("Base da análise: " + analise.base))
-        leitura, matematica, propriedades = st.tabs(DIMENSOES, key=chave + "_dimensao",
-            on_change="rerun" if st.session_state.get("_lce_integrado", False) else "ignore")
-        with leitura:
-            for paragrafo in analise.leitura:
-                st.markdown(_texto(paragrafo))
-        with matematica:
-            if len(analise.cenarios) > 1:
-                _matematica_comparativa(analise)
-            else:
-                for formula in analise.estrutura:
-                    if formula == analise.estrutura[0]:
-                        st.subheader(formula.cenario, anchor=False)
-                    st.markdown("**" + formula.titulo + "**")
-                    st.latex(_equacao(formula.expressao))
-                    st.caption("Substituição com os valores internos do cenário:")
-                    st.latex(_equacao(formula.substituicao))
-                    st.markdown(_texto(formula.interpretacao))
-        with propriedades:
-            for paragrafo in analise.propriedades:
-                st.markdown(_texto(paragrafo))
+    consulta = Consulta()
+    with st.container(key=f"gei_raiz_{chave}"):
+        st.header("Síntese econômica", anchor=False)
+        consulta.paragrafo(analise.sintese)
+        with st.expander("Análise econômica e matemática", expanded=False,
+                         key=chave, on_change="rerun"):
+            st.caption(_texto("Base da análise: " + analise.base))
+            leitura, matematica, propriedades = st.tabs(DIMENSOES, key=chave + "_dimensao",
+                on_change="rerun" if st.session_state.get("_lce_integrado", False) else "ignore")
+            with leitura:
+                vistos = set()
+                for paragrafo in analise.leitura:
+                    consulta.paragrafo(paragrafo, vistos=vistos)
+            with matematica:
+                if len(analise.cenarios) > 1:
+                    _matematica_comparativa(analise)
+                else:
+                    for formula in analise.estrutura:
+                        if formula == analise.estrutura[0]:
+                            st.subheader(formula.cenario, anchor=False)
+                        st.markdown("**" + formula.titulo + "**")
+                        st.latex(_equacao(formula.expressao))
+                        st.caption("Substituição com os valores internos do cenário:")
+                        st.latex(_equacao(formula.substituicao))
+                        st.markdown(_texto(formula.interpretacao))
+            with propriedades:
+                for paragrafo in analise.propriedades:
+                    st.markdown(_texto(paragrafo))
+        consulta.montar(chave)

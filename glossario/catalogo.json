@@ -1,0 +1,73 @@
+{
+  "versao": 1,
+  "definicoes": {
+    "m01.quantidade_inicial": {
+      "formas": [
+        "Q₀"
+      ],
+      "nome": "Quantidade inicial",
+      "breve": "Quantidade de equilíbrio sem imposto, nas mesmas curvas.",
+      "contexto": "É a base para medir a queda de quantidade e calcular os excedentes iniciais de cada mercado.",
+      "unidade": "Unidades por período",
+      "relacao": "Q₀ = (a − c)/(b + d)",
+      "fonte": "Arquitetura Funcional e Matemática M01 v1.1. Inventário GEI-01, m01.quantidade_inicial."
+    },
+    "m01.quantidade_tributada": {
+      "formas": [
+        "Qₜ"
+      ],
+      "nome": "Quantidade com imposto",
+      "breve": "Quantidade negociada depois de aplicado o imposto por unidade vendida.",
+      "contexto": "Coincide com Q₀ quando o imposto é zero. No limiar proibitivo e acima dele, a quantidade negociada é zero.",
+      "unidade": "Unidades por período",
+      "relacao": "Qₜ = max(0, (a − c − t)/(b + d))",
+      "fonte": "Arquitetura Funcional e Matemática M01 v1.1. Inventário GEI-01, m01.quantidade_tributada."
+    },
+    "m01.excedente_consumidor": {
+      "formas": [
+        "EC"
+      ],
+      "nome": "Excedente do consumidor",
+      "breve": "Diferença entre a disposição a pagar e o gasto dos consumidores nas unidades compradas.",
+      "contexto": "Para comparar antes e depois do imposto, use a quantidade negociada de cada equilíbrio.",
+      "unidade": "R$/período",
+      "relacao": "ECₜ = bQₜ²/2",
+      "fonte": "Arquitetura Funcional e Matemática M01 v1.1. Inventário GEI-01, m01.excedente_consumidor."
+    },
+    "m01.excedente_produtor": {
+      "formas": [
+        "EP"
+      ],
+      "nome": "Excedente do produtor",
+      "breve": "Receita dos produtores acima do custo variável das unidades vendidas.",
+      "contexto": "Usa o preço líquido recebido pelo produtor. O excedente não deduz custos fixos.",
+      "unidade": "R$/período",
+      "relacao": "EPₜ = dQₜ²/2",
+      "fonte": "Arquitetura Funcional e Matemática M01 v1.1. Inventário GEI-01, m01.excedente_produtor."
+    },
+    "m01.arrecadacao": {
+      "formas": [
+        "arrecadação",
+        "R"
+      ],
+      "nome": "Arrecadação tributária",
+      "breve": "Receita pública gerada pelo imposto sobre as unidades vendidas.",
+      "contexto": "Entra uma vez no excedente total. É zero sem imposto ou na ausência de transações.",
+      "unidade": "R$/período",
+      "relacao": "Rₜ = tQₜ",
+      "fonte": "Arquitetura Funcional e Matemática M01 v1.1. Inventário GEI-01, m01.arrecadacao."
+    },
+    "m01.peso_morto": {
+      "formas": [
+        "peso morto",
+        "PM"
+      ],
+      "nome": "Peso morto do imposto",
+      "breve": "Excedente total perdido porque o imposto elimina trocas.",
+      "contexto": "Se o imposto interrompe todas as transações, o peso morto corresponde a todo o excedente inicial.",
+      "unidade": "R$/período",
+      "relacao": "PM = ET₀ − ETₜ",
+      "fonte": "Arquitetura Funcional e Matemática M01 v1.1. Inventário GEI-01, m01.peso_morto."
+    }
+  }
+}
