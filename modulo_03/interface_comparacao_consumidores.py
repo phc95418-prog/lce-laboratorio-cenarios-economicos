@@ -165,26 +165,51 @@ def _query(comparison, target: str | None) -> None:
 
 
 def _analysis(comparison) -> None:
+    from glossario.conteudo import Prosa, Termo, anotar
+    from glossario.interface import Consulta
+    from .prosa import ALFA, X, Y, orcamento
+
+    gei = "m03_a_comparacao_analise"
+    consulta = Consulta()
+    consumidores = {letra: Termo("m03.consumidores", letra, letra) for letra in ("A", "B")}
     st.header("Síntese econômica")
     st.write(interpretation(comparison))
-    with st.expander("Análise econômica e matemática", expanded=False):
+    with st.container(key=f"gei_raiz_{gei}"), st.expander("Análise econômica e matemática", expanded=False):
         tabs = st.tabs(("Leitura econômica", "Estrutura matemática",
                         "Desenvolvimento matemático", "Propriedades e limites"))
         b = comparison.consumer_a.budget
         a, z = comparison.consumer_a.alpha, comparison.consumer_b.alpha
         with tabs[0]:
-            st.write("As condições orçamentárias são idênticas. Cada perfil distribui a mesma renda entre X e Y segundo sua preferência. Despesas e parcelas podem ser comparadas; números de utilidade de pessoas distintas não medem diferenças de bem-estar.")
+            vistos = set()
+            consulta.paragrafo(orcamento(), vistos=vistos)
+            consulta.paragrafo(Prosa("Com o mesmo orçamento, ", consumidores["A"], " e ", consumidores["B"],
+                " distribuem a renda entre ", X, " e ", Y, " segundo o peso de preferência ", ALFA,
+                ". Despesas e parcelas podem ser comparadas; números de utilidade de pessoas distintas "
+                "não medem diferenças de bem-estar."), vistos=vistos)
+            consulta.paragrafo(Prosa(Termo("m03.diferenca_cestas", "ΔX", r"\Delta X"), " e ",
+                Termo("m03.diferenca_cestas", "ΔY", r"\Delta Y"), " são diferenças de quantidade. "
+                "O gasto por bem é comparado na direção ", Termo("m03.diferenca_gastos", "B − A", "B-A"),
+                " aos preços comuns."), vistos=vistos)
         with tabs[1]:
             st.latex(r"P_X X+P_Y Y\leq R")
             st.latex(rf"{b.price_x}X+{b.price_y}Y\leq {b.income}")
             st.latex(r"X_i^*=\frac{\alpha_iR}{P_X},\qquad Y_i^*=\frac{(1-\alpha_i)R}{P_Y},\quad i\in\{A,B\}")
             st.write(f"Preferências confirmadas · $\\alpha_A$ = {_number(a, exact=True)} · $\\alpha_B$ = {_number(z, exact=True)}.")
         with tabs[2]:
-            st.write("As duas soluções são calculadas separadamente sob a mesma restrição. Para cada perfil, a despesa em X corresponde à sua parcela α da renda e a despesa em Y à parcela restante.")
-            st.write(f"No cenário atual, A gasta R$ {_number(comparison.spending_a[0])} em X e R$ {_number(comparison.spending_a[1])} em Y; B gasta R$ {_number(comparison.spending_b[0])} em X e R$ {_number(comparison.spending_b[1])} em Y.")
+            vistos = set()
+            consulta.paragrafo(Prosa("As duas soluções são calculadas separadamente sob a mesma restrição. "
+                "Para cada perfil, a despesa em ", X, " corresponde à sua parcela ", ALFA,
+                " da renda e a despesa em ", Y, " à parcela restante."), vistos=vistos)
+            trecho = (f"No cenário atual, A gasta R$ {_number(comparison.spending_a[0])} em X e "
+                      f"R$ {_number(comparison.spending_a[1])} em Y; B gasta R$ {_number(comparison.spending_b[0])} "
+                      f"em X e R$ {_number(comparison.spending_b[1])} em Y.")
+            consulta.paragrafo(anotar(trecho, {**consumidores, "X": X, "Y": Y}), vistos=vistos)
         with tabs[3]:
-            st.write("Cobb–Douglas pressupõe renda e preços positivos e 0 < α < 1. Os dois ótimos são interiores e esgotam o orçamento. Igualdade de α implica coincidência das escolhas sob estas condições comuns.")
+            consulta.paragrafo(Prosa("Cobb–Douglas pressupõe renda e preços positivos e 0 < ", ALFA,
+                " < 1. Os dois ótimos são interiores e esgotam o orçamento. Igualdade de ", ALFA,
+                " implica coincidência das escolhas sob estas condições comuns."))
             st.write("O gráfico usa coordenadas float aproximadas; entradas e decisões econômicas permanecem em Decimal. Não há comparação cardinal de utilidade nem referência histórica neste modo.")
+        consulta.montar(gei)
     with st.expander("Sobre o modelo", expanded=False):
         st.write("Comparação teórica entre dois perfis Cobb–Douglas sob renda e preços idênticos. Ela não mede diferenças interpessoais de bem-estar nem prevê escolhas empíricas.")
 

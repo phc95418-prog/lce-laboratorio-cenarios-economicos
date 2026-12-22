@@ -1,10 +1,11 @@
 """Análises próprias dos três modos, sempre sobre parâmetros confirmados."""
+from glossario.interface import Consulta
 from .estruturas_mercado import avaliar_mercados
 from .estado_b import MODOS, regiao_ativa
 from .explicacoes_individual import numero
 from .analise_experimento_a import assinado, DIMENSOES, _latex
 from .graficos_b import NOMES
-from .formatacao_matematica import paragrafo, latex_operadores
+from .formatacao_matematica import TERMOS_B, paragrafo, latex_operadores
 
 
 def valor_regiao(e,r):
@@ -71,15 +72,26 @@ def analise_b(e):
 
 def renderizar_analise_b(e,chave):
     import streamlit as st
-    with st.expander("Análise econômica e matemática",key=chave("analise")):
+    gei = chave("analise")
+    with st.container(key=f"gei_raiz_{gei}"):
+        _renderizar(e, gei)
+
+
+def _renderizar(e, gei):
+    import streamlit as st
+    with st.expander("Análise econômica e matemática",key=gei):
         if e.em_interacao:
             st.info("Gráficos e indicadores acompanham a interação. A análise será consolidada ao concluir; o texto anterior fica suspenso.",icon="ℹ️")
             return
         dados=analise_b(e)
+        consulta = Consulta()
         st.caption("Três dimensões opcionais. Conteúdo consolidado ao término da interação, sobre valores internos confirmados.")
         for aba,campo in zip(st.tabs(DIMENSOES),("leitura","formulas","propriedades")):
             with aba:
+                vistos = set()
                 for item in dados[campo]:
                     if campo=="formulas":
                         st.markdown("**"+item[0]+"**");st.latex(latex_operadores(item[1]))
-                    else: paragrafo(item)
+                    else:
+                        paragrafo(item, consulta=consulta, termos=TERMOS_B, vistos=vistos)
+    consulta.montar(gei)

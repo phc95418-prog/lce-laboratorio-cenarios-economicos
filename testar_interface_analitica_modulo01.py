@@ -20,8 +20,11 @@ def textos(elemento):
     partes = []
     for item in elemento.markdown:
         texto = item.value.replace(r"\$", "$")
-        if texto.startswith("<p data-lce-gei-prosa="):
+        if texto.startswith("<span data-lce-gei-prosa="):
             texto = unescape(re.sub(r"<[^>]+>", "", texto))
+        for latex, visivel in ((r"$Q_0$", "Q₀"), (r"$Q_t$", "Qₜ"),
+                               (r"$\mathrm{PM}$", "PM"), (r"$R$", "R")):
+            texto = texto.replace(latex, visivel)
         partes.append(texto)
     return "\n".join(partes)
 

@@ -23,6 +23,24 @@
       "relacao": "Qₜ = max(0, (a − c − t)/(b + d))",
       "fonte": "Arquitetura Funcional e Matemática M01 v1.1. Inventário GEI-01, m01.quantidade_tributada."
     },
+    "m01.preco_consumidor": {
+      "formas": ["PC", "P_C"],
+      "nome": "Preço pago pelo consumidor",
+      "breve": "Preço por unidade pago por quem compra.",
+      "contexto": "Corresponde à demanda avaliada na quantidade transacionada.",
+      "unidade": "R$/unidade",
+      "relacao": "P_C = a − bQₜ se Qₜ > 0",
+      "fonte": "Inventário GEI-01, m01.preco_consumidor."
+    },
+    "m01.preco_produtor": {
+      "formas": ["PP", "P_P"],
+      "nome": "Preço líquido recebido pelo produtor",
+      "breve": "Preço por unidade que o vendedor recebe, líquido do imposto.",
+      "contexto": "Com comércio, corresponde à oferta avaliada em Qₜ. Sem imposto, coincide com o preço pago.",
+      "unidade": "R$/unidade",
+      "relacao": "P_P = c + dQₜ se Qₜ > 0",
+      "fonte": "Inventário GEI-01, m01.preco_produtor."
+    },
     "m01.excedente_consumidor": {
       "formas": [
         "EC"
@@ -31,7 +49,7 @@
       "breve": "Diferença entre a disposição a pagar e o gasto dos consumidores nas unidades compradas.",
       "contexto": "Para comparar antes e depois do imposto, use a quantidade negociada de cada equilíbrio.",
       "unidade": "R$/período",
-      "relacao": "ECₜ = bQₜ²/2",
+      "relacao": "ECⱼ = bQⱼ²/2, com j = 0 ou t",
       "fonte": "Arquitetura Funcional e Matemática M01 v1.1. Inventário GEI-01, m01.excedente_consumidor."
     },
     "m01.excedente_produtor": {
@@ -42,7 +60,7 @@
       "breve": "Receita dos produtores acima do custo variável das unidades vendidas.",
       "contexto": "Usa o preço líquido recebido pelo produtor. O excedente não deduz custos fixos.",
       "unidade": "R$/período",
-      "relacao": "EPₜ = dQₜ²/2",
+      "relacao": "EPⱼ = dQⱼ²/2, com j = 0 ou t",
       "fonte": "Arquitetura Funcional e Matemática M01 v1.1. Inventário GEI-01, m01.excedente_produtor."
     },
     "m01.arrecadacao": {
@@ -68,6 +86,809 @@
       "unidade": "R$/período",
       "relacao": "PM = ET₀ − ETₜ",
       "fonte": "Arquitetura Funcional e Matemática M01 v1.1. Inventário GEI-01, m01.peso_morto."
+    },
+    "m02.quantidade": {
+      "formas": [
+        "Q"
+      ],
+      "nome": "Quantidade avaliada",
+      "breve": "Volume de produção ou mercado avaliado pelo modelo.",
+      "contexto": "No A, Q pode ser uma escolha individual ou uma quantidade fixa comparada. No B, os resultados dependem do regime.",
+      "fonte": "Inventário GEI-01, m02.quantidade.",
+      "unidade": "unidades"
+    },
+    "m02.demanda": {
+      "formas": [
+        "P_D"
+      ],
+      "nome": "Demanda inversa",
+      "breve": "Preço uniforme associado à quantidade vendida.",
+      "contexto": "O preço da curva em Q=0 é um intercepto. O preço transacionado só se aplica havendo comércio de equilíbrio.",
+      "fonte": "Inventário GEI-01, m02.demanda.",
+      "unidade": "u.m./unidade"
+    },
+    "m02.quantidade_maxima": {
+      "formas": [
+        "Qmax"
+      ],
+      "nome": "Limite superior de quantidade",
+      "breve": "Quantidade em que a demanda inversa atinge preço zero.",
+      "contexto": "Na comparação A, a quantidade fixa deve caber no domínio dos dois cenários e as curvas conservam seus próprios limites.",
+      "fonte": "Inventário GEI-01, m02.quantidade_maxima.",
+      "unidade": "unidades"
+    },
+    "m02.receita_total": {
+      "formas": [
+        "RT"
+      ],
+      "nome": "Receita total",
+      "breve": "Preço uniforme vezes quantidade vendida.",
+      "contexto": "A receita tem máximo próprio no A, que em geral difere do máximo do lucro.",
+      "fonte": "Inventário GEI-01, m02.receita_total.",
+      "unidade": "u.m."
+    },
+    "m02.receita_marginal": {
+      "formas": [
+        "RMg"
+      ],
+      "nome": "Receita marginal",
+      "breve": "Variação local da receita com a quantidade.",
+      "contexto": "Pode ser negativa no domínio explorado. Para ótimo interior monopolista, compara-se com CMg.",
+      "fonte": "Inventário GEI-01, m02.receita_marginal.",
+      "unidade": "u.m./unidade"
+    },
+    "m02.custo_marginal": {
+      "formas": [
+        "CMg"
+      ],
+      "nome": "Custo marginal",
+      "breve": "Variação local do custo variável com Q.",
+      "contexto": "No B, é a curva agregada comum, que representa oferta da indústria sob concorrência.",
+      "fonte": "Inventário GEI-01, m02.custo_marginal.",
+      "unidade": "u.m./unidade"
+    },
+    "m02.custo_fixo": {
+      "formas": [
+        "CF"
+      ],
+      "nome": "Custo fixo comprometido",
+      "breve": "Encargo fixo imputado ao período no experimento A.",
+      "contexto": "Entra em CT mesmo com produção zero. B não tem esse controle.",
+      "fonte": "Inventário GEI-01, m02.custo_fixo.",
+      "unidade": "u.m."
+    },
+    "m02.custo_variavel": {
+      "formas": [
+        "CV"
+      ],
+      "nome": "Custo variável",
+      "breve": "Parcela de custo associada à quantidade produzida.",
+      "contexto": "A parte quadrática decorre do custo marginal crescente. Excedente do produtor deduz custo variável.",
+      "fonte": "Inventário GEI-01, m02.custo_variavel.",
+      "unidade": "u.m."
+    },
+    "m02.custo_total": {
+      "formas": [
+        "CT"
+      ],
+      "nome": "Custo total da firma",
+      "breve": "Soma de custo fixo e variável no experimento A.",
+      "contexto": "A expressão é usada no lucro da firma avaliada e o encargo fixo não altera o ótimo condicionado ao período.",
+      "fonte": "Inventário GEI-01, m02.custo_total.",
+      "unidade": "u.m."
+    },
+    "m02.lucro_firma": {
+      "formas": [
+        "π"
+      ],
+      "nome": "Lucro da firma",
+      "breve": "Receita menos custo total da produção avaliada.",
+      "contexto": "A interpretação econômica requer custos de oportunidade pertinentes. Na origem, o resultado incorpora CF.",
+      "fonte": "Inventário GEI-01, m02.lucro_firma.",
+      "unidade": "u.m."
+    },
+    "m02.quantidade_receita": {
+      "formas": [
+        "Q_R"
+      ],
+      "nome": "Quantidade de receita máxima",
+      "breve": "Produção que maximiza a receita total no A.",
+      "contexto": "É uma decisão de receita, determinada pela demanda. A escolha de lucro incorpora o custo marginal.",
+      "fonte": "Inventário GEI-01, m02.quantidade_receita.",
+      "unidade": "unidades"
+    },
+    "m02.quantidade_monopolio": {
+      "formas": [
+        "Q_M"
+      ],
+      "nome": "Quantidade de lucro máximo monopolista",
+      "breve": "Quantidade ótima de produção da firma monopolista.",
+      "contexto": "No A é resultado do cenário avaliado, atualizado por cenário na perspectiva ótima. No B é a quantidade do regime M. Pode ser zero na fronteira.",
+      "fonte": "Inventário GEI-01, m02.quantidade_monopolio.",
+      "unidade": "unidades"
+    },
+    "m02.diferenca_marginal": {
+      "formas": [
+        "RMg − CMg"
+      ],
+      "nome": "Diferença marginal",
+      "breve": "Variação local do lucro por unidade adicional.",
+      "contexto": "Sinal positivo ou negativo indica direção local no interior. Igualdade na fronteira não implica ótimo interior. Proximidade numérica segue critério próprio.",
+      "fonte": "Inventário GEI-01, m02.diferenca_marginal.",
+      "unidade": "u.m./unidade"
+    },
+    "m02.quantidade_fixa": {
+      "formas": [
+        "QF"
+      ],
+      "nome": "Quantidade comum da comparação",
+      "breve": "Produção avaliada sob os dois conjuntos de parâmetros de A.",
+      "contexto": "Pertence à interseção dos domínios. A perspectiva de decisões ótimas utiliza Q_M de cada cenário e conserva a quantidade fixa armazenada.",
+      "fonte": "Inventário GEI-01, m02.quantidade_fixa.",
+      "unidade": "unidades"
+    },
+    "m02.delta_cenario": {
+      "formas": [
+        "ΔRT",
+        "ΔCT",
+        "ΔCF",
+        "Δπ",
+        "ΔQ"
+      ],
+      "nome": "Variação entre cenários",
+      "breve": "Valor Atual menos valor da Referência.",
+      "contexto": "A referência é congelada. A unidade acompanha a grandeza, e o sinal indica a direção da diferença.",
+      "fonte": "Inventário GEI-01, m02.delta_cenario.",
+      "unidade": "unidade da grandeza"
+    },
+    "m02.regimes": {
+      "formas": [
+        "C",
+        "M"
+      ],
+      "nome": "Regimes de mercado",
+      "breve": "C identifica concorrência e M identifica monopólio.",
+      "contexto": "O experimento compara regras de decisão sob condições produtivas e de demanda equivalentes.",
+      "fonte": "Inventário GEI-01, m02.regimes."
+    },
+    "m02.quantidade_concorrencia": {
+      "formas": [
+        "Q_C"
+      ],
+      "nome": "Quantidade competitiva",
+      "breve": "Produção de equilíbrio no regime concorrencial.",
+      "contexto": "Com a>c, preço iguala o custo marginal agregado. Com a≤c, a quantidade de equilíbrio é zero.",
+      "fonte": "Inventário GEI-01, m02.quantidade_concorrencia.",
+      "unidade": "unidades"
+    },
+    "m02.preco_concorrencia": {
+      "formas": [
+        "PC"
+      ],
+      "nome": "Preço de transação competitivo",
+      "breve": "Preço pago no equilíbrio com comércio sob concorrência.",
+      "contexto": "É lido na demanda em Q_C positivo e coincide com CMg(Q_C) nesse caso. Sem comércio, preço transacionado não se aplica.",
+      "fonte": "Inventário GEI-01, m02.preco_concorrencia.",
+      "unidade": "u.m./unidade"
+    },
+    "m02.preco_monopolio": {
+      "formas": [
+        "P_M"
+      ],
+      "nome": "Preço de transação monopolista",
+      "breve": "Preço uniforme do monopólio quando há comércio.",
+      "contexto": "É determinado pela demanda em Q_M. No interior, está acima de CMg(Q_M).",
+      "fonte": "Inventário GEI-01, m02.preco_monopolio.",
+      "unidade": "u.m./unidade"
+    },
+    "m02.delta_regime": {
+      "formas": [
+        "ΔQ",
+        "ΔP",
+        "ΔEC",
+        "ΔEP",
+        "ΔET"
+      ],
+      "nome": "Variação entre regimes",
+      "breve": "Valor no Monopólio menos valor na Concorrência.",
+      "contexto": "Percentual usa base competitiva quando definida e não nula. Ausência de preço transacionado torna ΔP inaplicável.",
+      "fonte": "Inventário GEI-01, m02.delta_regime.",
+      "unidade": "unidade da grandeza"
+    },
+    "m02.excedente_consumidor": {
+      "formas": [
+        "EC"
+      ],
+      "nome": "Excedente do consumidor",
+      "breve": "Disposição a pagar agregada acima do gasto ao preço do regime.",
+      "contexto": "É calculado sobre a quantidade comercializada e pode ser comparado entre C e M.",
+      "fonte": "Inventário GEI-01, m02.excedente_consumidor.",
+      "unidade": "u.m."
+    },
+    "m02.excedente_produtor": {
+      "formas": [
+        "EP"
+      ],
+      "nome": "Excedente do produtor",
+      "breve": "Receita acima do custo variável agregado do regime.",
+      "contexto": "É uma medida dos produtores. A diferença de lucro líquido coincide com a de EP se os encargos fixos agregados forem idênticos.",
+      "fonte": "Inventário GEI-01, m02.excedente_produtor.",
+      "unidade": "u.m."
+    },
+    "m02.excedente_total": {
+      "formas": [
+        "ET"
+      ],
+      "nome": "Excedente total do regime",
+      "breve": "Soma dos excedentes de consumidores e produtores.",
+      "contexto": "Sua interpretação como bem-estar monetário exige as hipóteses do modelo e igual peso por unidade monetária.",
+      "fonte": "Inventário GEI-01, m02.excedente_total.",
+      "unidade": "u.m."
+    },
+    "m02.transferencia": {
+      "formas": [
+        "T"
+      ],
+      "nome": "Transferência entre consumidores e produtores",
+      "breve": "Excedente redistribuído nas unidades ainda vendidas pelo monopólio.",
+      "contexto": "Aplica o diferencial de preço ao volume monopolista. Em equilíbrio sem comércio a decomposição é nula.",
+      "fonte": "Inventário GEI-01, m02.transferencia.",
+      "unidade": "u.m."
+    },
+    "m02.perda_consumidor": {
+      "formas": [
+        "L_C"
+      ],
+      "nome": "Perda nas trocas eliminadas para consumidores",
+      "breve": "Parcela do peso morto atribuída à perda de excedente dos consumidores nas unidades eliminadas.",
+      "contexto": "Não inclui a transferência T das unidades que continuam vendidas.",
+      "fonte": "Inventário GEI-01, m02.perda_consumidor.",
+      "unidade": "u.m."
+    },
+    "m02.perda_produtor": {
+      "formas": [
+        "L_P"
+      ],
+      "nome": "Perda nas trocas eliminadas para produtores",
+      "breve": "Parcela do peso morto atribuída aos produtores nas unidades eliminadas.",
+      "contexto": "A magnitude depende de s. A partição só é igual à dos consumidores em casos específicos.",
+      "fonte": "Inventário GEI-01, m02.perda_produtor.",
+      "unidade": "u.m."
+    },
+    "m02.peso_morto": {
+      "formas": [
+        "DWL"
+      ],
+      "nome": "Peso morto do monopólio",
+      "breve": "Excedente total da concorrência que deixa de ser realizado sob monopólio.",
+      "contexto": "Soma L_C e L_P. Um resultado zero sem comércio não demonstra equivalência geral entre regimes.",
+      "fonte": "Inventário GEI-01, m02.peso_morto.",
+      "unidade": "u.m."
+    },
+    "m02.encargos_lucro_regime": {
+      "formas": [
+        "Π_M",
+        "Π_C"
+      ],
+      "nome": "Lucros e encargos fixos agregados dos regimes",
+      "breve": "Símbolos da identidade condicional de variação do lucro líquido.",
+      "contexto": "Encargos idênticos permitem ligar a diferença de lucro à de EP. O painel B não oferece CF ou alteração desses encargos.",
+      "fonte": "Inventário GEI-01, m02.encargos_lucro_regime.",
+      "unidade": "u.m."
+    },
+    "m01.preco_inicial": {
+      "formas": [
+        "P₀"
+      ],
+      "nome": "Preço inicial",
+      "breve": "Preço de equilíbrio sem imposto.",
+      "contexto": "Pago e recebido coincidem nesse equilíbrio. É o preço usado nas elasticidades iniciais.",
+      "fonte": "Inventário GEI-01, m01.preco_inicial.",
+      "unidade": "R$/unidade",
+      "relacao": "P_0=P_S(Q_0)=P_D(Q_0)"
+    },
+    "m01.excedente_total": {
+      "formas": [
+        "ET₀",
+        "ETₜ"
+      ],
+      "nome": "Excedente total",
+      "breve": "Soma dos excedentes privados e da arrecadação no cenário.",
+      "contexto": "Representa o saldo monetário do modelo com peso igual por unidade monetária. Na base sem tributo, soma EC₀ e EP₀.",
+      "fonte": "Inventário GEI-01, m01.excedente_total.",
+      "unidade": "R$/período",
+      "relacao": "ET_t=EC_t+EP_t+R_t"
+    },
+    "m01.limiar_proibitivo": {
+      "formas": [
+        "a − c"
+      ],
+      "nome": "Limiar do imposto proibitivo",
+      "breve": "Imposto unitário a partir do qual as transações cessam.",
+      "contexto": "No limiar, a e c são preços de reserva no limite. Acima dele, as fórmulas interiores de repasse e de perda não se extrapolam.",
+      "fonte": "Inventário GEI-01, m01.limiar_proibitivo.",
+      "unidade": "R$/unidade",
+      "relacao": "Q_t=0 se t≥a−c"
+    },
+    "m03.bem_x": {
+      "formas": [
+        "X"
+      ],
+      "nome": "Quantidade do bem X",
+      "breve": "Primeira coordenada de uma cesta de consumo.",
+      "contexto": "Pode representar cesta manual ou calculada conforme o rótulo. Os bens são divisíveis e não negativos.",
+      "fonte": "Inventário GEI-01, m03.bem_x.",
+      "unidade": "unidades do bem X"
+    },
+    "m03.bem_y": {
+      "formas": [
+        "Y"
+      ],
+      "nome": "Quantidade do bem Y",
+      "breve": "Segunda coordenada de uma cesta de consumo.",
+      "contexto": "Pode representar cesta manual ou calculada conforme o rótulo. Os bens são divisíveis e não negativos.",
+      "fonte": "Inventário GEI-01, m03.bem_y.",
+      "unidade": "unidades do bem Y"
+    },
+    "m03.preco_x": {
+      "formas": [
+        "P_X"
+      ],
+      "nome": "Preço unitário do bem X",
+      "breve": "Valor monetário necessário para uma unidade de X.",
+      "contexto": "Integra a restrição orçamentária. No B, os índices 0 e 1 distinguem preços da referência e atuais.",
+      "fonte": "Inventário GEI-01, m03.preco_x.",
+      "unidade": "R$/unidade de X",
+      "relacao": "G=P_XX+P_YY"
+    },
+    "m03.preco_y": {
+      "formas": [
+        "P_Y"
+      ],
+      "nome": "Preço unitário do bem Y",
+      "breve": "Valor monetário necessário para uma unidade de Y.",
+      "contexto": "Integra a restrição orçamentária. No B, os índices 0 e 1 distinguem referência e situação atual.",
+      "fonte": "Inventário GEI-01, m03.preco_y.",
+      "unidade": "R$/unidade de Y",
+      "relacao": "G=P_XX+P_YY"
+    },
+    "m03.renda": {
+      "formas": [
+        "R"
+      ],
+      "nome": "Renda disponível",
+      "breve": "Orçamento nominal do consumidor para os dois bens.",
+      "contexto": "Limita o gasto da cesta. Na comparação A é comum aos consumidores. No B pode variar entre referência e atual, afetando a elegibilidade de Hicks.",
+      "fonte": "Inventário GEI-01, m03.renda.",
+      "unidade": "R$",
+      "relacao": "P_XX+P_YY≤R"
+    },
+    "m03.preferencia_cd": {
+      "formas": [
+        "α"
+      ],
+      "nome": "Pesos de preferência Cobb–Douglas",
+      "breve": "Expoentes que determinam o peso relativo de cada bem.",
+      "contexto": "São parcelas da despesa ótima no modelo interior, com 0<α<1. No A comparativo, α_A e α_B podem diferir com o mesmo orçamento.",
+      "fonte": "Inventário GEI-01, m03.preferencia_cd.",
+      "unidade": "fração ou %",
+      "relacao": "U=X^αY^(1−α)"
+    },
+    "m03.utilidade_cd": {
+      "formas": [
+        "U(X,Y)",
+        "U₀",
+        "U(A)",
+        "U(C)"
+      ],
+      "nome": "Utilidade ordinal Cobb–Douglas",
+      "breve": "Índice para ordenar cestas sob as mesmas preferências.",
+      "contexto": "Seu valor numérico não mede variação monetária de bem-estar. U₀ é o nível inicial alvo da compensação de Hicks.",
+      "fonte": "Inventário GEI-01, m03.utilidade_cd.",
+      "unidade": "índice ordinal",
+      "relacao": "U(X,Y)=X^αY^(1−α)"
+    },
+    "m03.utilidade_substitutos": {
+      "formas": [
+        "U(X,Y)"
+      ],
+      "nome": "Utilidade de substitutos perfeitos",
+      "breve": "Índice em que uma unidade de um bem substitui uma unidade do outro no modelo adotado.",
+      "contexto": "A escolha ótima concentra despesa no bem mais barato. Preços iguais tornam ótimo o segmento orçamentário inteiro.",
+      "fonte": "Inventário GEI-01, m03.utilidade_substitutos.",
+      "unidade": "índice ordinal",
+      "relacao": "U=X+Y"
+    },
+    "m03.utilidade_complementares": {
+      "formas": [
+        "U(X,Y)"
+      ],
+      "nome": "Utilidade de complementares perfeitos",
+      "breve": "Índice determinado pela menor das duas quantidades.",
+      "contexto": "A cesta ótima é a quina em proporção 1:1. Elevar isoladamente o bem abundante mantém o índice.",
+      "fonte": "Inventário GEI-01, m03.utilidade_complementares.",
+      "unidade": "índice ordinal",
+      "relacao": "U=min(X,Y)"
+    },
+    "m03.cesta_manual": {
+      "formas": [
+        "Xₘ",
+        "Yₘ"
+      ],
+      "nome": "Coordenadas da cesta manual",
+      "breve": "Quantidades escolhidas pelo usuário para consulta.",
+      "contexto": "O gráfico e os campos representam o mesmo objeto. A cesta pode ser viável com sobra, sobre a fronteira ou inviável.",
+      "fonte": "Inventário GEI-01, m03.cesta_manual.",
+      "unidade": "unidades de cada bem"
+    },
+    "m03.gasto_cesta": {
+      "formas": [
+        "Gₘ"
+      ],
+      "nome": "Gasto da cesta manual",
+      "breve": "Custo monetário das quantidades escolhidas.",
+      "contexto": "É calculado mesmo se a cesta extrapola a renda. O saldo permite identificar sua condição orçamentária.",
+      "fonte": "Inventário GEI-01, m03.gasto_cesta.",
+      "unidade": "R$",
+      "relacao": "G_m=P_XX_m+P_YY_m"
+    },
+    "m03.saldo_cesta": {
+      "formas": [
+        "R − Gₘ"
+      ],
+      "nome": "Saldo da cesta manual",
+      "breve": "Diferença entre renda e custo da cesta manual.",
+      "contexto": "Positivo indica sobra, zero indica fronteira e negativo indica custo superior ao orçamento.",
+      "fonte": "Inventário GEI-01, m03.saldo_cesta.",
+      "unidade": "R$",
+      "relacao": "R−G_m"
+    },
+    "m03.interceptos": {
+      "formas": [
+        "interceptos"
+      ],
+      "nome": "Interceptos do orçamento",
+      "breve": "Máximos de cada bem ao dedicar-lhe toda a renda.",
+      "contexto": "Os dois interceptos delimitam a fronteira linear com preços e renda positivos.",
+      "fonte": "Inventário GEI-01, m03.interceptos.",
+      "unidade": "unidades do bem correspondente"
+    },
+    "m03.consumidores": {
+      "formas": [
+        "A",
+        "B"
+      ],
+      "nome": "Consumidores da comparação",
+      "breve": "Rótulos dos perfis de preferência do experimento A comparativo.",
+      "contexto": "Ambos compartilham os mesmos preços e renda. A comparação de utilidades entre pessoas não é autorizada.",
+      "fonte": "Inventário GEI-01, m03.consumidores."
+    },
+    "m03.diferenca_cestas": {
+      "formas": [
+        "ΔX",
+        "ΔY"
+      ],
+      "nome": "Diferenças entre cestas ótimas",
+      "breve": "Quantidade do consumidor B menos quantidade do consumidor A por bem.",
+      "contexto": "Compara decisões sob renda e preços comuns e preferências distintas. Sinal é direcional.",
+      "fonte": "Inventário GEI-01, m03.diferenca_cestas.",
+      "unidade": "unidades de cada bem",
+      "relacao": "ΔX=X_B*−X_A* e ΔY=Y_B*−Y_A*"
+    },
+    "m03.diferenca_gastos": {
+      "formas": [
+        "B − A"
+      ],
+      "nome": "Diferença monetária de gasto por bem",
+      "breve": "Gasto ótimo de B menos gasto ótimo de A com cada bem.",
+      "contexto": "Sob preço e renda comuns e orçamento esgotado, um aumento de gasto com um bem é compensado no outro.",
+      "fonte": "Inventário GEI-01, m03.diferenca_gastos.",
+      "unidade": "R$",
+      "relacao": "P_X(X_B*−X_A*) e P_Y(Y_B*−Y_A*)"
+    },
+    "m03.cesta_referencia": {
+      "formas": [
+        "A"
+      ],
+      "nome": "Cesta ótima na referência",
+      "breve": "Solução calculada com preços, renda e preferências da referência fixada.",
+      "contexto": "Permanece como base da comparação e pode ser reavaliada aos preços atuais para observar a recompra.",
+      "fonte": "Inventário GEI-01, m03.cesta_referencia.",
+      "unidade": "par de quantidades",
+      "relacao": "A=(X_0*,Y_0*)"
+    },
+    "m03.cesta_atual": {
+      "formas": [
+        "C"
+      ],
+      "nome": "Cesta ótima atual",
+      "breve": "Solução calculada sob renda e preços atuais.",
+      "contexto": "A diferença C−A descreve a mudança total. As preferências são mantidas fixas no experimento B.",
+      "fonte": "Inventário GEI-01, m03.cesta_atual.",
+      "unidade": "par de quantidades",
+      "relacao": "C=(X_1*,Y_1*)"
+    },
+    "m03.recompra": {
+      "formas": [
+        "G₁(A)"
+      ],
+      "nome": "Custo de recompra da referência",
+      "breve": "Gasto necessário para comprar hoje a cesta antiga A.",
+      "contexto": "Mantém as quantidades originais de A e aplica os preços atuais para avaliar acessibilidade.",
+      "fonte": "Inventário GEI-01, m03.recompra.",
+      "unidade": "R$",
+      "relacao": "G_1(A)=P_{X,1}X_0*+P_{Y,1}Y_0*"
+    },
+    "m03.saldo_recompra": {
+      "formas": [
+        "S₁(A)"
+      ],
+      "nome": "Saldo de recompra",
+      "breve": "Renda atual menos o custo de comprar a cesta de referência.",
+      "contexto": "Um saldo negativo indica que a cesta antiga fica fora do orçamento atual.",
+      "fonte": "Inventário GEI-01, m03.saldo_recompra.",
+      "unidade": "R$",
+      "relacao": "S_1(A)=R_1−G_1(A)"
+    },
+    "m03.cesta_hicks": {
+      "formas": [
+        "H"
+      ],
+      "nome": "Cesta compensada de Hicks",
+      "breve": "Cesta de menor despesa aos preços atuais que conserva a utilidade de A.",
+      "contexto": "É um estado contrafactual, restrito no LCE a preços alterados com renda nominal e preferências constantes e cálculo conclusivo.",
+      "fonte": "Inventário GEI-01, m03.cesta_hicks.",
+      "unidade": "par de quantidades",
+      "relacao": "H=(αe/P_X^1,(1−α)e/P_Y^1)"
+    },
+    "m03.despesa_hicks": {
+      "formas": [
+        "e"
+      ],
+      "nome": "Despesa mínima compensada",
+      "breve": "Menor gasto aos preços atuais para alcançar a utilidade inicial.",
+      "contexto": "É o orçamento contrafactual usado para localizar H na decomposição finita.",
+      "fonte": "Inventário GEI-01, m03.despesa_hicks.",
+      "unidade": "R$",
+      "relacao": "e(p¹,U₀)=U₀(P_X^1)^α(P_Y^1)^(1−α)/(α^α(1−α)^(1−α))"
+    },
+    "m03.efeito_substituicao": {
+      "formas": [
+        "ES"
+      ],
+      "nome": "Efeito substituição de Hicks",
+      "breve": "Mudança de quantidades entre A e H, com utilidade inicial mantida.",
+      "contexto": "A decomposição registra as componentes dos dois bens. A seta descreve comparação analítica.",
+      "fonte": "Inventário GEI-01, m03.efeito_substituicao.",
+      "unidade": "unidades de cada bem",
+      "relacao": "ES=H−A"
+    },
+    "m03.efeito_renda": {
+      "formas": [
+        "ER"
+      ],
+      "nome": "Efeito renda de Hicks",
+      "breve": "Mudança de quantidades entre a cesta compensada H e a cesta atual C.",
+      "contexto": "Mantém os preços atuais e compara o orçamento compensado com a situação de renda nominal vigente.",
+      "fonte": "Inventário GEI-01, m03.efeito_renda.",
+      "unidade": "unidades de cada bem",
+      "relacao": "ER=C−H"
+    },
+    "m03.efeito_total": {
+      "formas": [
+        "ET"
+      ],
+      "nome": "Efeito total sobre a cesta",
+      "breve": "Variação das quantidades ótimas entre referência e atual.",
+      "contexto": "Na decomposição elegível, soma ES e ER por bem. O efeito total pode ser zero para um bem embora os componentes se compensem.",
+      "fonte": "Inventário GEI-01, m03.efeito_total.",
+      "unidade": "unidades de cada bem",
+      "relacao": "ET=C−A=ES+ER"
+    },
+    "m04a.ganho": {
+      "formas": [
+        "G"
+      ],
+      "nome": "Ganho bruto de coordenação",
+      "breve": "Benefício bruto de cada empresa quando as duas investem.",
+      "contexto": "O pagamento líquido de investir em conjunto deduz o custo comum do investimento.",
+      "fonte": "Inventário GEI-01, m04a.ganho.",
+      "unidade": "unidades do modelo",
+      "relacao": "u_i(I,I)=G−c_A"
+    },
+    "m04a.custo_investimento": {
+      "formas": [
+        "c_A"
+      ],
+      "nome": "Custo comum de investir",
+      "breve": "Custo assumido por qualquer empresa ao investir.",
+      "contexto": "O índice A identifica o núcleo, e ambas as empresas pagam o mesmo custo quando investem. O custo pode ser zero.",
+      "fonte": "Inventário GEI-01, m04a.custo_investimento.",
+      "unidade": "unidades do modelo",
+      "relacao": "u_i(I,N)=−c_A"
+    },
+    "m04a.crenca": {
+      "formas": [
+        "p"
+      ],
+      "nome": "Crença de investimento da outra empresa",
+      "breve": "Probabilidade subjetiva atribuída à ação Investir da outra empresa.",
+      "contexto": "É parâmetro da decisão sob expectativa. Uma estratégia mista de equilíbrio é um conceito derivado, quando há solução interior.",
+      "fonte": "Inventário GEI-01, m04a.crenca.",
+      "unidade": "fração ou %",
+      "relacao": "ΔU(p)=pG−c_A"
+    },
+    "m04a.limiar": {
+      "formas": [
+        "p_ind"
+      ],
+      "nome": "Limiar de indiferença",
+      "breve": "Crença para a qual investir e não investir têm o mesmo pagamento esperado.",
+      "contexto": "A razão é admissível como probabilidade se pertence a [0,1]. Um equilíbrio misto interior requer 0<c_A<G.",
+      "fonte": "Inventário GEI-01, m04a.limiar.",
+      "unidade": "fração ou %",
+      "relacao": "p_ind=c_A/G"
+    },
+    "m04a.distancia_limiar": {
+      "formas": [
+        "p − p_ind"
+      ],
+      "nome": "Diferença exata em relação ao limiar",
+      "breve": "Crença escolhida menos a crença de indiferença.",
+      "contexto": "O sinal separa as respostas e pode aparecer em texto mesmo quando o gráfico é suspenso por falta de resolução visual.",
+      "fonte": "Inventário GEI-01, m04a.distancia_limiar.",
+      "unidade": "fração",
+      "relacao": "p−c_A/G"
+    },
+    "m04a.diferenca_pagamento": {
+      "formas": [
+        "ΔU(p)"
+      ],
+      "nome": "Vantagem esperada de investir",
+      "breve": "Pagamento esperado de Investir menos o de Não investir.",
+      "contexto": "É positiva acima do limiar admissível, negativa abaixo e zero na indiferença. Não investir tem pagamento zero no modelo.",
+      "fonte": "Inventário GEI-01, m04a.diferenca_pagamento.",
+      "unidade": "unidades do modelo",
+      "relacao": "ΔU(p)=pG−c_A"
+    },
+    "m04a.acoes": {
+      "formas": [
+        "I",
+        "N"
+      ],
+      "nome": "Investir e Não investir",
+      "breve": "Ações possíveis de cada empresa na coordenação.",
+      "contexto": "Formam quatro perfis puros. A leitura do pagamento exige distinguir ação própria e da outra empresa.",
+      "fonte": "Inventário GEI-01, m04a.acoes."
+    },
+    "m04a.firmas": {
+      "formas": [
+        "A",
+        "B"
+      ],
+      "nome": "Empresas da coordenação",
+      "breve": "Jogadoras simétricas do Núcleo A.",
+      "contexto": "A ordem dos pagamentos é A, B. As escolhas podem diferir embora os parâmetros de custo e benefício sejam comuns.",
+      "fonte": "Inventário GEI-01, m04a.firmas."
+    },
+    "m04a.nash": {
+      "formas": [
+        "Nash"
+      ],
+      "nome": "Equilíbrio de Nash do jogo de coordenação",
+      "breve": "Perfil em que cada estratégia é melhor resposta à outra.",
+      "contexto": "Na matriz, um equilíbrio puro é estrito se as respostas forem únicas. Uma solução mista interior tem domínio próprio.",
+      "fonte": "Inventário GEI-01, m04a.nash."
+    },
+    "m04b.quantidade_a": {
+      "formas": [
+        "q_A"
+      ],
+      "nome": "Quantidade da empresa A",
+      "breve": "Produção individual da empresa A.",
+      "contexto": "Pode ser escolhida manualmente, avaliada como resposta condicional ou calculada no equilíbrio. O rótulo identifica qual situação é exibida.",
+      "fonte": "Inventário GEI-01, m04b.quantidade_a.",
+      "unidade": "unidades do modelo",
+      "relacao": "Q=q_A+q_B"
+    },
+    "m04b.quantidade_b": {
+      "formas": [
+        "q_B"
+      ],
+      "nome": "Quantidade da empresa B",
+      "breve": "Produção individual da empresa B.",
+      "contexto": "A escolha da rival afeta o preço de mercado e a melhor resposta da empresa.",
+      "fonte": "Inventário GEI-01, m04b.quantidade_b.",
+      "unidade": "unidades do modelo",
+      "relacao": "Q=q_A+q_B"
+    },
+    "m04b.quantidade_total": {
+      "formas": [
+        "Q"
+      ],
+      "nome": "Quantidade total de Cournot",
+      "breve": "Soma das produções de A e B.",
+      "contexto": "A demanda inversa usa o total para obter um preço comum. O plano estratégico elege q_A e q_B como eixos.",
+      "fonte": "Inventário GEI-01, m04b.quantidade_total.",
+      "unidade": "unidades do modelo",
+      "relacao": "Q=q_A+q_B"
+    },
+    "m04b.preco": {
+      "formas": [
+        "P(Q)"
+      ],
+      "nome": "Preço do modelo de Cournot",
+      "breve": "Preço comum obtido da demanda inversa truncada em zero.",
+      "contexto": "Quando Q=0, o intercepto é um parâmetro e não um preço realizado. Preço zero pode ocorrer em produção hipotética positiva no trecho truncado.",
+      "fonte": "Inventário GEI-01, m04b.preco.",
+      "unidade": "u.m./unidade",
+      "relacao": "P(Q)=max(0,a−bQ)"
+    },
+    "m04b.intercepto_demanda": {
+      "formas": [
+        "a"
+      ],
+      "nome": "Intercepto da demanda",
+      "breve": "Valor da demanda inversa em Q=0.",
+      "contexto": "Se a≤c, o equilíbrio é a origem. Um valor elevado de a sozinho não é evidência de preço transacionado.",
+      "fonte": "Inventário GEI-01, m04b.intercepto_demanda.",
+      "unidade": "u.m./unidade",
+      "relacao": "P(0)=a"
+    },
+    "m04b.custo_comum": {
+      "formas": [
+        "c"
+      ],
+      "nome": "Custo marginal comum",
+      "breve": "Custo constante de cada unidade produzida por qualquer empresa.",
+      "contexto": "A V05 usa c na interface e preserva c_B internamente e na especificação, mantendo a mesma simetria entre A e B.",
+      "fonte": "Inventário GEI-01, m04b.custo_comum.",
+      "unidade": "u.m./unidade",
+      "relacao": "C_i(q_i)=cq_i"
+    },
+    "m04b.lucro_individual": {
+      "formas": [
+        "πᵢ"
+      ],
+      "nome": "Lucro da empresa i",
+      "breve": "Margem preço menos custo multiplicada pela produção própria.",
+      "contexto": "Cada empresa maximiza seu lucro mantendo a produção da outra fixa. No trecho com preço zero, produção positiva gera custo e receita nula.",
+      "fonte": "Inventário GEI-01, m04b.lucro_individual.",
+      "unidade": "u.m.",
+      "relacao": "π_i=(P(Q)−c)q_i"
+    },
+    "m04b.lucros_totais": {
+      "formas": [
+        "lucro conjunto"
+      ],
+      "nome": "Soma dos lucros das duas empresas",
+      "breve": "Resultado agregado das duas produções sob o preço comum.",
+      "contexto": "A noção de maximizar a soma considera o efeito de cada produção no lucro da rival. A referência de Nash usa duas melhores respostas individuais.",
+      "fonte": "Inventário GEI-01, m04b.lucros_totais.",
+      "unidade": "u.m.",
+      "relacao": "π_A+π_B"
+    },
+    "m04b.reacao": {
+      "formas": [
+        "BR_i(q_j)"
+      ],
+      "nome": "Melhor resposta condicional",
+      "breve": "Quantidade de i que maximiza seu lucro dada a quantidade de j.",
+      "contexto": "Pode ser zero. Compara escolha manual e alternativa unilateral sem mover a quantidade da rival.",
+      "fonte": "Inventário GEI-01, m04b.reacao.",
+      "unidade": "unidades do modelo",
+      "relacao": "BR_i(q_j)=max(0,(a−c−bq_j)/(2b))"
+    },
+    "m04b.equilibrio": {
+      "formas": [
+        "Nash"
+      ],
+      "nome": "Quantidades de equilíbrio de Nash",
+      "breve": "Produções que são melhores respostas simultâneas.",
+      "contexto": "Há simetria. Se a≤c, ambas são nulas. O equilíbrio calculado é distinto do perfil manual, ainda que coincidam.",
+      "fonte": "Inventário GEI-01, m04b.equilibrio.",
+      "unidade": "unidades do modelo",
+      "relacao": "q_A*=q_B*=max(0,(a−c)/(3b))"
     }
   }
 }

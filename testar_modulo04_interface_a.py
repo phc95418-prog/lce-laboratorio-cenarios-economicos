@@ -155,8 +155,8 @@ class InterfaceA(TestCase):
         self.clicar(chave="m04_a_celula_referencia_NI")
         for cenario in ("atual", "referencia"):
             self.assertIn("Selecionado", self.celulas(cenario)["NI"])
-        self.assertIn("B recebe −2", self.conteudo())
-        self.assertIn("B recebe −6", self.conteudo())
+        self.assertIn("$B$ recebe −2", self.conteudo())
+        self.assertIn("$B$ recebe −6", self.conteudo())
         antes = self.cenario
         self.clicar(rotulo="Substituir referência")
         self.assertEqual(self.cenario, antes)

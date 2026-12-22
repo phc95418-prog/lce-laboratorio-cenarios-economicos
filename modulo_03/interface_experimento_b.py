@@ -15,9 +15,17 @@ from .interface_livre import _component, _number, _registrar_vista
 from .livre import focus_view, objects_outside, slider_spec
 from .nucleo import (DomainError, HicksResult, NumericalLimit, Reference,
                      ScenarioComparison)
+from glossario.conteudo import Prosa, Termo, anotar
+from glossario.interface import Consulta
+from .prosa import ALFA, orcamento
 
 
 PREFIX = "m03_eb_"
+_A = Termo("m03.cesta_referencia", "A", "A")
+_C = Termo("m03.cesta_atual", "C", "C")
+_H = Termo("m03.cesta_hicks", "H", "H")
+_RECOMPRA = Termo("m03.recompra", "G₁(A)", "G_1(A)")
+_SALDO = Termo("m03.saldo_recompra", "S₁(A)", "S_1(A)")
 LABELS = {"R": "Renda atual (R$)", "PX": "Preço atual de X (R$ por unidade)",
           "PY": "Preço atual de Y (R$ por unidade)", "A": "Preferência (α)"}
 
@@ -226,23 +234,34 @@ def _query(comparison: ScenarioComparison, target: str | None,
                     f"Y ≈ {_number(basket.y)}. O clique não modifica a escolha.")
 
 
-def _analysis(comparison: ScenarioComparison) -> None:
+def _analysis(comparison: ScenarioComparison, consulta: Consulta) -> None:
     old, new = comparison.reference.case.budget, comparison.current.budget
     a = comparison.reference.case.alpha
     st.header("Síntese econômica")
-    st.write(interpretation(comparison))
+    consulta.paragrafo(anotar(interpretation(comparison), {
+        grafia: Termo("m03.utilidade_cd", grafia, grafia) for grafia in ("U(A)", "U(C)")
+    }))
     with st.expander("Análise econômica e matemática", expanded=False):
         tabs = st.tabs(("Leitura econômica", "Estrutura matemática",
                         "Propriedades e limites"))
         with tabs[0]:
-            st.write("A é a escolha ótima da referência congelada; C é a escolha ótima nas condições atuais. O custo de recompra mostra se A ainda cabe no orçamento atual. A ordenação de utilidade é válida porque as preferências permanecem constantes; diferenças numéricas de utilidade não são valores monetários de bem-estar.")
+            vistos = set()
+            consulta.paragrafo(Prosa(_A, " é a escolha ótima da referência congelada; ", _C,
+                " é a escolha ótima nas condições atuais. O custo de recompra ", _RECOMPRA,
+                " mostra se ", _A, " ainda cabe no orçamento atual. A ordenação de utilidade é válida "
+                "porque as preferências permanecem constantes; diferenças numéricas de utilidade não são "
+                "valores monetários de bem-estar."), vistos=vistos)
+            consulta.paragrafo(orcamento(), vistos=vistos)
         with tabs[1]:
             st.latex(r"X_i^*=\frac{\alpha R_i}{P_{X,i}},\qquad Y_i^*=\frac{(1-\alpha)R_i}{P_{Y,i}},\quad i\in\{0,1\}")
             st.latex(r"G_1(A)=P_{X,1}X_0^*+P_{Y,1}Y_0^*,\qquad S_1(A)=R_1-G_1(A)")
             st.write(f"α = {a}; referência: R₀ = {_number(old.income, exact=True)}, P_X₀ = {_number(old.price_x, exact=True)}, P_Y₀ = {_number(old.price_y, exact=True)}; atual: R₁ = {_number(new.income, exact=True)}, P_X₁ = {_number(new.price_x, exact=True)}, P_Y₁ = {_number(new.price_y, exact=True)}.")
             st.write(f"Substituição atual: G₁(A) = {_number(new.price_x, exact=True)} × {_number(comparison.reference.solution.basket.x)} + {_number(new.price_y, exact=True)} × {_number(comparison.reference.solution.basket.y)} ≈ R\\$ {_number(comparison.reference_repurchase_cost)}.")
         with tabs[2]:
-            st.write("Cobb–Douglas pressupõe renda e preços positivos, 0 < α < 1 e dois bens divisíveis. Mudanças conjuntas não isolam efeitos causais de cada parâmetro. Preços e renda proporcionais preservam o orçamento real e a cesta ótima, embora os valores nominais mudem.")
+            consulta.paragrafo(Prosa("Cobb–Douglas pressupõe renda e preços positivos, 0 < ", ALFA,
+                " < 1 e dois bens divisíveis. Mudanças conjuntas não isolam efeitos causais de cada "
+                "parâmetro. Preços e renda proporcionais preservam o orçamento real e a cesta ótima, "
+                "embora os valores nominais mudem."))
             st.write("Entradas e decisões permanecem em Decimal; o gráfico usa coordenadas float aproximadas. Hicks, quando elegível, é um aprofundamento opcional de uma mudança de preços com renda nominal constante.")
 
 
@@ -264,13 +283,19 @@ def _hicks_candidate(reference: Reference | None, current) -> tuple[HicksResult 
     return None, prefix + reason + "."
 
 
-def _hicks_indicators(result: HicksResult) -> None:
+def _hicks_indicators(result: HicksResult, consulta: Consulta) -> None:
     h = result.compensated
     st.header("Decomposição finita de Hicks")
-    st.write("H é a cesta compensada contrafactual aos preços atuais para conservar U₀; "
-             "não representa uma transferência monetária efetivamente recebida.")
-    st.write(f"H ≈ ({_number(h.x)}; {_number(h.y)}) · despesa mínima compensada "
-             f"e ≈ R\\$ {_number(result.expenditure)}.")
+    vistos = set()
+    consulta.paragrafo(Prosa(_H, " é a cesta compensada contrafactual aos preços atuais para conservar ",
+        Termo("m03.utilidade_cd", "U₀", "U_0"), "; não representa uma transferência monetária "
+        "efetivamente recebida."), vistos=vistos)
+    consulta.paragrafo(Prosa(_H, f" ≈ ({_number(h.x)}; {_number(h.y)}) · despesa mínima compensada ",
+        Termo("m03.despesa_hicks", "e", "e"), f" ≈ R$ {_number(result.expenditure)}."), vistos=vistos)
+    consulta.paragrafo(Prosa("Em unidades de cada bem, ", Termo("m03.efeito_substituicao", "ES", r"\mathrm{ES}"),
+        " é o efeito substituição, ", Termo("m03.efeito_renda", "ER", r"\mathrm{ER}"),
+        " é o efeito renda e ", Termo("m03.efeito_total", "ET", r"\mathrm{ET}"),
+        " é o efeito total."), vistos=vistos)
     st.table([
         {"Efeito": name, "Bem X": _number(basket.x), "Bem Y": _number(basket.y)}
         for name, basket in (("Substituição (H − A)", result.substitution),
@@ -281,9 +306,9 @@ def _hicks_indicators(result: HicksResult) -> None:
     if note:
         st.info(note)
     with st.expander("Entender a decomposição de Hicks", expanded=False):
-        st.write("A → H, H → C e A → C são relações analíticas entre cestas, não "
-                 "etapas temporais observadas. A compensação conserva a utilidade "
-                 "inicial apenas como construção teórica.")
+        consulta.paragrafo(Prosa(_A, " → ", _H, ", ", _H, " → ", _C, " e ", _A, " → ", _C,
+            " são relações analíticas entre cestas, não etapas temporais observadas. "
+            "A compensação conserva a utilidade inicial apenas como construção teórica."))
         st.latex(r"e(p^1,U_0)=\frac{U_0(P_X^1)^\alpha(P_Y^1)^{1-\alpha}}{\alpha^\alpha(1-\alpha)^{1-\alpha}}")
         st.latex(r"H=\left(\frac{\alpha e}{P_X^1},\frac{(1-\alpha)e}{P_Y^1}\right)")
         st.latex(r"ES=H-A,\qquad ER=C-H,\qquad ET=C-A=ES+ER")
@@ -422,13 +447,17 @@ def render(navegar=None) -> None:
             _table(comparison)
             status = {"sobra": "acessível, com sobra", "fronteira": "acessível, na fronteira",
                       "inacessivel": "inacessível"}[comparison.reference_affordability]
-            st.write(f"Recompra de A aos preços atuais: R\\$ {_number(comparison.reference_repurchase_cost)} · "
-                     f"saldo: R\\$ {_number(comparison.reference_repurchase_balance)} · "
-                     f"cesta A {status}.")
-            if comparison.utility_order == "inconclusiva":
-                st.warning("A precisão disponível não permite ordenar U(A) e U(C) com segurança.")
-            if hicks_result is not None:
-                _hicks_indicators(hicks_result)
-            _analysis(comparison)
+            gei = "m03_b_analise"
+            consulta = Consulta()
+            with st.container(key=f"gei_raiz_{gei}"):
+                consulta.paragrafo(Prosa("Recompra de ", _A, " aos preços atuais: ", _RECOMPRA,
+                    f" = R$ {_number(comparison.reference_repurchase_cost)} · saldo: ", _SALDO,
+                    f" = R$ {_number(comparison.reference_repurchase_balance)} · cesta ", _A, f" {status}."))
+                if comparison.utility_order == "inconclusiva":
+                    st.warning("A precisão disponível não permite ordenar U(A) e U(C) com segurança.")
+                if hicks_result is not None:
+                    _hicks_indicators(hicks_result, consulta)
+                _analysis(comparison, consulta)
+                consulta.montar(gei)
         with st.expander("Sobre o modelo", expanded=False):
             st.write("Comparação teórica de escolhas ótimas Cobb–Douglas sob preferências constantes. A referência permanece congelada até sua substituição explícita; este modelo não prevê escolhas empíricas.")

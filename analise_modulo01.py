@@ -24,12 +24,20 @@ from modelo_mercado import validar_parametros
 
 
 DIMENSOES = ("Leitura econômica", "Estrutura matemática", "Propriedades e limites")
-_Q0 = Termo("m01.quantidade_inicial", "Q₀")
-_QT = Termo("m01.quantidade_tributada", "Qₜ")
-_EC = Termo("m01.excedente_consumidor", "EC")
-_EP = Termo("m01.excedente_produtor", "EP")
+_Q0 = Termo("m01.quantidade_inicial", "Q₀", r"Q_0")
+_QT = Termo("m01.quantidade_tributada", "Qₜ", r"Q_t")
+_PC = Termo("m01.preco_consumidor", "PC", r"\mathrm{PC}")
+_PP = Termo("m01.preco_produtor", "PP", r"\mathrm{PP}")
+_EC = Termo("m01.excedente_consumidor", "EC", r"\mathrm{EC}")
+_EP = Termo("m01.excedente_produtor", "EP", r"\mathrm{EP}")
+_ET0 = Termo("m01.excedente_total", "ET₀", r"\mathrm{ET}_0")
+_ETT = Termo("m01.excedente_total", "ETₜ", r"\mathrm{ET}_t")
+_P0 = Termo("m01.preco_inicial", "P₀", r"P_0")
+_LIMIAR = Termo("m01.limiar_proibitivo", "a − c", "a-c")
 _ARRECADACAO = Termo("m01.arrecadacao", "arrecadação")
 _PESO_MORTO = Termo("m01.peso_morto", "peso morto")
+_R = Termo("m01.arrecadacao", "R", "R")
+_PM = Termo("m01.peso_morto", "PM", r"\mathrm{PM}")
 _NUMERICOS = (
     "a", "b", "c", "d", "t", "q0", "p0", "qt", "reducao_quantidade",
     "elasticidade_demanda_0", "elasticidade_oferta_0",
@@ -165,12 +173,15 @@ def _conteudo(nome, r):
             rf"|\varepsilon_{{D,0}}|=\frac{{{n['p0']}}}{{({b})({q0})}}\approx {_latex(abs(r['elasticidade_demanda_0']))},\quad\varepsilon_{{S,0}}=\frac{{{n['p0']}}}{{({d})({q0})}}\approx {n['elasticidade_oferta_0']},\quad s_C=\frac{{{b}}}{{{b}+{d}}}\approx {n['fracao_consumidor_potencial']},\quad s_P=\frac{{{d}}}{{{b}+{d}}}\approx {n['fracao_produtor_potencial']}",
             "Coeficientes potenciais; só representam carga efetiva por unidade se 0<t<a−c. Elasticidades avaliadas em P₀,Q₀.")
     leitura = []
-    propriedades = [f"{nome}: domínio a>c≥0, b,d>0, t≥0; limiar proibitivo a−c={_moeda(r['a']-r['c'])}/unidade. Demanda econômica: Q≥0 e P_D(Q)≥0."]
+    propriedades = [Prosa(f"{nome}: domínio a > c ≥ 0, b, d > 0, t ≥ 0; limiar proibitivo ",
+                          _LIMIAR, f" = {_moeda(r['a']-r['c'])}/unidade. Demanda econômica: Q ≥ 0 e P_D(Q) ≥ 0.")]
     if r["t"] == 0:
         sintese = Prosa(f"{nome}: imposto zero; ", _QT,
-                        f"={_numero(r['qt'])}, preços iguais a {_moeda(r['p0'])}/unidade; ",
+                        f" = {_numero(r['qt'])}, preços iguais a {_moeda(r['p0'])}/unidade; ",
                         _ARRECADACAO, " e ", _PESO_MORTO, " nulos.")
-        leitura.append(f"{nome}: sem imposto, há transações e preços válidos: P_C=P_P=P₀={_moeda(r['p0'])}/unidade. Não há carga tributária efetiva; as parcelas são apenas potenciais.")
+        leitura.append(Prosa(f"{nome}: sem imposto, há transações e preços válidos: ",
+                             _PC, " = ", _PP, " = ", _P0, f" = {_moeda(r['p0'])}/unidade. "
+                             "Não há carga tributária efetiva; as parcelas são apenas potenciais."))
         formula("Preços sem imposto", r"t=0:\quad P_C=P_P=P_0,\quad Q_t=Q_0",
                 rf"P_C=P_P={n['p0']},\quad Q_t=Q_0={q0}",
                 "Preços válidos, nenhuma incidência efetiva nem divisão por imposto zero.")
@@ -181,10 +192,11 @@ def _conteudo(nome, r):
                         f" {_moeda(r['peso_morto'])} por período.")
         sc, sp = r["fracao_consumidor_efetiva"], r["fracao_produtor_efetiva"]
         lado = "igualmente entre os dois lados" if sc == sp else "em maior parcela pelos consumidores" if sc > sp else "em maior parcela pelos produtores"
-        leitura.append(f"{nome}: o imposto é suportado {lado}, segundo as sensibilidades relativas no equilíbrio inicial. "
-                       f"Consumidores: {_numero(100*sc)}%; produtores: {_numero(100*sp)}% por unidade. "
-                       f"P_C={_moeda(r['pc'])} e P_P={_moeda(r['pp'])}/unidade; aumento ao consumidor {_moeda(r['aumento_preco_consumidor'])} "
-                       f"e redução ao produtor {_moeda(r['queda_preco_produtor'])}/unidade.")
+        leitura.append(Prosa(f"{nome}: o imposto é suportado {lado}, segundo as sensibilidades relativas no equilíbrio inicial. "
+                             f"Consumidores: {_numero(100*sc)}%; produtores: {_numero(100*sp)}% por unidade. ",
+                             _PC, f" = {_moeda(r['pc'])} e ", _PP, f" = {_moeda(r['pp'])}/unidade; "
+                             f"aumento ao consumidor {_moeda(r['aumento_preco_consumidor'])} "
+                             f"e redução ao produtor {_moeda(r['queda_preco_produtor'])}/unidade."))
         formula("Preços e repasse efetivo — 0<t<a−c",
                 r"P_C=a-bQ_t,\quad P_P=c+dQ_t,\quad P_C-P_P=t,\quad\Delta Q=\frac{t}{b+d}",
                 rf"P_C={a}-({b})({qt})\approx {_latex(r['pc'])},\quad P_P={c}+({d})({qt})\approx {_latex(r['pp'])},\quad {_latex(r['pc'])}-{_latex(r['pp'])}\approx {t},\quad\Delta Q=\frac{{{t}}}{{{b}+{d}}}\approx {n['reducao_quantidade']}",
@@ -194,7 +206,7 @@ def _conteudo(nome, r):
                 "Expressão interior; coincide no limiar, mas não deve ser extrapolada acima dele.")
     else:
         sintese = Prosa(f"{nome}: imposto proibitivo; ", _QT,
-                        "=0, sem preços transacionados nem carga efetiva; ", _ARRECADACAO,
+                        " = 0, sem preços transacionados nem carga efetiva; ", _ARRECADACAO,
                         " zero e ", _PESO_MORTO, f" {_moeda(r['peso_morto'])} por período.")
         leitura.append(f"{nome}: não há transações, preços efetivamente negociados ou incidência efetiva. Os coeficientes de repasse são apenas potenciais. "
                        f"A arrecadação é zero; a perda de eficiência atinge todo o excedente inicial, {_moeda(r['et0'])} por período.")
@@ -204,13 +216,15 @@ def _conteudo(nome, r):
         if r["t"] == r["a"] - r["c"]:
             propriedades.append(f"{nome}: no limiar, a e c são preços de reserva no limite, não preços transacionados.")
         else:
-            propriedades.append(f"{nome}: acima do limiar, a quantidade permanece zero e PM=ET₀; a expressão quadrática interior em t superestimaria a perda.")
+            propriedades.append(Prosa(f"{nome}: acima do limiar, a quantidade permanece zero e ",
+                                       _PM, " = ", _ET0, "; a expressão quadrática interior em t superestimaria a perda."))
     leitura.append(Prosa(
-        f"{nome}: quantidade {_numero(r['q0'])} → {_numero(r['qt'])}, "
+        f"{nome}: quantidade ", _Q0, f" = {_numero(r['q0'])} → ", _QT, f" = {_numero(r['qt'])}, "
         f"redução de {_numero(r['reducao_quantidade'])} unidades por período. ",
         _EC, f" {_moeda(r['ec0'])} → {_moeda(r['ec'])}; ",
         _EP, f" {_moeda(r['ep0'])} → {_moeda(r['ep'])}; ",
-        _ARRECADACAO, f" {_moeda(r['arrecadacao'])}; peso morto {_moeda(r['peso_morto'])} por período.",
+        _ARRECADACAO, f" = {_moeda(r['arrecadacao'])}; ", _PESO_MORTO, f" = {_moeda(r['peso_morto'])}; ",
+        _ETT, f" = {_moeda(r['et'])}, por período.",
     ))
     perda_privada = r["perda_ec"] + r["perda_ep"]
     leitura.append(f"{nome}: a perda total de excedentes privados é {_moeda(perda_privada)} por período "
@@ -279,22 +293,23 @@ def _comparar(cenarios, experimento):
         esperados.pop(indice)
     conteudos = [_conteudo(nome, r) for nome, r in dados]
     if experimento == "A":
-        base = "Comparação conjunta dos três mercados de A: P₀=60, Q₀=40, mesmo imposto e b+d=2; variam as inclinações relativas e os interceptos compatíveis."
-        leitura = ("Para o mesmo imposto, Qₜ, arrecadação e peso morto coincidem ENTRE os três cenários. "
+        base = "Comparação conjunta dos três mercados de A: P₀ = 60, Q₀ = 40, mesmo imposto e b + d = 2; variam as inclinações relativas e os interceptos compatíveis."
+        leitura = (Prosa("Para o mesmo imposto, ", _QT, ", ", _ARRECADACAO, " e ", _PESO_MORTO, " coincidem ENTRE os três cenários. "
                    "As parcelas do consumidor são 50%, 75% e 25% nos respectivos presets; efetivas somente com imposto positivo e transações. "
-                   "A divisão muda com as sensibilidades relativas, sem mudar a redução da quantidade neste desenho.",)
-        propriedades = ("As invariâncias decorrem de Q₀, b+d e imposto comuns: não são leis universais. "
+                   "A divisão muda com as sensibilidades relativas, sem mudar a redução da quantidade neste desenho."),)
+        propriedades = ("As invariâncias decorrem de Q₀, b + d e imposto comuns: não são leis universais. "
                         "Quantidade, arrecadação e peso morto podem mudar quando o imposto comum muda; não se atribui o efeito a uma variável isolada fora desse controle.",)
     else:
-        base = "Comparação conjunta dos três mercados de B: P₀=60, Q₀=40 e mesmo imposto; b=d em cada mercado, mas variam a magnitude das inclinações e os interceptos compatíveis."
-        leitura = ("Como b=d em cada mercado, os coeficientes potenciais de repasse são 50% para cada lado; "
+        base = "Comparação conjunta dos três mercados de B: P₀ = 60, Q₀ = 40 e mesmo imposto; b = d em cada mercado, mas variam a magnitude das inclinações e os interceptos compatíveis."
+        leitura = (Prosa("Como b = d em cada mercado, os coeficientes potenciais de repasse são 50% para cada lado; "
                    "somente com imposto positivo e transações essa divisão corresponde à incidência efetiva. "
                    "Nos equilíbrios interiores, inclinações menores e elasticidades iniciais maiores implicam maior queda de quantidade, "
-                   "menor base tributada e arrecadação e maior peso morto para o mesmo imposto positivo. "
+                   "menor base tributada e ", _ARRECADACAO, " e maior ", _PESO_MORTO, " para o mesmo imposto positivo. "
                    "Assim, o peso morto varia entre mercados ativos mesmo com a repartição relativa do imposto constante. "
-                   "Com imposto zero, não há distorção nem incidência efetiva em nenhum mercado.",
-                   "Os excedentes totais iniciais diferem entre os mercados: " + "; ".join(f"{nome}: ET₀={_moeda(r['et0'])} por período" for nome, r in dados) + ". "
-                   "A comparação é condicional ao desenho controlado; não é ranking distributivo ou normativo.")
+                   "Com imposto zero, não há distorção nem incidência efetiva em nenhum mercado."),
+                   Prosa("Os excedentes totais iniciais (", _ET0, ") diferem entre os mercados: " +
+                         "; ".join(f"{nome}: {_moeda(r['et0'])} por período" for nome, r in dados) + ". "
+                         "A comparação é condicional ao desenho controlado; não é ranking distributivo ou normativo."))
         propriedades = ("B1 tem limiar proibitivo t=40; B2, t=80; B3, t=100. Na faixa atual [0,40], "
                         "só B1 pode atingir a fronteira: nele não há preços transacionados nem carga efetiva em t=40, enquanto B2 e B3 continuam transacionando. "
                         "Os limiares maiores são propriedades do modelo, não novos controles de imposto.",)
@@ -304,21 +319,20 @@ def _comparar(cenarios, experimento):
         parcelas = "; ".join(f"{nome}: {_numero(100*r['fracao_consumidor_potencial'])}%" for nome, r in dados)
         estado = "Imposto zero. " if r["t"] == 0 else "Sem transações. " if not r["ha_transacoes"] else ""
         sintese = Prosa(estado + f"Parcelas do consumidor {qualificacao} — {parcelas}. Entre os mercados: ",
-                        _QT, f"={_numero(r['qt'])}, ", _ARRECADACAO, f" {_moeda(r['arrecadacao'])} e ",
+                        _QT, f" = {_numero(r['qt'])}, ", _ARRECADACAO, f" {_moeda(r['arrecadacao'])} e ",
                         _PESO_MORTO, f" {_moeda(r['peso_morto'])} por período, iguais.")
     else:
         # Os termos compactos são definidos na primeira menção desta síntese comparativa.
-        nome, r = dados[0]
-        outros = "".join(
-            f" | {mercado}: Qₜ={_numero(dado['qt'])}; R={_moeda(dado['arrecadacao'])}; "
-            f"PM={_moeda(dado['peso_morto'])} por período"
-            + ("; sem transações ou carga efetiva" if not dado["ha_transacoes"] else "")
-            for mercado, dado in dados[1:]
-        )
-        sintese = Prosa(f"{nome}: ", _QT, f"={_numero(r['qt'])}; ",
-                        Termo("m01.arrecadacao", "R"), f"={_moeda(r['arrecadacao'])}; ",
-                        Termo("m01.peso_morto", "PM"), f"={_moeda(r['peso_morto'])} por período"
-                        + ("; sem transações ou carga efetiva" if not r["ha_transacoes"] else "") + outros)
+        partes = []
+        for mercado, dado in dados:
+            if partes:
+                partes.append(" | ")
+            partes.extend((f"{mercado}: ", _QT, f" = {_numero(dado['qt'])}; ",
+                           _R, f" = {_moeda(dado['arrecadacao'])}; ",
+                           _PM, f" = {_moeda(dado['peso_morto'])} por período"))
+            if not dado["ha_transacoes"]:
+                partes.append("; sem transações ou carga efetiva")
+        sintese = Prosa(*partes)
     return Analise("Experimento " + experimento, base, sintese,
                    leitura + tuple(texto for item in conteudos for texto in item[1]),
                    tuple(f for item in conteudos for f in item[2]),

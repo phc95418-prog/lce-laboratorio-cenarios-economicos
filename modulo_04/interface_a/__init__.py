@@ -7,6 +7,8 @@ from pathlib import Path
 
 import streamlit as st
 
+from glossario.conteudo import Prosa, Termo
+from glossario.interface import Consulta
 from instrumentos_lce import acoes_laterais, aparencia, comando, comandos_auxiliares
 from plotly.offline import get_plotlyjs
 
@@ -19,6 +21,13 @@ from ..politica_numerica import ErroDominio, ErroEntrada, LimiteOperacional
 
 
 PREFIXO = "m04_a_"
+_CUSTO = Termo("m04a.custo_investimento", "c_A", "c_A")
+_GANHO = Termo("m04a.ganho", "G", "G")
+_CRENCA = Termo("m04a.crenca", "p", "p")
+_LIMIAR = Termo("m04a.limiar", "p_ind", r"p_{\mathrm{ind}}")
+_VANTAGEM = Termo("m04a.diferenca_pagamento", "ΔU(p)", r"\Delta U(p)")
+_A = Termo("m04a.firmas", "A", "A")
+_B = Termo("m04a.firmas", "B", "B")
 PASTA = Path(__file__).parent
 PLOTLY_JS = (
     "if (window.Plotly?.version?.startsWith('4.')) window.__lcePlotlyNativo = window.Plotly;\n"
@@ -354,6 +363,12 @@ def _grafico(construir, chave, *args, contexto):
 
 
 def _mostrar_expectativas(cenarios, p):
+    gei = "m04_a_expectativas"
+    consulta = Consulta()
+    with st.container(key=f"gei_raiz_{gei}"):
+        consulta.paragrafo(Prosa("À crença ", _CRENCA, ", a vantagem esperada de investir é ",
+            _VANTAGEM, ". Ela é zero no limiar ", _LIMIAR, " quando a razão está na faixa admissível."))
+        consulta.montar(gei)
     casos = []
     with st.container(key=PREFIXO + "paineis_expectativas"):
         for coluna, (titulo, parametros, analise) in zip(_colunas(len(cenarios)), cenarios):
@@ -439,13 +454,23 @@ def _eficiencia(cenarios, p):
 
 
 def _analise(cenarios, selecao):
+    gei = "m04_a_analise"
+    with st.container(key=f"gei_raiz_{gei}"):
+        _analise_com_consulta(cenarios, selecao, gei)
+
+
+def _analise_com_consulta(cenarios, selecao, gei):
+    consulta = Consulta()
     leitura, matematica, limites = st.tabs(("Leitura econômica", "Estrutura matemática", "Propriedades e limites"))
     with leitura:
+        vistos = set()
         st.write(f"Na combinação escolhida, {_perfil(*selecao)}.")
         for titulo, _, analise in cenarios:
             a, b = analise.pagamentos
-            st.write(f"**{titulo}** · A recebe {numero(a.exato)} e B recebe {numero(b.exato)}.")
-        st.write("Cada empresa que investe assume o custo. O benefício da coordenação depende do investimento conjunto.")
+            consulta.paragrafo(Prosa(f"**{titulo}** · ", _A, f" recebe {numero(a.exato)} e ",
+                _B, f" recebe {numero(b.exato)}."), vistos=vistos)
+        consulta.paragrafo(Prosa("Cada empresa que investe assume o custo ", _CUSTO,
+            ". O ganho bruto ", _GANHO, " depende do investimento conjunto."), vistos=vistos)
     with matematica:
         st.latex(r"u_i(I,I)=G-c_A,\quad u_i(I,N)=-c_A,\quad u_i(N,\cdot)=0")
         st.caption("Na expressão de uᵢ, a primeira ação é da empresa i.")
@@ -453,13 +478,15 @@ def _analise(cenarios, selecao):
         st.write("O limiar é admissível quando pertence a [0, 1]. Os indicadores usam os resultados exatos do motor.")
     with limites:
         st.write("O jogo é simultâneo e simétrico. As escolhas manuais podem representar qualquer perfil.")
-        st.write("Um equilíbrio puro é estrito quando cada ação é a melhor resposta única à ação adversária. "
-                 "Num equilíbrio fraco, pelo menos uma empresa está indiferente a um desvio unilateral.")
+        consulta.paragrafo(Prosa("Um equilíbrio de ", Termo("m04a.nash", "Nash"),
+            " puro é estrito quando cada ação é a melhor resposta única à ação adversária. "
+            "Num equilíbrio fraco, pelo menos uma empresa está indiferente a um desvio unilateral."))
         st.write("As entradas econômicas usam até 20 algarismos significativos. "
                  "O envelope preliminar aceita magnitudes não nulas de 1e−24 até abaixo de 1e25, "
                  "além de zero onde o domínio permite. Resultados derivados podem exceder esses limites.")
         st.write("As linhas e marcas dos gráficos usam coordenadas binárias de apresentação. "
                  "As comparações econômicas são feitas com valores exatos.")
+    consulta.montar(gei)
 
 
 def _painel(rotulo, sufixo):

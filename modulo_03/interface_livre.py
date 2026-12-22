@@ -205,6 +205,12 @@ def _acoes() -> None:
 
 
 def _analysis(case, solution, manual, assessment) -> None:
+    from glossario.conteudo import Prosa, Termo
+    from glossario.interface import Consulta
+    from .prosa import ALFA, UTILIDADE, orcamento
+
+    gei = "m03_livre_analise"
+    consulta = Consulta()
     b = case.budget
     st.header("Síntese econômica")
     if manual is None:
@@ -217,16 +223,27 @@ def _analysis(case, solution, manual, assessment) -> None:
         st.write("A cesta utiliza integralmente a renda disponível.")
     else:
         st.write("A cesta é acessível e deixa parte da renda sem gastar.")
-    with st.expander("Análise econômica e matemática", expanded=False):
+    with st.container(key=f"gei_raiz_{gei}"), st.expander("Análise econômica e matemática", expanded=False):
         tabs = st.tabs(("Leitura econômica", "Estrutura matemática",
                         "Desenvolvimento matemático", "Propriedades e limites"))
         with tabs[0]:
+            vistos = set()
+            consulta.paragrafo(orcamento(), vistos=vistos)
             if manual is None:
-                st.write("Os interceptos mostram o máximo de cada bem quando toda a renda é dedicada a ele. A cesta ótima permanece oculta até ser solicitada.")
+                consulta.paragrafo(Prosa("Os ", Termo("m03.interceptos", "interceptos"),
+                    " mostram o máximo de cada bem quando toda a renda é dedicada a ele. "
+                    "A cesta ótima permanece oculta até ser solicitada."), vistos=vistos)
             else:
-                st.write(rf"A cesta ({_number(manual.x, exact=True)}; {_number(manual.y, exact=True)}) tem custo de R\$ {_number(assessment.cost)} e saldo de R\$ {_number(assessment.balance)}. Sua condição orçamentária é {assessment.budget_status}.")
+                consulta.paragrafo(Prosa("Na cesta manual, ",
+                    Termo("m03.cesta_manual", "Xₘ", "X_m"), f" = {_number(manual.x, exact=True)} e ",
+                    Termo("m03.cesta_manual", "Yₘ", "Y_m"), f" = {_number(manual.y, exact=True)}. O gasto ",
+                    Termo("m03.gasto_cesta", "Gₘ", "G_m"), f" = R$ {_number(assessment.cost)} e o saldo ",
+                    Termo("m03.saldo_cesta", "R − Gₘ", "R-G_m"), f" = R$ {_number(assessment.balance)}. "
+                    f"Sua condição orçamentária é {assessment.budget_status}."), vistos=vistos)
                 if assessment.utility is not None:
-                    st.write(f"Sua utilidade modelada é {_number(assessment.utility)}; esse número não é uma medida monetária de bem-estar.")
+                    consulta.paragrafo(Prosa("Sua utilidade modelada é ", UTILIDADE["cobb_douglas"],
+                        f" = {_number(assessment.utility)}; esse número não é uma medida monetária de bem-estar."),
+                        vistos=vistos)
         with tabs[1]:
             with localcontext() as ctx:
                 ctx.prec = max(80, len(case.alpha.as_tuple().digits) + 4)
@@ -241,8 +258,11 @@ def _analysis(case, solution, manual, assessment) -> None:
             if solution.basket:
                 st.write(f"Resultado calculado: X* ≈ {_number(solution.basket.x)}, Y* ≈ {_number(solution.basket.y)}.")
         with tabs[3]:
-            st.write("Renda e preços são positivos; 0 < α < 1. Para Cobb–Douglas, a solução ótima é interior e esgota o orçamento. A tangência e as participações constantes não são propriedades universais de toda preferência.")
+            consulta.paragrafo(Prosa("Renda e preços são positivos; 0 < ", ALFA,
+                " < 1. Para Cobb–Douglas, a solução ótima é interior e esgota o orçamento. "
+                "A tangência e as participações constantes não são propriedades universais de toda preferência."))
             st.write("As coordenadas gráficas são aproximações em ponto flutuante. Valores econômicos e decisões de domínio usam Decimal no núcleo; resultados inconclusivos não são classificados por tolerância visual.")
+        consulta.montar(gei)
     with st.expander("Sobre o modelo", expanded=False):
         st.write("Cobb–Douglas representa preferências teóricas entre dois bens não negativos, com renda e preços dados. O laboratório não é uma previsão empírica do comportamento de consumidores.")
 

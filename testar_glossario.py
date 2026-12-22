@@ -5,7 +5,8 @@ from html.parser import HTMLParser
 from unittest import TestCase
 from unittest.mock import patch
 
-from analise_modulo01 import analisar_exploracao
+from analise_modulo01 import analisar_experimento_b, analisar_exploracao
+from experimentos import cenarios_experimento_b, resultados_cenarios
 from glossario.conteudo import Prosa, Termo, catalogo, validar_catalogo
 from glossario.interface import Consulta
 from modelo_mercado import simular_mercado
@@ -49,16 +50,15 @@ class ContratoGlossario(TestCase):
         self.assertIn('data-lce-gei-termo="outro.conceito"', html)
         self.assertNotEqual(render.definicoes["m01.excedente_consumidor"], render.definicoes["outro.conceito"])
 
-    def test_prosa_escapa_conteudo_e_preserva_texto_e_unidade(self):
+    def test_prosa_escapa_conteudo_e_envia_apenas_a_definicao_curta(self):
         render = Consulta()
         prosa = Prosa('<b> 1 & 2 " ', Termo("m01.excedente_produtor", "EP"), " R$ 450,00")
         html = render._marcar(prosa)
         leitor = LeitorProsa()
         leitor.feed(html)
-        self.assertEqual(leitor.tags, ["p", "span"])
-        self.assertEqual("".join(leitor.partes), prosa)
-        self.assertEqual(set(render.definicoes), {"m01.excedente_produtor"})
-        self.assertEqual(render.definicoes["m01.excedente_produtor"]["unidade"], "R$/período")
+        self.assertEqual(leitor.tags, ["span", "span"])
+        self.assertEqual("".join(leitor.partes), prosa.replace("$", r"\$"))
+        self.assertEqual(render.definicoes, {"m01.excedente_produtor": "Excedente do produtor"})
 
     def test_contingencia_preserva_prosa_sem_renderizar_html(self):
         for termo in (Termo("m01.ausente", "EC"), Termo("m01.excedente_consumidor", "P_C")):
@@ -88,3 +88,27 @@ class ContratoGlossario(TestCase):
                 self.assertEqual(tuple(valores[k] for k in
                     ("qt", "pc", "pp", "ec", "ep", "arrecadacao", "peso_morto", "et")), esperado)
                 self.assertTrue(analise.estrutura)
+
+    def test_precos_na_primeira_ocorrencia_com_transacoes(self):
+        precos = {"m01.preco_consumidor", "m01.preco_produtor"}
+        for imposto in (0, 20, 80, 100):
+            with self.subTest(imposto=imposto):
+                analise = analisar_exploracao(simular_mercado(100, 1, 20, 1, imposto))
+                consulta = Consulta()
+                with patch("glossario.interface.st.markdown"):
+                    vistos = set()
+                    for prosa in analise.leitura:
+                        consulta.paragrafo(prosa, vistos=vistos)
+                self.assertEqual(consulta.definicoes.keys() & precos,
+                                 precos if imposto < 80 else set())
+
+        analise = analisar_experimento_b(resultados_cenarios(cenarios_experimento_b(40)))
+        consulta = Consulta()
+        vistos = set()
+        with patch("glossario.interface.st.markdown"):
+            for prosa in analise.leitura:
+                consulta.paragrafo(prosa, vistos=vistos)
+        for preco in precos:
+            marcados = [prosa for prosa in consulta.fragmentos if f'"{preco}"' in prosa]
+            self.assertEqual(len(marcados), 1)
+            self.assertIn("B2", marcados[0])

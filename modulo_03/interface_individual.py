@@ -194,6 +194,12 @@ def _acoes() -> None:
 
 
 def _analysis(result, manual, evaluate: bool) -> None:
+    from glossario.conteudo import Prosa, Termo
+    from glossario.interface import Consulta
+    from .prosa import UTILIDADE
+
+    gei = "m03_a_individual_analise"
+    consulta = Consulta()
     solution, assessment = result.solution, result.assessment
     st.header("Síntese econômica")
     if manual is None:
@@ -206,15 +212,23 @@ def _analysis(result, manual, evaluate: bool) -> None:
             st.info(message)
         else:
             st.write(message)
-    with st.expander("Análise econômica e matemática", expanded=False):
+    with st.container(key=f"gei_raiz_{gei}"), st.expander("Análise econômica e matemática", expanded=False):
         tabs = st.tabs(("Leitura econômica", "Estrutura matemática",
                         "Desenvolvimento matemático", "Propriedades e limites"))
         b = solution.budget
         with tabs[0]:
+            vistos = set()
+            consulta.paragrafo(Prosa("A função ", UTILIDADE[solution.model],
+                " ordena as cestas segundo as preferências selecionadas."), vistos=vistos)
             if not evaluate:
                 st.write("A avaliação é opcional e independente da exibição do ótimo. A seleção manual não é ajustada.")
             else:
                 st.write(explanation(solution, assessment))
+            if assessment is not None:
+                consulta.paragrafo(Prosa("O gasto da cesta manual é ",
+                    Termo("m03.gasto_cesta", "Gₘ", "G_m"), f" = R$ {_number(assessment.cost)} e o saldo é ",
+                    Termo("m03.saldo_cesta", "R − Gₘ", "R-G_m"), f" = R$ {_number(assessment.balance)}."),
+                    vistos=vistos)
         with tabs[1]:
             st.latex(r"P_X X+P_Y Y\leq R")
             st.latex(rf"{b.price_x}X+{b.price_y}Y\leq {b.income}")
@@ -239,6 +253,7 @@ def _analysis(result, manual, evaluate: bool) -> None:
         with tabs[3]:
             st.write("A utilidade é ordinal, não monetária. O diagnóstico exige viabilidade antes de otimalidade. Não existe categoria formal de ‘quase ótima’.")
             st.write("Cestas, preços e renda são avaliados pelo núcleo em Decimal; o gráfico utiliza aproximações float apenas para desenhar.")
+        consulta.montar(gei)
     with st.expander("Sobre o modelo", expanded=False):
         st.write("Modelos teóricos de dois bens divisíveis, com renda e preços positivos. Cobb–Douglas exige 0 < α < 1; substitutos e complementares têm cantos ou quinas que não seguem a condição interior de tangência.")
 

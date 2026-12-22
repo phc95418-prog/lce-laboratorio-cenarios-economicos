@@ -49,7 +49,7 @@ class Individual(unittest.TestCase):
                         peso_morto=100, ec0=800, ep0=800, ec=450, ep=450, et=1500, et0=1600)
         for k, valor in esperado.items():
             self.assertEqual(v[k], valor, k)
-        for trecho in ("40,00 → 30,00", "R$ 600,00", "R$ 100,00", "50,00%",
+        for trecho in ("Q₀ = 40,00 → Qₜ = 30,00", "R$ 600,00", "R$ 100,00", "50,00%",
                        "R$ 700,00", "consumidores R$ 350,00", "produtores R$ 350,00"):
             self.assertIn(trecho, texto(a))
 
@@ -163,7 +163,7 @@ class Comparacoes(unittest.TestCase):
     def test_a_referencia_todos_os_mercados(self):
         a = analisar_experimento_a(conjunto("A"))
         self.assertEqual(len(a.cenarios), 3)
-        self.assertIn("b+d=2", a.base)
+        self.assertIn("b + d = 2", a.base)
         self.assertIn("ENTRE os três cenários", texto(a))
         self.assertIn("podem mudar quando o imposto comum muda", texto(a))
         self.assertEqual([dict(c.valores)["fracao_consumidor_efetiva"] for c in a.cenarios], [.5,.75,.25])
@@ -185,7 +185,7 @@ class Comparacoes(unittest.TestCase):
 
     def test_b_referencia_e_bases_iniciais_distintas(self):
         a = analisar_experimento_b(conjunto("B"))
-        self.assertIn("b=d", a.base)
+        self.assertIn("b = d", a.base)
         self.assertIn("não é ranking distributivo ou normativo", texto(a))
         for c, esperado in zip(a.cenarios, ((20,400,200,800),(30,600,100,1600),(32,640,80,2000))):
             v = dict(c.valores)

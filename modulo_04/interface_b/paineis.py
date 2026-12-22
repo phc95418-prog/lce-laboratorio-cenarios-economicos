@@ -5,6 +5,8 @@ from html import escape
 
 import streamlit as st
 
+from glossario.conteudo import Prosa, Termo, anotar
+from glossario.interface import Consulta
 from .figuras import (
     RESULTADOS, compacto, exato, leitura_mercado, lucros, medida, mercado, valores,
 )
@@ -15,6 +17,7 @@ HIPOTESES = (
     "O produto é homogêneo. As duas empresas têm custo marginal comum (c) constante e custo fixo nulo. "
     "A demanda inversa é linear até o preço zero. Quantidades são não negativas."
 )
+_CUSTO = Termo("m04b.custo_comum", "c", "c")
 
 
 def _numero(valor, *, distinguir=()):
@@ -125,12 +128,27 @@ def formacao(parametros, manual, equilibrio, desenhar):
 
 
 def analise():
+    gei = "m04_b_analise"
+    with st.container(key=f"gei_raiz_{gei}"):
+        _analise_com_consulta(gei)
+
+
+def _analise_com_consulta(gei):
+    consulta = Consulta()
+    vistos = set()
     st.subheader("Leitura econômica", anchor=False)
-    st.write("A produção de cada empresa altera o total do mercado e o preço que incide sobre as duas. "
-             "Uma melhor resposta maximiza o lucro individual com a quantidade da concorrente fixa. "
-             "No equilíbrio de Nash, as duas escolhas satisfazem simultaneamente essa condição. "
-             "Maximizar o lucro conjunto usaria a soma dos lucros como objetivo e levaria em conta "
-             "o efeito da produção de uma empresa sobre o lucro da outra.")
+    consulta.paragrafo(Prosa("As produções ", Termo("m04b.quantidade_a", "q_A", "q_A"), " e ",
+        Termo("m04b.quantidade_b", "q_B", "q_B"), " determinam o total ",
+        Termo("m04b.quantidade_total", "Q", "Q"), " e o preço ",
+        Termo("m04b.preco", "P(Q)", "P(Q)"), " que incide sobre as duas empresas."), vistos=vistos)
+    consulta.paragrafo(Prosa("A melhor resposta ", Termo("m04b.reacao", "BR_i(q_j)", r"\mathrm{BR}_i(q_j)"),
+        " maximiza o lucro individual ", Termo("m04b.lucro_individual", "πᵢ", r"\pi_i"),
+        " com a quantidade da concorrente fixa. O custo marginal comum é ", _CUSTO,
+        ". No equilíbrio de ", Termo("m04b.equilibrio", "Nash"),
+        ", as duas escolhas satisfazem simultaneamente essa condição."), vistos=vistos)
+    consulta.paragrafo(Prosa("Maximizar o ", Termo("m04b.lucros_totais", "lucro conjunto"),
+        " usaria a soma dos lucros como objetivo e levaria em conta o efeito da produção de uma empresa "
+        "sobre o lucro da outra."), vistos=vistos)
     st.subheader("Estrutura matemática", anchor=False)
     st.latex(r"Q=q_A+q_B,\qquad P(Q)=\max(0,a-bQ),\qquad \pi_i=(P(Q)-c)q_i.")
     st.write("No trecho de preço positivo, a condição interior de primeira ordem é "
@@ -143,6 +161,8 @@ def analise():
              "é menor ou igual ao custo, as duas reações são nulas.")
     st.latex(r"q_A^*=q_B^*=\max\{0,(a-c)/(3b)\}.")
     st.subheader("Propriedades e limites", anchor=False)
-    st.write(HIPOTESES + " Os pontos condicionais comparam alternativas mantendo a escolha da concorrente fixa. "
+    consulta.paragrafo(anotar(HIPOTESES + " Os pontos condicionais comparam alternativas mantendo a escolha da concorrente fixa. "
              "A comparação é estática. Onde a demanda está truncada, o modelo calcula o resultado "
-             "da produção hipotética com receita nula. Em produção nula, o intercepto é um parâmetro da demanda.")
+             "da produção hipotética com receita nula. Em produção nula, o intercepto é um parâmetro da demanda.",
+             {"c": _CUSTO}))
+    consulta.montar(gei)

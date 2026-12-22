@@ -11,6 +11,7 @@ import re
 class Termo:
     identificador: str
     rotulo: str
+    latex: str = ""
 
 
 class Prosa(str):
@@ -22,6 +23,18 @@ class Prosa(str):
         texto = super().__new__(cls, "".join(p.rotulo if isinstance(p, Termo) else p for p in partes))
         texto.partes = partes
         return texto
+
+
+def anotar(texto, termos):
+    """Anota apenas as grafias declaradas para este bloco de prosa."""
+    if not termos:
+        return texto
+    padrao = re.compile(r"(?<!\w)(" + "|".join(
+        re.escape(grafia) for grafia in sorted(termos, key=len, reverse=True)
+    ) + r")(?!\w)")
+    partes = padrao.split(texto)
+    return Prosa(*(termos[parte] if indice % 2 else parte
+                   for indice, parte in enumerate(partes)))
 
 
 def _objeto_sem_duplicatas(pares):

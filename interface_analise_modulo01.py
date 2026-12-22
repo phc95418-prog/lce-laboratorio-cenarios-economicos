@@ -106,6 +106,7 @@ def renderizar_analise(analise: Analise, *, chave: str):
                         st.latex(_equacao(formula.substituicao))
                         st.markdown(_texto(formula.interpretacao))
             with propriedades:
+                vistos = set()
                 for paragrafo in analise.propriedades:
-                    st.markdown(_texto(paragrafo))
+                    consulta.paragrafo(paragrafo, vistos=vistos)
         consulta.montar(chave)

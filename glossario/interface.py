@@ -14,6 +14,14 @@ _PASTA = Path(__file__).parent
 _LOG = logging.getLogger(__name__)
 
 
+def _texto(texto):
+    return texto.replace("$", r"\$")
+
+
+def _simbolo(termo, formatar):
+    return f"${termo.latex}$" if termo.latex else formatar(termo.rotulo)
+
+
 class Consulta:
     """Uma instância de apresentação por análise e por execução do script."""
 
@@ -26,16 +34,20 @@ class Consulta:
             _LOG.error("GEI indisponível: %s", erro)
             self.catalogo = {}
 
-    def paragrafo(self, texto, *, vistos=None):
+    def paragrafo(self, texto, *, vistos=None, formatar=_texto):
         if isinstance(texto, Prosa) and self.catalogo:
-            html = self._marcar(texto, vistos)
+            html = self._marcar(texto, vistos, formatar)
             if html is not None:
                 self.fragmentos.append(html)
                 st.markdown(html, unsafe_allow_html=True)
                 return
-        st.markdown(texto.replace("$", r"\$"))
+        if isinstance(texto, Prosa):
+            st.markdown("".join(_simbolo(parte, formatar) if isinstance(parte, Termo)
+                                else formatar(parte) for parte in texto.partes))
+        else:
+            st.markdown(formatar(texto))
 
-    def _marcar(self, texto, vistos=None):
+    def _marcar(self, texto, vistos=None, formatar=_texto):
         termos = [p for p in texto.partes if isinstance(p, Termo)]
         for termo in termos:
             definicao = self.catalogo.get(termo.identificador)
@@ -47,34 +59,36 @@ class Consulta:
         marcado = False
         for parte in texto.partes:
             if not isinstance(parte, Termo):
-                partes.append(escape(parte))
+                partes.append(formatar(escape(parte)))
                 continue
-            rotulo = escape(parte.rotulo)
+            rotulo = _simbolo(Termo(parte.identificador, escape(parte.rotulo), parte.latex), formatar)
             if parte.identificador in vistos:
                 partes.append(rotulo)
                 continue
             vistos.add(parte.identificador)
             marcado = True
             definicao = self.catalogo[parte.identificador]
-            self.definicoes[parte.identificador] = {
-                campo: definicao[campo]
-                for campo in ("nome", "breve", "contexto", "unidade", "relacao")
-                if campo in definicao
-            }
+            self.definicoes[parte.identificador] = definicao["nome"]
             partes.append(f'<span data-lce-gei-termo="{escape(parte.identificador)}">{rotulo}</span>')
         if marcado:
-            return '<p data-lce-gei-prosa="">' + "".join(partes) + "</p>"
+            # HTML inline deixa o Markdown nativo renderizar KaTeX dentro do termo.
+            return '<span data-lce-gei-prosa="">' + "".join(partes) + "</span>"
         return None
 
     def montar(self, chave):
         if not self.definicoes:
             return
+        try:
+            css = (_PASTA / "consulta.css").read_text(encoding="utf-8")
+            js = (_PASTA / "consulta.js").read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as erro:
+            _LOG.error("Consulta GEI indisponível: %s", erro)
+            return
         with st.container(key=f"gei_motor_{chave}"):
             componente = st.components.v2.component(
                 "lce_gei", isolate_styles=False,
                 html='<div class="lce-gei-superficies"></div>',
-                css=(_PASTA / "consulta.css").read_text(encoding="utf-8"),
-                js=(_PASTA / "consulta.js").read_text(encoding="utf-8"),
+                css=css, js=js,
             )
             revisao = sha256("\n".join(self.fragmentos).encode("utf-8")).hexdigest()
             componente(key=f"gei_ctrl_{chave}", data={

@@ -12,6 +12,15 @@
   text-underline-offset: .2em;
 }
 
+[data-lce-gei-prosa] [data-lce-gei-termo][role="button"]:has(> .katex) {
+  text-decoration: none;
+}
+
+[data-lce-gei-prosa] [data-lce-gei-termo][role="button"] > .katex {
+  border-block-end: 1px dotted currentColor;
+  padding-block-end: .04em;
+}
+
 [data-lce-gei-prosa] [data-lce-gei-termo]:focus-visible {
   outline: 2px solid var(--lce-ativo);
   outline-offset: 2px;
@@ -23,83 +32,13 @@
   inset: auto;
   margin: 0;
   box-sizing: border-box;
-  overflow: auto;
-  overscroll-behavior: contain;
+  inline-size: max-content;
+  padding: .35rem .55rem;
   background: var(--lce-superficie);
   color: var(--lce-texto);
-  border: 1px solid var(--lce-contorno);
-  border-radius: var(--lce-raio-superficie);
-  box-shadow: 0 .55rem 1.45rem #11203330;
-  font-family: var(--lce-fonte);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.lce-gei-superficies .lce-gei-dica {
-  inline-size: max-content;
-  max-inline-size: 18rem;
-  padding: .55rem .7rem;
-  font-size: .875rem;
-}
-
-.lce-gei-superficies .lce-gei-painel {
-  inline-size: 23rem;
-  padding: 0 .875rem .875rem;
-  scroll-padding-top: 4rem;
-  font-size: .94rem;
-}
-
-.lce-gei-superficies .lce-gei-cabecalho {
-  position: sticky;
-  top: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: .6rem;
-  background: var(--lce-superficie);
-  padding: .7rem 0 .45rem;
-}
-
-.lce-gei-superficies h3 {
-  margin: .2rem 0 0;
-  padding: 0;
-  font-size: 1.06rem;
-}
-
-.lce-gei-superficies .lce-gei-simbolo,
-.lce-gei-superficies .lce-gei-dica strong {
-  color: var(--lce-ativo);
-  display: block;
-}
-
-.lce-gei-superficies button {
-  flex: 0 0 44px;
-  inline-size: 44px;
-  block-size: 44px;
   border: 1px solid var(--lce-contorno);
   border-radius: var(--lce-raio-controle);
-  background: var(--lce-superficie);
-  color: var(--lce-texto);
-  cursor: pointer;
-}
-
-.lce-gei-superficies p {
-  margin: .55rem 0;
-}
-
-.lce-gei-superficies dl {
-  display: grid;
-  gap: .25rem;
-  border-top: 1px solid var(--lce-divisoria);
-  padding-top: .6rem;
-  margin: .55rem 0 0;
-}
-
-.lce-gei-superficies dt {
-  font-weight: 600;
-  color: var(--lce-secundario);
-}
-
-.lce-gei-superficies dd {
-  margin: 0 0 .35rem;
+  box-shadow: 0 .25rem .65rem #11203330;
+  font: .875rem/1.4 var(--lce-fonte);
+  overflow-wrap: anywhere;
 }
